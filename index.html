@@ -880,6 +880,35 @@ section.card .lastchg span{color:var(--sc)}
 #pdfv .pvbtns{display:flex;gap:8px;flex-wrap:wrap}#pdfv .pvnote{margin:0;padding:8px 14px;background:var(--warn-soft,#fff4e0);font-size:var(--fs-s)}
 #pdfv iframe{flex:1;border:0;width:100%;background:#fff}
 @media print{#pdfv{display:none!important}}
+
+/* v170: change panels open on demand; tap-to-edit diagnosis; small BP ranges link */
+.cpwrap{margin-top:-2px;display:flex;flex-direction:column;align-items:flex-start}.cpwrap>.cptog{width:auto!important;flex:0 0 auto}.cpwrap>.chgp{align-self:stretch}.cpwrap>.chgp{margin-top:8px}
+.btn.cptog{font-weight:700}.btn.cptog.on{background:var(--sunk);border-color:var(--accent)}
+.row.med .l2>.mchbw{flex:0 0 auto;align-self:flex-end}
+.row.med>.chgp[hidden]{display:none!important}
+#CALC_dxsum.tapedit{cursor:pointer}#CALC_dxsum.tapedit:hover{border-color:var(--accent)}
+.bpadd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.bpadd details.calcref.bptbl{margin:0;border:0;background:none}
+.bpadd details.calcref.bptbl>summary{padding:4px 2px;font-size:var(--fs-xs);font-weight:600;color:var(--muted);text-decoration:underline dotted}
+.bpadd details.calcref.bptbl>summary::after{content:""}
+.bpadd details.calcref.bptbl[open]{flex-basis:100%;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.bpadd details.calcref.bptbl[open]>summary{padding:10px 14px}
+@media print{.cptog,.mchbw,.bpadd details{display:none!important}}
+
+/* v170: phone / iPad layout fixes found in the full box check */
+@media (max-width:700px){.row.omx .l1 .omname{grid-column:1/-1}.row.omx .l1 .day:empty{display:none}}
+@media (max-width:820px){.frow>.fld:has(#f_name){flex-basis:100%!important}}
+th.xrow .colh{display:flex!important;align-items:center;gap:4px}th.xrow .colh .inp{flex:1 1 auto;width:120px!important;min-width:0}@media (max-width:620px){th.xrow .colh .inp{width:96px!important}}th.xrow .colh .x{flex:0 0 auto;position:static!important}
+@media (max-width:620px){
+ .row.metinv.statr,.row.ctemp,.row.tx{display:flex!important;flex-wrap:wrap;gap:8px 10px;align-items:flex-end}
+ .row.metinv.statr>label,.row.ctemp>label,.row.tx>label,.row.tx>.dtl,.row.tx>input{flex:1 1 130px;min-width:0}
+ .row.metinv.statr>label:first-child,.row.tx>label:first-child{flex-basis:100%}
+ .row.metinv.statr>label:has(.t24w),.row.ctemp>label:has(.t24w),.row.tx>label:has(.t24w),.row.tx>.dtl{flex-basis:100%!important}
+ .row.metinv.statr>.x,.row.ctemp>.x,.row.tx>.x{flex:0 0 36px;margin-left:auto}
+ .row.metinv.statr .inp,.row.ctemp .inp,.row.tx .inp{width:100%;min-width:0}
+ .row.metinv.statr .t24w,.row.ctemp .t24w,.row.tx .t24w{width:100%}
+ .inoch{flex-wrap:wrap!important;border-left:0;padding-left:0}.inoch>.fld{flex:1 1 120px!important;min-width:0}.inoch>.fld:has(.t24w){flex-basis:100%!important}.inoch .inonew{width:100%}
+}
 </style>
 <style id="ds2">
 /* =====================================================================
@@ -1122,7 +1151,7 @@ body.roundfile .rp{margin:0 auto 10mm;box-shadow:none}
 .rl{font-size:10pt;font-weight:800;color:#0d1b20;letter-spacing:.01em;white-space:normal;line-height:1.1;overflow:visible;text-overflow:clip}
 .rblk>.rr:first-of-type>.rbx>.rl{padding-top:0}
 .rblk{border-width:.8mm}
-.rtag{position:static;display:block;flex:0 0 auto;font-size:11.5pt;font-weight:900;letter-spacing:.05em;padding:.3mm 3mm;line-height:1.15;background:var(--t);color:#fff}
+.rtag{position:static;display:block;width:max-content;max-width:100%;box-sizing:border-box;border-bottom-right-radius:1.5mm;flex:0 0 auto;font-size:11.5pt;font-weight:900;letter-spacing:.05em;padding:.3mm 3mm;line-height:1.15;background:var(--t);color:#fff}
 .rr:first-of-type,.rtag+.rr{border-top:0}
 .rct thead th{font-size:12pt;font-weight:900;letter-spacing:.03em;height:11mm}
 .rkv .rk,.rks .rk{font-size:.82em;color:#0d1b20}
@@ -1941,6 +1970,8 @@ const LAB_FLAGS=true;
 const NOFLAG=new Set(["tlc","hb","hct","plt","nrbc","retic","crp","pct","pt","aptt","inr","ddim","fib"]);
 function labFlag(b,r,c,v){if(!LAB_FLAGS||(r&&NOFLAG.has(r.k)))return 0;if(!(r&&r.tsb))return 0;const x=num(v);if(r&&r.dsb&&x!=null){const t=num(c.tsb);return(t!=null&&t>85.5)?(x>0.2*t?1:0):(x>17.1?1:0)}if(r&&r.tsb&&x!=null){const L=tsbLevel(b,c);return L&&x>=L.ph?1:0}if(r&&r.cr&&x!=null)return crFlag(b,c,x);if(!r||!r.r||x==null)return 0;const lim=typeof r.r==="function"?r.r(b,colDol(b,c)):r.r;if(!lim)return 0;return(lim[0]!=null&&x<lim[0])?-1:(lim[1]!=null&&x>lim[1])?1:0}
 const SG=(n,m,mo,sv)=>["","N – "+n,"Mild – "+m,"Mod – "+mo,"S – "+sv,"N/A"];
+// v170: shorter display text for the longest Sarnat choices (the saved value and the handover keep the full wording)
+const SHORTO={"N – Pupils equal and reacting; normal HR and breathing":"N – Normal pupils, HR & breathing","Mild – Pupils equal and reacting; tachycardia; normal breathing":"Mild – Tachycardia","Mod – Pupils constricted; bradycardia or periodic / irregular breathing":"Mod – Small pupils, brady / periodic breathing","S – Pupils deviated / dilated / non-reactive; variable HR or apnoea":"S – Fixed / dilated pupils, apnoea","Mild – Normal or increased in trunk and extremities":"Mild – Normal or increased","Mod – Distal flexion, complete extension":"Mod – Distal flexion, extension"};
 const SARN_ROWS=[
  {k:"loc",l:"1 · Level of consciousness",o:SG("Alert / arouses appropriately","Hyperalert","Lethargic","Stupor or coma")},
  {k:"act",l:"2 · Spontaneous activity",o:SG("Normal","Normal or increased","Decreased","None")},
@@ -2163,7 +2194,7 @@ const SECTIONS=[
   H("Maternal investigations"),
   R(F("m_bg","Maternal blood group","sel",{o:BG,g:1,mw:110}),F("m_ab","Antibody screen / anti-D","sel",{o:["","Negative","Positive – anti-D","Positive – other","Anti-D given","Not done"],g:1.3,mw:140}),
     F("m_tlc","TLC","text",{u:"×10⁹/L",g:.8,mw:80}),F("m_hb","Hb","text",{u:"g/L",g:.8,mw:70}),F("m_plt","Plt","text",{u:"×10⁹/L",g:.8,mw:80})),
-  R(F("m_gbs","HVS (GBS) – status","sel",{o:GBSO,g:1.2,mw:170}),
+  R(F("m_gbs","HVS (GBS) – status","sel",{o:GBSO,g:1.2,mw:170}),F("m_gbsd","HVS (GBS) – date","date",{g:.8,mw:130}),
     F("gbs_iap","GBS antibiotic prophylaxis – status","sel",{o:b=>b.f.gbs_iap&&!GBSIAP.some(x=>x[0]===b.f.gbs_iap)?[...GBSIAP,[b.f.gbs_iap,b.f.gbs_iap]]:GBSIAP,show:gbsOn,g:1.6,mw:240})),
   F("gbsl","Antibiotic courses for GBS","list",{show:gbsOn,L:{key:"gbsl",kind:"gbsab",btn:"+ GBS antibiotic course"}}),
   R(F("m_hvso","HVS (other organisms) – earlier entry","sel",{o:HVSO,show:f=>!!f.m_hvso,g:1.2,mw:150}),
@@ -2677,6 +2708,7 @@ function fix(b){
   {const dtz=v=>v&&/^\d{4}-\d{2}-\d{2}$/.test(v)?v+"T00:00":v;b.lines.forEach(x=>{x.d=dtz(x.d);x.e=dtz(x.e)});b.abx.forEach(x=>{x.d=dtz(x.d);if(x.lg==null)x.lg=x.a||""})}
   if(b.f.cooltgt&&!b.f.coolm){const t=b.f.cooltgt,m=t.match(/(\d+(?:\.\d+)?)\s*°C/);b.f.coolm=/Selective/.test(t)?"Selective head cooling":/Passive/.test(t)?"Passive cooling":/Whole body/.test(t)?"Whole body – servo-controlled":"";if(m&&!b.f.cooltemp)b.f.cooltemp=m[1]}
   b.cults.forEach(x=>{if(!x.o&&/No growth|Contaminant/.test(x.st||""))x.o=x.st==="Contaminant"?"Contaminant (likely)":"No growth"});
+  b.cults.forEach(x=>{x.st=cultSt(x.o)}); // v170: status always follows the organism box (also for received / older files)
   if((b.f.nbs1d||b.f.nbsres)&&!b.nbs.length)b.nbs.push({k:"1st sample",d:b.f.nbs1d||"",st:b.f.nbsres||"",r:b.f.nbsabn||""});
   if((b.f.nbs2d||b.f.nbs2res)&&b.nbs.length<2)b.nbs.push({k:"Repeat sample",d:b.f.nbs2d||"",st:b.f.nbs2res||"",r:""});
   ["nbs1d","nbsres","nbsabn","nbs2d","nbs2res"].forEach(k=>delete b.f[k]);
@@ -2814,7 +2846,7 @@ function bpNowHTML(b){const R=bpRef(b,{});if(!R)return `<div class="calc empty">
   const box=(n,a)=>`<label class="mini">${n}<div class="bplim"><span class="lo">${a[0]}</span><span class="dash">–</span><span class="hi">${a[2]}</span></div></label>`;
   return `<div class="bplab"><div class="bpt1">Normal range ${backDate()?"on "+dmy(today()).slice(0,5):"today"} <span>(5th – 95th centile)</span></div><div class="bpchips"><span>PND <b>${R.pnd}</b></span><span>CGA <b>${esc(R.cgaTxt)}</b></span></div><div class="bpsrc">${esc(R.src)} · row <b>${esc(R.lab)}</b>${R.out?" (nearest)":""}</div></div>`+box("SBP",R.s)+box("DBP",R.d)+box("Mean",R.m)}
 function bpTablesHTML(){const T=(rows,h)=>`<table class="sheet ref bpt"><thead><tr><th rowspan="2">${h}</th><th colspan="3">Systolic</th><th colspan="3">Diastolic</th><th colspan="3">Mean</th></tr><tr>${"<th>5th</th><th>Mean</th><th>95th</th>".repeat(3)}</tr></thead><tbody>${rows.map(r=>`<tr><th>${r[0]}</th><td>${r[3]}</td><td>${r[2]}</td><td>${r[1]}</td><td>${r[6]}</td><td>${r[5]}</td><td>${r[4]}</td><td>${r[9]}</td><td>${r[8]}</td><td>${r[7]}</td></tr>`).join("")}</tbody></table>`;
-  return `<details class="calcref"><summary>BP reference tables (EPIQ 2022)</summary>
+  return `<details class="calcref bptbl"><summary>BP ranges</summary>
   <p class="hint"><b>Day 1 of life, by GA at birth (weeks)</b> – Zubrow 1995</p><div class="tblwrap">${T(BPREF.d1,"GA")}</div>
   <p class="hint"><b>After day 1, by corrected post-conceptional age (weeks)</b> – Zubrow 1995</p><div class="tblwrap">${T(BPREF.pca,"PCA")}</div>
   <p class="hint"><b>Term babies (37–42 wk), days 1–4</b> – Kent 2007 (middle column = 50th centile)</p><div class="tblwrap">${T(BPREF.kent,"Day")}</div>
@@ -3114,7 +3146,7 @@ function fieldHTML(d,b){
   const {k,l,t,u,ph}=d, id="f_"+k+(d.idx?"_"+d.idx:""), sh=(d.show?` data-sf="${k}"`:"")+(d.g||d.mw?` style="${d.g?`--g:${d.g};`:""}${d.mw?`--mw:${d.mw}px`:""}"`:"");
   if(t==="numu")return `<div class="fld"${sh}><label for="${id}">${l}</label><div class="nu"><input class="inp" type="number" inputmode="decimal" step="any" id="${id}" data-k="${k}"><span class="unit">${u}</span></div></div>`;
   if(t==="autobox")return `<div class="fld wide"${sh}>${autoBox(d.k,d.l)}</div>`;
-  if(t==="chgp")return `<div class="fld wide chgp" data-cp="${d.k}" data-cplc="${d.lc}"${sh}>${chgpHTML(d,b)}</div>`;
+  if(t==="chgp")return `<div class="fld wide cpwrap"${sh}><button type="button" class="btn ghost sm cptog" data-cptog="${d.k}" aria-expanded="false">✎ ${d.resp?"Change support":d.keys.includes("fmlkg")?"Change feeds":"Change fluids"}</button><div class="chgp" data-cp="${d.k}" data-cplc="${d.lc}" hidden>${chgpHTML(d,b)}</div></div>`;
   if(t==="cht")return `<div class="fld chtbar chtf"${sh}><label>Change time <small>(blank = now)</small></label><input class="inp" type="datetime-local" data-dm="1" data-cht="${d.lc}" aria-label="Time of these changes"><span class="chtn" data-chtn="${d.lc}" hidden></span></div>`;
   if(t==="inoch")return `<div class="inoch"${sh}><div class="fld"><label for="inotm_${d.i}">Change time</label><input class="inp" type="time" id="inotm_${d.i}" data-nowt="1" value="${(()=>{const n=nowAt();return pad(n.getHours())+":"+pad(n.getMinutes())})()}"></div><div class="fld"><label for="inonew_${d.i}">New dose</label><input class="inp inonew" type="number" inputmode="decimal" step="any" id="inonew_${d.i}"></div><div class="fld b"><span class="lbl">&nbsp;</span><button type="button" class="btn ghost sm dcb" data-inoch="${d.i}">Change</button></div></div>`;
   if(t==="rfinoch")return `<div class="inoch"${sh}><div class="fld"><label for="rfinotm_${d.i}">Change / DC time</label><input class="inp" type="datetime-local" data-dm="1" id="rfinotm_${d.i}"></div><div class="fld"><label for="rfinonew_${d.i}">New dose</label><div class="nu"><input class="inp" type="number" inputmode="decimal" step="any" id="rfinonew_${d.i}"><span class="unit">mcg/kg/min</span></div></div><div class="fld b"><span class="lbl">&nbsp;</span><button type="button" class="btn ghost sm dcb" data-rfinoch="${d.i}">Change</button></div></div>`;
@@ -3151,11 +3183,11 @@ function medRowHTML(L,it,i,a,del,b,sx,tag){sx=sx||"";
     <label class="mini">Interval${sel("iv",INTERVALS,it.iv||"","Interval")}</label>
     <label class="mini">Route${sel("rt",(ROUTES.includes(it.rt||"")?ROUTES:[...ROUTES,it.rt]),it.rt||"","Route")}</label>
     <label class="mini str" data-str="${L.key}-${i}"${it.un==="mL"?"":" hidden"}>Strength (per mL)<span class="strw"><input class="inp" type="number" inputmode="decimal" step="any" ${a} data-p="cs" value="${esc(it.cs)}" placeholder="e.g. 100000">${sel("cu",["","units","IU","mg","mcg","g","mmol","mEq"],it.cu||"","Strength unit")}<span class="unit">/mL</span></span></label>
-    <label class="mini mcw" data-mcw="${L.key}-${i}"${medCalc(it,wt)?"":" hidden"}>Dose to give${wt?` <small class="mwt">at ${Math.round(wt*1000)} g</small>`:""}<span class="calc mcalc" data-mcalc="${L.key}-${i}">${esc(medCalc(it,wt))}</span></label></div>
+    <label class="mini mcw" data-mcw="${L.key}-${i}"${medCalc(it,wt)?"":" hidden"}>Dose to give${wt?` <small class="mwt">at ${Math.round(wt*1000)} g</small>`:""}<span class="calc mcalc" data-mcalc="${L.key}-${i}">${esc(medCalc(it,wt))}</span></label>${L.stop&&!it.dc&&(it.a||"").trim()?`<div class="mchbw"><button type="button" class="btn ghost sm cptog" data-mchg="${L.key}-${i}${sx?"-"+sx:""}" aria-expanded="false">✎ Change / DC</button></div>`:""}</div>
     ${DCHK.includes(L.key)&&it.wchk&&wt&&Math.abs(wt*1000-it.wchk)/it.wchk>0.1?`<div class="mhint wchkw">⚠ Weight ${wt*1000>it.wchk?"up":"down"} > 10 % since this dose was checked (${it.wchk} → ${Math.round(wt*1000)} g) – recheck dose <button type="button" class="btn ghost sm" data-wchk="${L.key}-${i}">Dose checked</button></div>`:""}
     ${it.rf?`<div class="mhint rftag">Started at ${esc(rfHosp(b.f))} – Day 1 = that day</div>`:""}
     ${it.dc?`<div class="mhint rfdcd">DC ${esc(fmtDT(it.dc))}</div>`:""}
-    ${L.stop&&!it.dc?`<div class="chgp mchp"${(it.a||"").trim()?"":" hidden"}><div class="cphead">Change / DC</div><div class="cprow"><div class="fld cpt"><label>Time</label><input class="inp" type="datetime-local" data-dm="1" id="mcht_${L.key}_${i}${sx}" value="${nowDT()}" aria-label="Time of the change"></div>
+    ${L.stop&&!it.dc?`<div class="chgp mchp" data-mchp="${L.key}-${i}${sx?"-"+sx:""}" hidden><div class="cphead">Change / DC</div><div class="cprow"><div class="fld cpt"><label>Time</label><input class="inp" type="datetime-local" data-dm="1" id="mcht_${L.key}_${i}${sx}" value="${nowDT()}" aria-label="Time of the change"></div>
       <div class="fld"><label for="mchd_${L.key}_${i}${sx}">Dose${it.un||it.bs?` <span class="unit">${esc((it.un||"")+(it.bs||""))}</span>`:""}</label><input class="inp" type="number" inputmode="decimal" step="any" id="mchd_${L.key}_${i}${sx}" placeholder="${esc(it.ds||"")}"></div>
       <div class="fld"><label for="mchi_${L.key}_${i}${sx}">Interval</label><select class="inp" id="mchi_${L.key}_${i}${sx}">${INTERVALS.map(o=>`<option value="${esc(o)}">${esc(o||"—")}</option>`).join("")}</select></div>
       <div class="fld"><label for="mchr_${L.key}_${i}${sx}">Route</label><select class="inp" id="mchr_${L.key}_${i}${sx}">${["",...ROUTES.filter(Boolean)].map(o=>`<option value="${esc(o)}">${esc(o||"—")}</option>`).join("")}</select></div>
@@ -3238,7 +3270,7 @@ function listHTML(L,b){
       <textarea class="inp grow" rows="1" ${a} data-p="b" placeholder="Task" aria-label="Task">${esc(it.b)}</textarea>${del}</div>`;
   }).join("");
   const hint="";
-  if(L.kind==="bp")return `${hint}<div class="list">${oldBP.length?`<details class="bpold"><summary>Earlier readings (${oldBP.length})</summary>${oldBP.join("")}</details>`:""}${rows}<button class="addrow" data-add="${L.key}">${L.btn}</button></div>${bpTablesHTML()}`;
+  if(L.kind==="bp")return `${hint}<div class="list">${oldBP.length?`<details class="bpold"><summary>Earlier readings (${oldBP.length})</summary>${oldBP.join("")}</details>`:""}${rows}<div class="bpadd"><button class="addrow" data-add="${L.key}">${L.btn}</button>${bpTablesHTML()}</div></div>`;
   return `${hint}<div class="list">${rows}<button class="addrow" data-add="${L.key}">${L.btn}</button></div>`;
 }
 function sheetHTML(key,title,b){
@@ -3252,7 +3284,7 @@ function sheetHTML(key,title,b){
     if(r.g)return `<tr class="grp"><th>${r.g}</th>${cols.map(()=>"<td></td>").join("")||"<td></td>"}</tr>`;
     const lab=r.x?`<th scope="row" class="xrow"><div class="colh"><input class="inp" data-xname="${r.x}" value="${esc(r.l)}" placeholder="Test name" aria-label="Test name"><button class="x" data-delrow="${r.x}" aria-label="Delete test">×</button></div></th>`:`<th scope="row">${rl(r)}</th>`;
     return `<tr${r.pph?" data-pph":""}>${lab}${cols.map((c,i)=>{const a=`data-s="${key}" data-c="${i}" data-r="${r.k}" aria-label="${esc(r.l||"Test")} ${esc(c.t)}"`;
-      return `<td>${r.o?`<select class="inp" ${a}>${r.o.map(o=>`<option${c[r.k]===o?" selected":""}>${o}</option>`).join("")}</select>`:(isEchoS(key)&&/^(rec|std)$/.test(r.k))||(key==="gases"&&r.k==="act")?`<textarea class="inp grow${key==="gases"?" bul2":""}" rows="${key==="gases"?3:1}" ${a}>${esc(key==="gases"&&c[r.k]?bulFix(c[r.k]):c[r.k])}</textarea>`:`<input class="inp" ${a} value="${esc(c[r.k])}">`}</td>`}).join("")||"<td></td>"}</tr>`;
+      return `<td>${r.o?`<select class="inp" ${a}>${r.o.map(o=>`<option value="${esc(o)}"${c[r.k]===o?" selected":""}${SHORTO[o]?` title="${esc(o)}"`:""}>${SHORTO[o]||o}</option>`).join("")}</select>`:(isEchoS(key)&&/^(rec|std)$/.test(r.k))||(key==="gases"&&r.k==="act")?`<textarea class="inp grow${key==="gases"?" bul2":""}" rows="${key==="gases"?3:1}" ${a}>${esc(key==="gases"&&c[r.k]?bulFix(c[r.k]):c[r.k])}</textarea>`:`<input class="inp" ${a} value="${esc(c[r.k])}">`}</td>`}).join("")||"<td></td>"}</tr>`;
   }).join("");
   return `<div class="tblbar"><div class="sub">${title}</div><button class="btn ghost sm" data-addcol="${key}">${S_.btn}</button></div>
   <div class="tblwrap" data-sheet><table class="sheet${isEchoS(key)?" echo":""}${key==="gases"?" gas":""}${key==="sarn"||key==="thomp"?" wsel":""}"><thead>${head}</thead><tbody>${body}</tbody></table></div>
@@ -3465,12 +3497,13 @@ const bulLv=x=>{const m=/^(\s*)([>›»]*)/.exec(x);const sp=(m[1]||"").replace(
 const bulTxt=x=>x.replace(/^\s*[>›»]*\s*[•\-*·]?\s*/,"").trim();
 function bulUpd(u){const ta=document.getElementById(u.dataset.bulv);if(!ta)return;const raw=String(ta.value||"").split("\n").filter(x=>bulTxt(x));
   const b=typeof cur==="function"?cur():null,f=b&&b.f,M=b&&b.bdate&&b.bdate[ta.dataset.k]||{},T=today();
-  const tag=x=>{const d=M[x];if(!d||d>=T)return"";const pnd=f&&f.dob?daysBetween(f.dob,d):null;return ` <span class="bdt">${dmy(d).slice(0,5)}${pnd!=null&&pnd>=0?" · PND "+pnd:""}</span>`};
+  const tag=x=>{const d=M[x];if(!d||d>=T||/^(dx|cprob)$/.test(ta.dataset.k||""))return"";const pnd=f&&f.dob?daysBetween(f.dob,d):null;return ` <span class="bdt">${dmy(d).slice(0,5)}${pnd!=null&&pnd>=0?" · PND "+pnd:""}</span>`};
   u.innerHTML=raw.map(x=>{const t=bulTxt(x);return `<li class="bl${bulLv(x)}">${esc(t)}${tag(t)}</li>`}).join("");u.parentNode.classList.toggle("has",!!raw.length)}
 // remember the day each bullet line was first written (shown on later days)
 function bulDates(b,k,oldV,newV){const L=v=>String(v||"").split("\n").map(bulTxt).filter(Boolean);b.bdate=b.bdate||{};let M=b.bdate[k];
   if(!M){M=b.bdate[k]={};L(oldV).forEach(x=>{M[x]=""})}const now=L(newV),T=today();now.forEach(x=>{if(!(x in M))M[x]=T});Object.keys(M).forEach(x=>{if(!now.includes(x))delete M[x]})}
 const bulAll=()=>document.querySelectorAll("[data-bulv]").forEach(u=>{if(!u.parentNode.classList.contains("ed"))bulUpd(u)});
+document.addEventListener("click",e=>{const x=e.target.closest&&e.target.closest("#CALC_dxsum");if(!x||!x.closest(".fld")||x.closest(".printout,.pvwin"))return;S.tab="today";save();renderBaby();const sec=document.getElementById("sec-diagnosis");if(sec){if(S.fold.diagnosis){S.fold.diagnosis=false;sec.classList.remove("folded")}sec.scrollIntoView({behavior:"smooth",block:"start"})}});
 document.addEventListener("click",e=>{const u=e.target.closest&&e.target.closest("[data-bulv]");if(!u)return;const ta=document.getElementById(u.dataset.bulv);if(!ta)return;u.parentNode.classList.add("ed");ta.focus();if(typeof autoGrow==="function")autoGrow(ta)});
 document.addEventListener("focusout",e=>{const t=e.target;if(t&&t.tagName==="TEXTAREA"&&t.parentNode&&t.parentNode.classList.contains("bulw")){t.parentNode.classList.remove("ed");const u=t.parentNode.querySelector("[data-bulv]");if(u)bulUpd(u)}});
 function refresh(){
@@ -3510,7 +3543,7 @@ function refresh(){
     return `<div class="vhead">${esc(ECHO_SHEETS[k][2])}${c.t?" · "+esc(c.t):""}</div>`+(it.length?bullets(it.map(x=>esc(x).replace(/^rec: /,"<b>Recommendation:</b> "))):`<ul class="cbul"><li>No abnormal findings</li></ul>`)}).filter(Boolean);
    setAuto("AUTO_echo",L.join(""),"No TnECHO exams yet – Diagnostics → TnECHO");{const bx=document.getElementById("AUTO_echo"),w=bx&&(bx.closest(".fld")||bx.parentElement);if(w)w.hidden=!L.length&&(b.echop||[]).length>0}}
   setCalc("CALC_age",c.age!=null?String(c.age):null);
-  {const dx=items(f.dx),cp=items(f.cprob);setCalc("CALC_dxsum",dx.length||cp.length?(dx.length?`<div class="vhead">Diagnosis</div>`+bullets(dx.map(esc)):"")+(cp.length?`<div class="vhead">Current problems</div>`+bullets(cp.map(esc)):"")+`<button type="button" class="btn ghost sm" data-gotab="today" data-jump="diagnosis">Edit</button>`:null)}
+  {const dx=items(f.dx),cp=items(f.cprob);setCalc("CALC_dxsum",dx.length||cp.length?(dx.length?`<div class="vhead">Diagnosis</div>`+bullets(dx.map(esc)):"")+(cp.length?`<div class="vhead">Current problems</div>`+bullets(cp.map(esc)):""):null);const dxb=document.getElementById("CALC_dxsum");if(dxb){dxb.classList.add("tapedit");dxb.title="Tap to edit (Today → Dx)"}}
   setCalc("CALC_exv",exvHas(f)?esc([f.exv_dt&&fmtDT(f.exv_dt),f.exv_site,f.exv_inf,f.exv_gr].filter(Boolean).join(" · "))+(items(f.exv_mx).length?" <small>· "+esc(items(f.exv_mx).join("; "))+"</small>":"")+` <button type="button" class="btn ghost sm" data-reveal="exv">Open</button>`:null);
   {if(isNPO(f)&&!b.npoFrom&&!backDate())b.npoFrom=today();if(!isNPO(f)&&b.npoFrom&&!backDate())delete b.npoFrom;const n=npoDays(b);setCalc("CALC_npo",n?"Day "+n:null);
    const t=trophMlkg(f,c.wt);setCalc("CALC_troph",t!=null?`${(Math.round(t*10)/10)} ml/kg/d`:null)}
@@ -3622,11 +3655,18 @@ const FITC=document.createElement("canvas").getContext("2d");
 // label text + its unit on one line (so boxes in a row line up)
 function miniLab(root){(root||document).querySelectorAll("label.mini").forEach(l=>{if(l.querySelector(":scope>.mlab"))return;const u=l.querySelector(":scope>.unit");if(!u)return;
   const w=document.createElement("span");w.className="mlab";const nodes=[];for(const n of l.childNodes){if(n===u){nodes.push(n);break}nodes.push(n)}l.insertBefore(w,nodes[0]);nodes.forEach(n=>w.appendChild(n))})}
+document.addEventListener("toggle",e=>{if(e.target&&e.target.tagName==="DETAILS"&&e.target.open)setTimeout(()=>fitSel(e.target),30)},true);
+let _fitT;window.addEventListener("resize",()=>{clearTimeout(_fitT);_fitT=setTimeout(()=>fitSel(),200)});
 function fitSel(root){miniLab(root);(root||document.getElementById("main")||document).querySelectorAll(".fld select.inp").forEach(el=>{const fd=el.closest(".fld");if(!fd)return;
   const o=el.options[el.selectedIndex],t=o?o.text:"";if(!t||t.length<12){if(fd.dataset.fit){fd.style.minWidth="";delete fd.dataset.fit}return}
   const cs=getComputedStyle(el);FITC.font=cs.font||`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
   const w=Math.ceil(FITC.measureText(t).width+(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0)+30);
-  if(w>160){fd.style.minWidth=Math.min(w,900)+"px";fd.dataset.fit=1}else if(fd.dataset.fit){fd.style.minWidth="";delete fd.dataset.fit}})}
+  if(w>160){fd.style.minWidth=Math.min(w,900)+"px";fd.dataset.fit=1}else if(fd.dataset.fit){fd.style.minWidth="";delete fd.dataset.fit}});
+  // v170: words inside table cells (labs, gases, Sarnat, Thompson, echo) shrink to fit their column instead of being cut off
+  (root||document.getElementById("main")||document).querySelectorAll("table.sheet select.inp,table.sheet input.inp[type=text],table.sheet input.inp:not([type])").forEach(el=>{el.style.fontSize="";
+    const t=el.tagName==="SELECT"?((el.options[el.selectedIndex]||{}).text||""):el.value;if(!t||!el.clientWidth)return;const cs=getComputedStyle(el);FITC.font=cs.font||`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const fs=parseFloat(cs.fontSize)||16,avail=el.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0)-(el.tagName==="SELECT"?22:4),w=FITC.measureText(t).width;
+    if(avail>0&&w>avail)el.style.fontSize=Math.max(11,Math.floor(fs*avail/w*10)/10)+"px"})}
 
 /* ---------- render: station work plan ---------- */
 // one gas as a short line
@@ -3643,10 +3683,11 @@ const noStr=f=>noOn(f)?`iNO${f.nitricppm?" "+f.nitricppm+" ppm":""}${f.nitric===
 const multStr=f=>f.mult&&f.mult!=="Singleton"?[f.mult.replace(/s$/,"").replace("Higher order","Multiple"),f.multo&&f.multo+" born",f.chor].filter(Boolean).join(" "):"";
 const serPos=f=>[["m_hiv","HIV"],["m_hbs","HBsAg"],["m_syph","syphilis"],["m_hcv","HCV"]].filter(([k])=>f[k]==="Positive").map(([,l])=>"maternal "+l+" positive");
 const gbsStr=(f,b)=>{const g=!f.m_gbs?"":f.m_gbs==="Positive"?"HVS GBS positive":f.m_gbs==="Negative"?"HVS GBS negative":f.m_gbs==="Unknown / not done"?"GBS unknown":"GBS "+f.m_gbs.toLowerCase().replace(/^gbs /,""),
+  g2=g&&f.m_gbsd?g+" ("+dmy(f.m_gbsd).slice(0,5)+")":g,
   iap=f.gbs_iap?"IAP "+f.gbs_iap.replace(/ – started /," – ").toLowerCase():"",
   cs=((b&&b.gbsl)||[]).filter(x=>(x.a||"").trim()).map(x=>[x.a.trim(),x.d&&"from "+dmy(String(x.d).slice(0,10)).slice(0,5),(x.e||"").trim()].filter(Boolean).join(" ")),
   a=[iap,...cs,gbsAbx(f)?abxTxt(f,"gbs"):""].filter(Boolean).join("; ");
-  const o=hvsGrown(f)?"HVS: "+(f.hvs||"other organism")+(abxTxt(f,"hvs")?" ("+abxTxt(f,"hvs")+")":""):"";return[g&&g+(a?" ("+a+")":""),o].filter(Boolean).join(", ")};
+  const o=hvsGrown(f)?"HVS: "+(f.hvs||"other organism")+(abxTxt(f,"hvs")?" ("+abxTxt(f,"hvs")+")":""):"";return[g2&&g2+(a?" ("+a+")":""),o].filter(Boolean).join(", ")};
 const necStr=f=>f.nec&&f.nec!=="No NEC"?"NEC "+f.nec:"";
 const lineTxt=x=>`${x.a}${x.sz?" ("+x.sz+")":""}`;
 const prophPend=f=>f.m_hbs!=="Positive"?[]:[(!f.hepb||f.hepb==="Not given yet")&&"Hepatitis B vaccine (mother HBsAg +)",(!f.hbig||f.hbig==="Not given yet")&&"HBIG (mother HBsAg +)"].filter(Boolean);
@@ -3859,7 +3900,7 @@ function attnFlags(b0){const b=asOf(b0),f=b.f,o=[],add=(lv,t)=>o.push({lv,t}),T=
   if(f.status==="Unstable")add("crit","Unstable");else if(f.status==="Watcher")add("warn","Watcher");
   // cultures
   (b.cults||[]).forEach(x=>{if(!x.s&&!x.sw)return;const nm=cultSite(x)||"Culture";
-    if(x.st==="Positive")add("crit",`${nm} positive${x.o?" – "+x.o:""}`);
+    if(x.st==="Positive"){const dd=String(x.rd||x.d||"").slice(0,10);if(!dd||daysBetween(dd,today())<=7)add("crit",`${nm} positive${x.o?" – "+x.o:""}`)}
     else if((!x.st||x.st==="Awaiting result")&&x.d){const h=(now-new Date(String(x.d).length>10?x.d:x.d+"T00:00").getTime())/36e5;if(h>=36)add("warn",`${nm} ${Math.floor(h)} h – result? review antibiotics`)}});
   // antibiotics
   (b.abx||[]).filter(x=>(x.a||"").trim()).forEach(x=>{const d=x.d?dayN(x.d):null;if(d!=null&&d>=7)add("warn",`${x.a.trim()} day ${d}`);else if(d!=null)add("info",`${x.a.trim()} day ${d}`)});
@@ -4070,7 +4111,7 @@ function printPrep(){
     else if(el.tagName==="SELECT")t=el.value||el.id==="f_p_pg"?el.options[el.selectedIndex].text:"";
     else t=dmy(String(el.value||"").trim());
     const sp=document.createElement("span");sp.className="v";sp.textContent=t;c[i].replaceWith(sp)});
-  out.querySelectorAll(".t24w,.chtbar,.revbar,.nowtag,.chgh .linkish,.chgp").forEach(x=>x.remove());out.querySelectorAll(".bulw").forEach(x=>x.classList.remove("has"));out.querySelectorAll(".bulv").forEach(x=>x.remove());
+  out.querySelectorAll(".t24w,.chtbar,.revbar,.nowtag,.chgh .linkish,.chgp,.cpwrap,.mchbw").forEach(x=>x.remove());out.querySelectorAll(".bulw").forEach(x=>x.classList.remove("has"));out.querySelectorAll(".bulv").forEach(x=>x.remove());
   // boxes shown in two places print once (Diagnosis / problems in Patient, cultures in Infection)
   out.querySelector("#sec-diagnosis")?.remove();out.querySelector("#sec-investigations .row.cult")?.closest(".fld")?.remove();
   if(!num(cur().f.tsb))["f_jguide","f_jrf"].forEach(id=>out.querySelector(`[for="${id}"]`)?.closest(".fld")?.remove()),out.querySelector("#CALC_jthr")?.closest(".fld")?.remove();
@@ -4591,7 +4632,8 @@ document.addEventListener("click",e=>{
   if(el.dataset.cpgo){const box=el.closest(".chgp");if(box)cpApply(b,box);return}
   if(el.dataset.inoch){const i=el.dataset.inoch,nd=($("#inonew_"+i)?.value||"").trim();if(!(b.f["ino"+i]||"").trim())return toast("Choose the drug first");if(!nd)return toast("Type the new dose");
     b.f["ino"+i+"d"]=nd;if(inoChange(b,i,atISO($("#inotm_"+i)?.value)))toast("Dose change recorded");save();render();return}
-  if(el.dataset.mchg){const p=document.querySelector(`[data-mchp="${el.dataset.mchg}"]`);if(p){p.hidden=!p.hidden;if(!p.hidden)p.querySelector('input[type=number]')?.focus()}return}
+  if(el.dataset.mchg){const p=document.querySelector(`[data-mchp="${el.dataset.mchg}"]`);if(p){p.hidden=!p.hidden;el.setAttribute("aria-expanded",String(!p.hidden));el.classList.toggle("on",!p.hidden);if(!p.hidden){const t=p.querySelector('input[type=datetime-local]');if(t){t.value=nowDT();t.dispatchEvent(new Event("input",{bubbles:true}))}p.querySelector('input[type=number]')?.focus()}}return}
+  if(el.dataset.cptog){const p=el.parentNode.querySelector(".chgp");if(p){p.hidden=!p.hidden;el.setAttribute("aria-expanded",String(!p.hidden));el.classList.toggle("on",!p.hidden);if(!p.hidden){const t=p.querySelector('[data-cpt]');if(t){t.value=nowDT();t.dispatchEvent(new Event("input",{bubbles:true}))}}}return}
   if(el.dataset.wchk){const [k,i]=el.dataset.wchk.split("-"),it=b[k]&&b[k][+i];if(it){it.wchk=Math.round(calc(b).wt*1000);save(b);render();toast("Dose checked at "+it.wchk+" g")}return}
   if(el.dataset.mchdo){const [k,i,sx_]=el.dataset.mchdo.split("-"),sx=sx_||"",it=b[k]&&b[k][+i];if(!it)return;const nd=($(`#mchd_${k}_${i}${sx}`)?.value||"").trim(),tm=($(`#mcht_${k}_${i}${sx}`)?.value||"").trim()||nowDT();
     const ni=($(`#mchi_${k}_${i}${sx}`)?.value||"").trim(),nr=($(`#mchr_${k}_${i}${sx}`)?.value||"").trim(),u=(it.un||"")+(it.bs||""),P=[];

@@ -1309,3 +1309,40 @@ Checked with 4 test babies that have every box filled (long names, 8–12 diagno
 
 ### Files in this version
 index.html · sw.js (nicu-duty-v169) · manifest.webmanifest · README-v2.md
+
+## Update 146 (sw v170) – change boxes on demand, cleaner diagnosis
+- **Change boxes are hidden until needed.** Respiratory support, IV fluids and Feeds show a small **✎ Change support / Change fluids / Change feeds** button; every medication (antibiotics, other medications, cardiovascular medications, referring-hospital medications) shows **✎ Change / DC** at the end of its dose line. Press it to open the box (time is set to *now* when it opens); press again to close. After **Change** or **DC** the box closes by itself.
+- **Diagnosis & Current problems:** the date / PND tag (e.g. "30/11 · PND 25") is no longer shown beside each line. Other bullet boxes keep it.
+- **Background → Patient:** the **Edit** button under Diagnosis is removed – tap the diagnosis box itself to go to Today → Dx and edit.
+- **Blood pressure:** the large "BP reference tables (EPIQ 2022)" box is now a small **BP ranges** link beside "+ BP reading" (tap to open the tables). Each reading's normal range is unchanged.
+
+### Files in this version
+index.html · sw.js (nicu-duty-v170) · manifest.webmanifest · README-v2.md
+
+## Update 147 (sw v171) – full check of every box and button
+Checked with 5 demo babies on computer, iPad and phone sizes: every tab of every baby, 460 button presses, back-dated sheets, Unit today, work plan, Daily round and discharge summary – no errors.
+Fixed:
+- **Phone:** Stat medication row (drug box squashed, dose / unit overlapping), inotrope "Change time / New dose" overlapping, cooling temperature-change row (temperature cut off), transfusion unit box cut off, anticonvulsant drug name cut off under Medications → From other sections.
+- **Phone / iPad:** the Name box takes the whole line so long names are not cut off.
+- **Labs table:** your own extra test rows (e.g. Ferritin) – the × no longer covers the name.
+- **Tables (labs, gases, Sarnat, Thompson, echo):** words that are too long for the column get slightly smaller instead of being cut off. Long Sarnat choices show a shorter text in the box (e.g. "Mod – Small pupils, brady / periodic breathing"); the full wording is still saved and used in the handover.
+- **Cultures:** the status always follows the Organism box. Before, a culture with a result could still show "result? review antibiotics" in Unit today (e.g. after receiving a file). **Unit today** now flags a positive culture only in the 7 days after its result, so a positive from weeks ago no longer appears every day.
+
+### Demo
+`NICU-5-babies-demo.html` – open it in Safari / Chrome. It uses its own storage, so your real babies are not touched. Do not upload it to GitHub.
+1. Baby of Huda Saleh – TEST, 35+2 wk, day 10: every box and list filled (HIE cooled, PPHN, GBS sepsis, referring hospital, readmission…).
+2. Baby of Maryam Al-Enezi, 24+1 wk, **day 100**: BPD on HFNC, treated ROP, 30 days of daily sheets and weights.
+3. Baby of Reem Al-Kandari, 39+4 wk, day 1: HIE on cooling, Sarnat / Thompson, cooling check.
+4. Baby of Lulwa Al-Hajri (twin 1), 30+3 wk, day 27: growing preterm.
+5. Baby of Sara Al-Fadhli, 36+1 wk, day 4: jaundice on phototherapy, EOS rule-out.
+
+### Files in this version
+index.html · sw.js (nicu-duty-v171) · manifest.webmanifest · README-v2.md
+
+## Update 148 (sw v172)
+- Maternal investigations: new **HVS (GBS) – date** box (date only) next to HVS (GBS) – status. The date shows in the handover, e.g. "HVS GBS positive (18/11)".
+- Daily round: the coloured section headers (PATIENT, RESPIRATORY, CARDIOVASCULAR…) now cover only the word, not the whole width.
+- Demo file updated (no "see notes" placeholder text).
+
+### Files in this version
+index.html · sw.js (nicu-duty-v172) · manifest.webmanifest · README-v2.md
