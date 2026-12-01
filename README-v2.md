@@ -1277,3 +1277,18 @@ index.html · sw.js (nicu-duty-v164) · manifest.webmanifest · README-v2.md
 
 ### Files in this version
 index.html · sw.js (nicu-duty-v165) · manifest.webmanifest · README-v2.md
+
+## Update 142 (sw v166) – Daily round: clearer labels and section headers
+- Every box label on the baby page (SEX, DATE OF BIRTH, pH, pCO2, TFI, FEED TYPE, DATE / TIME…) now uses the same size, weight and colour as the RA / LFNC / HFNC ticks: 10 pt, bold, near-black. Long labels wrap onto a second line rather than being cut off.
+- Section headers (PATIENT, RESPIRATORY, CARDIOVASCULAR, CNS, INFECTION · LINES, FLUIDS · RENAL · FEEDS, ABDOMEN, INVESTIGATIONS, MEDICATIONS, PLAN) are now a full-width band in the section's colour with 14 pt white bold text. The small corner tag is gone, and block borders are slightly thicker.
+- Unit census: the column headers are bigger (12 pt). Small labels inside the cells (PND, CGA, BGA values, lab groups) are bigger and dark.
+- Same look on screen, in Print A4, and in the saved round file. Still one A4 page per sheet.
+
+### Files in this version
+index.html · sw.js (nicu-duty-v166) · manifest.webmanifest · README-v2.md
+
+## Update 143 (sw v167)
+- Daily round: section header bands are slimmer (11.5 pt text, almost no padding), so the boxes get the space back. Same colours, still full width.
+
+### Files in this version
+index.html · sw.js (nicu-duty-v167) · manifest.webmanifest · README-v2.md
