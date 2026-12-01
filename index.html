@@ -831,13 +831,14 @@ section.card .lastchg span{color:var(--sc)}
   .pwp .wptodo label input{width:12px;height:12px}
 }
 /* v79 – calculated single-value boxes centred */
-.calc:not(:has(ul)):not(:has(.vchips)):not(:has(.vhead)):not(:has(.btn)):not(:has(div)){justify-content:center;text-align:center}
+.calc.ctr{justify-content:center;text-align:center}
+.calc.blk{justify-content:flex-start;text-align:left;align-items:stretch}.calc.blk>ul,.calc.blk>.vhead{text-align:left;width:100%}
 .fld:not(.wide) textarea.inp.grow{text-align:center}
 /* v78 – words centred inside boxes */
 .fld select.inp,.fld input.inp:not([type=checkbox]):not([type=radio]),.row select.inp,.row input.inp:not([type=checkbox]){text-align:center;text-align-last:center}
 .chgbox select.inp,.chgbox input.inp{text-align:center;text-align-last:center}
 /* v77 */
-.calc:has(.vchips){padding:10px 12px 16px;overflow:visible;height:auto}
+.calc.vc{padding:10px 12px 16px;overflow:visible;height:auto}
 .calc .vchips{margin-bottom:2px}
 .vchips:has(>.gc){gap:8px}.vchips:has(>.gc)>.vchip{flex:1 1 150px;align-items:center;text-align:center;padding:7px 12px 10px}
 .vchip.gc b{font-size:22px}
@@ -1073,16 +1074,50 @@ table.sheet tr.grp>*{letter-spacing:.08em}
 .w8{width:8%}.w9{width:9%}.w11{width:11%}.w12{width:12%}.w13{width:13%}.w15{width:15%}.w17{width:17%}.w20{width:20%}.w22{width:22%}.w24{width:24%}.w25{width:25%}.w28{width:28%}.w30{width:30%}.w32{width:32%}.w33{width:33%}.w34{width:34%}.w36{width:36%}.w40{width:40%}.w43{width:43%}.w50{width:50%}.w57{width:57%}.w60{width:60%}.w75{width:75%}.w100{width:100%}
 .rr.h20 .rbx.w13{width:13%}
 @media print{
-  body.pround>*:not(#main){display:none!important}
+  body.pround>*:not(#main):not(#rwrap):not(script){display:none!important}
   body.pround #main>*:not(#rwrap){display:none!important}
   body.pround #main,body.pround #rwrap{display:block!important;margin:0!important;padding:0!important;max-width:none!important}
   body.pround #printout{display:none!important}
-  body.pround .rp{transform:none!important;box-shadow:none;margin:0!important;break-after:page;page-break-after:always;print-color-adjust:exact;-webkit-print-color-adjust:exact;zoom:.69}
-  body.pround .rp:last-child{break-after:auto;page-break-after:auto}
+  body.pround .rpg{display:block!important;position:relative;width:281mm;height:196mm;overflow:hidden;break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid}
+  body.pround .rpg:last-child{break-after:auto;page-break-after:auto}
+  body.pround .rp{transform:scale(.688)!important;transform-origin:top left!important;box-shadow:none;margin:0!important;break-after:auto!important;page-break-after:auto!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 }
 body.roundfile .rp{margin:0 auto 10mm;box-shadow:none}
-@media print{body.roundfile .rp{margin:0;break-after:page;zoom:.69}}
+.rpg{display:contents}
+/* iPhone / iPad print portrait only (no @page size): the sheet is turned sideways to fill a portrait A4 page */
+@media print{
+  body.pround.rrot .rpg{width:186mm!important;height:266mm!important}
+  body.pround.rrot .rp{transform:translateX(184.6mm) rotate(90deg) scale(.65)!important}
+}
+
 .rwrap{overflow:hidden}
+/* census v163: key–value lines, BGA blocks, grouped labs */
+.rkv{display:flex;justify-content:space-between;align-items:baseline;gap:2mm;border-bottom:.2mm dotted var(--tl);padding:.12em 0}
+.rkv .rk{font-size:.72em;font-weight:800;color:var(--t);text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
+.rkv b{text-align:right;white-space:nowrap}
+.rks{border-bottom:.2mm dotted var(--tl);padding:.12em 0}.rks .rk{display:block;font-size:.72em;font-weight:800;color:var(--t);text-transform:uppercase;letter-spacing:.02em}.rks b{display:block}
+.rct td .dn,.rp .dn{color:#C0262D}.rct td .up,.rp .up{color:#1f7a3f}
+.rgas{margin-top:.35em;border:.3mm solid var(--tl);border-radius:1mm;overflow:hidden;background:#fff}
+.rgh{font-size:.7em;font-weight:800;color:var(--t);background:var(--tb);padding:.1em .45em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rgg{display:grid;grid-template-columns:repeat(6,1fr)}
+.rgg span{display:flex;flex-direction:column;align-items:center;border-left:.2mm solid var(--tl);padding:.1em 0;min-width:0}
+.rgg span:first-child{border-left:0}
+.rgg small{font-size:.6em;font-weight:800;color:#555}
+.rgg b{font-size:.82em;white-space:nowrap}
+.rlw{font-weight:800;color:var(--t);font-size:.85em;margin-bottom:.15em}
+.rlg{font-size:.85em;line-height:1.25;margin-bottom:.2em}.rlg small{display:block;font-size:.72em;font-weight:800;color:var(--t);text-transform:uppercase}
+/* baby page: each system its own colour */
+.rblk{background:var(--tk,#fff)}
+.rblk.k-pat{--t:#0B6F7A;--tl:#9FCBD0;--tb:#E3F0F2;--tk:#F4F9FA}
+.rblk.k-resp{--t:#1F5FB8;--tl:#B3C8EA;--tb:#E4ECF8;--tk:#F3F7FD}
+.rblk.k-cvs{--t:#A3245A;--tl:#E3B4C7;--tb:#F7E3EB;--tk:#FCF4F7}
+.rblk.k-cns{--t:#6343B8;--tl:#CABEEC;--tb:#ECE7F8;--tk:#F7F5FD}
+.rblk.k-inf{--t:#5B7A10;--tl:#C7D6A4;--tb:#ECF2DE;--tk:#F7FAF0}
+.rblk.k-flu{--t:#0A7896;--tl:#A6D3E0;--tb:#E1F1F6;--tk:#F2F9FB}
+.rblk.k-abd{--t:#B0541B;--tl:#E8C2A8;--tb:#F8E9DF;--tk:#FDF6F1}
+.rblk.k-inv{--t:#0E7A6A;--tl:#A6D6CD;--tb:#E0F2EE;--tk:#F2FAF8}
+.rblk.k-med{--t:#1C7A4B;--tl:#AAD5BD;--tb:#E1F2E8;--tk:#F2F9F5}
+.rblk.k-plan{--t:#3B48AA;--tl:#BDC2E8;--tb:#E7E9F8;--tk:#F5F6FD}
 </style>
 </head>
 <body>
@@ -1265,6 +1300,11 @@ function lastLyte(b,key){const L=b[key]||[];for(let i=L.length-1;i>=0;i--){const
 function lytesHTML(b){const lb=lastLyte(b,"inv"),gs=(()=>{const g=(b.gases||[]).map((e,i)=>({e,i})).filter(x=>num(x.e.na)!=null||num(x.e.k)!=null).sort((p,q)=>((p.e.d||"")+(p.e.tm||"")).localeCompare((q.e.d||"")+(q.e.tm||""))||p.i-q.i);return g.length?g[g.length-1].e:null})();
   const row=(lab,c,ks)=>c?`<div class="vhead">${esc(lab)}</div><div class="vchips">${ks.filter(([k])=>num(c[k])!=null).map(([k,l])=>vbox(l,c[k],"mmol/L")).join("")}</div>`:"";
   return row("Lab "+(lb&&lb.t||""),lb,[["na","Na"],["k","K"],["cl","Cl"],["ca","Ca"]])+row("Gas "+(gs?gTime(gs)||gs.t||"":""),gs,[["na","Na"],["k","K"],["cl","Cl"],["ica","iCa"]])}
+// calculated boxes: centre a single value, left-align lists / chips (class set here – Safari does not always re-check :has())
+const calcCls=el=>{const q=x=>!!el.querySelector(x),bl=q("ul,ol,.vchips,.vhead,.btn,div,table");el.classList.toggle("blk",bl);el.classList.toggle("ctr",!bl);el.classList.toggle("vc",q(".vchips"))};
+try{new MutationObserver(ms=>{const set=new Set();ms.forEach(m=>{const n=m.target.nodeType===1?m.target:m.target.parentElement,c=n&&n.closest&&n.closest(".calc");if(c)set.add(c);
+  m.addedNodes&&m.addedNodes.forEach(a=>{if(a.nodeType!==1)return;if(a.matches(".calc"))set.add(a);a.querySelectorAll(".calc").forEach(x=>set.add(x))})});set.forEach(calcCls)})
+  .observe(document.documentElement,{childList:true,subtree:true,characterData:true})}catch(e){}
 const setAuto=(id,html,empty)=>{const el=document.getElementById(id);if(!el)return;if(html){el.className="calc";el.innerHTML=html}else{el.className="calc empty";el.textContent=empty||""}};
 function oxLatest(b){const L=[...(b.gases||[])].sort((x,y)=>String(gTime(x)||x.t||"").localeCompare(String(gTime(y)||y.t||"")));
   const g=L[L.length-1];if(!g)return null;const oi=num(oiCalc(g,"oi")),os=num(oiCalc(g,"osi"));return oi!=null||os!=null?{g,oi,os}:null}
@@ -2024,7 +2064,7 @@ const GBSO=[["","—"],["Negative","No GBS (negative)"],["Positive","GBS positiv
 // HVS: GBS result (antibiotic boxes when positive or negative) and other organisms on their own row
 const gbsAbx=f=>!!f.m_gbs&&f.m_gbs!=="Unknown / not done";
 // v161: GBS intrapartum antibiotic prophylaxis status + list of antibiotic courses for GBS
-const GBSIAP=["","Adequate – started ≥ 4 h before birth","Inadequate – started < 4 h before birth","Not given","Not indicated","Unknown"];
+const GBSIAP=[["","—"],["Adequate – started ≥ 4 h before birth","Adequate (≥ 4 h before birth)"],["Inadequate – started < 4 h before birth","Inadequate (< 4 h before birth)"],["Not given","Not given"],["Not indicated","Not indicated"],["Unknown","Unknown"]];
 const gbsOn=(f,b)=>!!f.m_gbs||!!f.gbs_iap||!!(b&&b.gbsl&&b.gbsl.length);
 const HVSO=[["","—"],["No growth","No other organism"],["Organism grown","Organism grown"],["Not done","Not done"]];
 const hvsGrown=f=>f.m_hvso==="Organism grown";
@@ -2102,7 +2142,7 @@ const SECTIONS=[
   R(F("m_bg","Maternal blood group","sel",{o:BG,g:1,mw:110}),F("m_ab","Antibody screen / anti-D","sel",{o:["","Negative","Positive – anti-D","Positive – other","Anti-D given","Not done"],g:1.3,mw:140}),
     F("m_tlc","TLC","text",{u:"×10⁹/L",g:.8,mw:80}),F("m_hb","Hb","text",{u:"g/L",g:.8,mw:70}),F("m_plt","Plt","text",{u:"×10⁹/L",g:.8,mw:80})),
   R(F("m_gbs","HVS (GBS) – status","sel",{o:GBSO,g:1.2,mw:170}),
-    F("gbs_iap","GBS antibiotic prophylaxis – status","sel",{o:b=>keepOld(GBSIAP,b.f.gbs_iap),show:gbsOn,g:1.6,mw:240})),
+    F("gbs_iap","GBS antibiotic prophylaxis – status","sel",{o:b=>b.f.gbs_iap&&!GBSIAP.some(x=>x[0]===b.f.gbs_iap)?[...GBSIAP,[b.f.gbs_iap,b.f.gbs_iap]]:GBSIAP,show:gbsOn,g:1.6,mw:240})),
   F("gbsl","Antibiotic courses for GBS","list",{show:gbsOn,L:{key:"gbsl",kind:"gbsab",btn:"+ GBS antibiotic course"}}),
   R(F("m_hvso","HVS (other organisms) – earlier entry","sel",{o:HVSO,show:f=>!!f.m_hvso,g:1.2,mw:150}),
     F("hvs","Organism","dl",{dl:"orgs",show:f=>hvsGrown(f)||!!f.hvs,g:1.4,mw:140,ph:"choose or type"}),
@@ -3398,7 +3438,7 @@ function applyHide(b){
     if(![...sec.querySelectorAll(".fld,.row,.log li:not(.empty),.auto li:not(.empty),.tblwrap")].some(x=>shown(x)))sec.classList.add("emp")});
 }
 function setCalc(id,html){const el=document.getElementById(id);if(!el)return;const d=FLAT.find(x=>x.k===id);
-  if(html==null){el.className="calc empty";el.textContent=d&&d.empty||"needs weight + inputs"}else{el.className="calc";el.innerHTML=html}}
+  if(html==null){el.className="calc empty ctr";el.textContent=d&&d.empty||"needs weight + inputs"}else{el.className="calc";el.innerHTML=html;calcCls(el)}}
 const bulLv=x=>{const m=/^(\s*)([>›»]*)/.exec(x);const sp=(m[1]||"").replace(/\t/g,"  ").length;return Math.min(2,(m[2]||"").length+(sp>=2?Math.floor(sp/2):0))};
 const bulTxt=x=>x.replace(/^\s*[>›»]*\s*[•\-*·]?\s*/,"").trim();
 function bulUpd(u){const ta=document.getElementById(u.dataset.bulv);if(!ta)return;const raw=String(ta.value||"").split("\n").filter(x=>bulTxt(x));
@@ -3680,31 +3720,53 @@ const rdMeds=b=>{const f=b.f,L=[];
   [1,2,3].forEach(i=>{const d=String(f["ino"+i]||"").trim();if(d)L.push(`${d}${f["ino"+i+"d"]?" "+f["ino"+i+"d"]+" mcg/kg/min":""}${f["ino"+i+"st"]?" – D"+dayN(String(f["ino"+i+"st"]).slice(0,10)):""}`)});
   if(pdaMed&&pdaMed(f))L.push(pdaTxStr?pdaTxStr(f):"PDA treatment");
   return L};
-const rdLabs=b=>{const cols=[...(b.inv||[])].filter(c=>["hb","tlc","plt","crp","na","k","ca","urea","cr","tsb"].some(k=>c[k])||Object.keys(c).some(k=>k!=="t"&&k!=="d"&&c[k]));return cols.slice(-2).reverse().map(c=>{
+// lab columns with a result, oldest → newest
+const rdLabCols=b=>[...(b.inv||[])].map((c,i)=>({c,i})).filter(({c})=>Object.keys(c).some(k=>!["t","d","tm"].includes(k)&&String(c[k]??"").trim()))
+  .sort((p,q)=>((p.c.d||"")+(p.c.tm||"")).localeCompare((q.c.d||"")+(q.c.tm||""))||p.i-q.i).map(x=>x.c);
+const rdLabWhen=c=>{if(!c.d)return c.t||"";const T=today(),dd=c.d===T?"Today":c.d===addDays(T,-1)?"Yesterday":dmy(c.d).slice(0,5);return dd+(c.tm?" "+to12(c.tm):"")};
+// labs for the round: today and the previous 2 days, newest first (if none, the last result)
+const rdLabs3=b=>{const all=rdLabCols(b),from=addDays(today(),-2),win=all.filter(c=>c.d&&c.d>=from&&c.d<=today());return (win.length?win:all.slice(-1)).reverse().slice(0,4)};
+const rdLabs=b=>{const cols=rdLabs3(b);return cols.map(c=>{
   const other=sheetRows("inv",b).filter(r=>r.k&&c[r.k]&&!["hb","tlc","plt","crp","na","k","ca","urea","cr","tsb"].includes(r.k)).map(r=>`${r.l} ${c[r.k]}`).join(", ");
-  return{t:c.t||"",cbc:[c.hb&&"Hb "+c.hb,c.tlc&&"WBC "+c.tlc,c.plt&&"Plt "+c.plt].filter(Boolean).join(" / "),crp:c.crp,na:c.na,k:c.k,ca:c.ca,uc:[c.urea,c.cr].filter(Boolean).join(" / "),tsb:c.tsb,oth:other}})};
-function rdCensusRow(b){b=asOf(b);const f=b.f,c=calc(b),w=f.cw||f.bw,ch=wtChg(b);
+  return{t:rdLabWhen(c),cbc:[c.hb&&"Hb "+c.hb,c.tlc&&"WBC "+c.tlc,c.plt&&"Plt "+c.plt].filter(Boolean).join(" / "),crp:c.crp,na:c.na,k:c.k,ca:c.ca,uc:[c.urea,c.cr].filter(Boolean).join(" / "),tsb:c.tsb,oth:other}})};
+const RGAS=[["pH","ph"],["pCO₂","pco2"],["pO₂","po2"],["HCO₃","hco3"],["BE","be"],["Lac","lac"]];
+const rdGasBlk=(g,n)=>g?`<div class="rgas"><div class="rgh">BGA ${n}${g.t?" · "+RD(g.t):""}</div><div class="rgg">${RGAS.map(([l,k])=>`<span><small>${l}</small><b>${RD(g[k]||"–")}</b></span>`).join("")}</div></div>`:"";
+const rdKV=(k,v,cls)=>v==null||v===""||v===false?"":`<div class="rkv"><span class="rk">${k}</span><b${cls?` class="${cls}"`:""}>${v}</b></div>`;
+const rdKS=(k,v,cls)=>v==null||v===""||v===false?"":`<div class="rks"><span class="rk">${k}</span><b${cls?` class="${cls}"`:""}>${v}</b></div>`;
+function rdCensusRow(b){b=asOf(b);const f=b.f,c=calc(b),cw=num(f.cw),bw=num(f.bw),ch=wtChg(b);
   const dxp=(()=>{const seen=new Set();return[...items(f.dx),...items(f.cprob)].filter(x=>{const k=x.toLowerCase();if(seen.has(k))return false;seen.add(k);return true})})();
-  const g=rdGas(lastGasN(b,1)[0]);
-  const resp=[respStr(f),num(f.surf)>0&&`Surfactant ×${f.surf}`,(isCaff(f)||(b.meds||[]).some(x=>/caffeine/i.test(x.a||"")))&&"Caffeine",g&&`BGA ${g.t}: `+[g.ph&&"pH "+g.ph,g.pco2&&"pCO₂ "+g.pco2,g.be&&"BE "+g.be,g.lac&&"lact "+g.lac].filter(Boolean).join(", ")];
+  // PND · CGA · weight · change
+  const pct=cw!=null&&bw&&cw<bw?((cw-bw)/bw*100):null;
+  const age=rdKV("PND",c.age!=null?RD(c.age):"")+rdKV("CGA",RD(c.cga||""))+rdKV(cw!=null?"Weight":"BW",cw!=null?RD(f.cw)+" g":bw?RD(f.bw)+" g":"")+
+    (ch&&ch.from!=="birth weight"?rdKV("Δ prev",(ch.d>0?"+":"")+ch.d+" g",ch.d<0?"dn":ch.d>0?"up":""):"")+
+    (pct!=null?rdKV("From BW",pct.toFixed(1)+" %","dn"):"");
+  // respiratory support + last 2 gases as small blocks
+  const G=lastGasN(b,2).map(rdGas);
+  const sup=[respStr(f),noOn(f)&&noStr(f),num(f.surf)>0&&`Surfactant ×${f.surf}`].filter(Boolean);
+  const resp=rdList(sup)+G.map((g,i)=>rdGasBlk(g,i+1)).join("");
+  // cardiovascular: last BP, inotropes, PDA treatment
   const bp=[...(b.bps||[])].filter(x=>x.s||x.m).sort((p,q)=>String(p.d||"").localeCompare(String(q.d||""))).pop();
-  const cvs=[bp&&`BP ${[bp.s,bp.di].filter(Boolean).join("/")}${bp.m?" ("+bp.m+")":""}${bp.d?" · "+fmtDT(bp.d):""}`,
-    ...[1,2,3].filter(i=>String(f["ino"+i]||"").trim()).map(i=>`${f["ino"+i]}${f["ino"+i+"d"]?" "+f["ino"+i+"d"]+" mcg/kg/min":""}`),
+  const ino=[1,2,3].filter(i=>String(f["ino"+i]||"").trim()).map(i=>`${f["ino"+i]}${f["ino"+i+"d"]?" "+f["ino"+i+"d"]+" mcg/kg/min":""}`);
+  const cvs=[bp&&`BP ${bpOne(bp)}${bp.d?" · "+fmtDT(bp.d):""}`,...ino,
     ...(b.cvmeds||[]).filter(x=>(x.a||"").trim()).map(x=>x.a.trim()+(x.ds?` ${x.ds} ${x.un||""}${x.bs||""}`:"")),
-    pdaMed(f)?`PDA: ${pdaDrug(f)}${f.pdast?" day "+dayN(f.pdast):""}`:f.pdatx?"PDA: "+f.pdatx:(f.pda&&f.pda!=="No PDA"?"PDA: "+f.pda:"")];
-  const cl=(b.lines||[]).filter(x=>x.a&&!x.e&&/UVC|UAC|PICC|CVC|Central|arterial/i.test(x.a)).map(x=>`${x.a.replace(/ \(.*\)$/,"")} – ${lineDayTxt(x)}`);
-  const abd=[f.abd&&f.abd,num(f.uop)!=null&&`UOP ${f.uop} ml/kg/h`,num(c.tot)!=null&&`TFI ${Math.round(c.tot)} ml/kg/d`,
-    isNPO(f)?"NPO"+(npoDays(b)?" day "+npoDays(b):""):isTroph(f)?feedTxt(f):f.fmlkg&&`Feeds ${f.fmlkg} ml/kg/d${f.ff?" "+ffStr(f.ff).trim():""}`,f.ivf&&`IVF ${f.ivf} ml/kg/d${f.ftype?" "+f.ftype:""}`,...cl];
-  const L=rdLabs(b)[0],lab=L?[L.t&&"Date "+L.t,L.cbc,L.crp&&"CRP "+L.crp,(L.na||L.k)&&[L.na&&"Na "+L.na,L.k&&"K "+L.k,L.ca&&"Ca "+L.ca].filter(Boolean).join(", "),L.uc&&"U/Cr "+L.uc,L.tsb&&"TSB "+L.tsb,L.oth]:[];
+    pdaMed(f)?"PDA: "+pdaTxStr(f):(f.pdatx&&!/^Conservative/i.test(f.pdatx)?"PDA: "+pdaTxStr(f):"")];
+  // fluids · abdomen · renal
+  const tfi=num(c.tot)!=null?Math.round(c.tot):num(f.tot);
+  const ivfT=[f.ftype,f.dex&&!isNum(f)?"D"+f.dex+"%":""].filter(Boolean).join(" ");
+  const milk=isNPO(f)?"":(f.feed==="Other"?f.feedo:f.feed)||"";
+  const feedL=isNPO(f)?`<b class="dn">NPO${npoDays(b)?" – day "+npoDays(b):""}</b>`:isTroph(f)?RD(feedTxt(f)+(milk?" · "+milk:"")+(f.route?" · "+f.route:"")):f.fmlkg?RD(`${f.fmlkg} ml/kg/d${f.ff?ffStr(f.ff):""}${milk?" · "+milk:""}${f.route?" · "+f.route:""}`):"";
+  const flu=rdKS("Total intake",tfi!=null?tfi+" ml/kg/d":"")+rdKS("IVF",f.ivf?RD(f.ivf+" ml/kg/d"+(ivfT?" · "+ivfT:"")):"")+rdKS("Feeds",feedL)+rdKS("UOP",num(f.uop)!=null?RD(f.uop)+" ml/kg/h":"")+(f.abd&&!/^Soft/.test(f.abd)?rdKS("Abdomen",RD(f.abd)):"");
+  // last lab result, grouped
+  const lc=rdLabCols(b).pop();
+  const lab=lc?`<div class="rlw">${RD(rdLabWhen(lc))}</div>`+labGroups(b,lc).map(([g,a])=>`<div class="rlg"><small>${RD(g)}</small>${a.map(([r,v])=>RD(r.l+" "+v)).join(" · ")}</div>`).join(""):"";
   const plan=[...exPend(f).map(x=>"Pending: "+x),...b.todos.filter(t=>t.b&&!t.x).slice(0,5).map(t=>"☐ "+t.b)];
   return `<td><b class="rnm">${RD(f.name||"")}</b>${rdList(dxp)}</td>
-  <td>${c.cga?`<b>${RD(c.cga)}</b>`:""}${c.age!=null?`<i>PND ${c.age}</i>`:""}${w?`<i><b>${RD(w)} g</b>${ch?` (${ch.d>0?"+":""}${ch.d})`:""}</i>`:""}</td>
-  <td>${rdList(resp)}</td><td>${rdList(cvs)}</td><td>${rdList(abd)}</td><td>${rdList(lab)}</td>
+  <td class="rag">${age}</td><td>${resp}</td><td>${rdList(cvs)}</td><td>${flu}</td><td>${lab}</td>
   <td><span class="rst ${RD(f.status||"")}">${RD({Stable:"STABLE",Watcher:"WATCH",Unstable:"CRITICAL"}[f.status]||"")}</span>${rdList(plan)}</td>`}
 function rdCensus(st,babies,pg,total){const rows=babies.map(b=>`<tr><th><span class="rbed">${RD(rdBed(b))}</span></th>${rdCensusRow(b)}</tr>`);while(rows.length<4)rows.push(`<tr><th></th><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`);
   return `<section class="rp rpc"><header class="rph"><span class="rbig">UNIT CENSUS</span><span class="rst2">${RD(rdStation(st))}</span><span class="rdate"><small>DATE</small>${RD(rdDate())}</span></header>
-  <table class="rct"><colgroup><col style="width:5.5%"><col style="width:19%"><col style="width:7.5%"><col style="width:13%"><col style="width:12%"><col style="width:13%"><col style="width:13%"><col style="width:17%"></colgroup>
-  <thead><tr><th>BED</th><th>NAME · DIAGNOSIS &amp; PROBLEMS</th><th>CGA / PND / WEIGHT</th><th>RESPIRATORY</th><th>CARDIOVASCULAR</th><th>ABDOMEN / RENAL / LINES</th><th>LAST INVESTIGATIONS</th><th>STATUS &amp; PLAN</th></tr></thead><tbody>${rows.join("")}</tbody></table>
+  <table class="rct"><colgroup><col style="width:5%"><col style="width:15.5%"><col style="width:10%"><col style="width:18%"><col style="width:11.5%"><col style="width:13.5%"><col style="width:13.5%"><col style="width:13%"></colgroup>
+  <thead><tr><th>BED</th><th>NAME · DIAGNOSIS &amp; PROBLEMS</th><th>PND · CGA · WEIGHT</th><th>RESPIRATORY · LAST 2 BGA</th><th>CARDIOVASCULAR</th><th>FLUIDS · ABDOMEN · RENAL</th><th>LAST INVESTIGATIONS</th><th>STATUS &amp; PLAN</th></tr></thead><tbody>${rows.join("")}</tbody></table>
   <footer class="rpf"><span>${RD(rdStation(st))} · Census ${RD(babies.length?rdBed(babies[0])+" – "+rdBed(babies[babies.length-1]):"")} · Confidential patient information</span><span>Page ${pg} of ${total}</span></footer></section>`}
 const rbx=(l,v,cls)=>`<div class="rbx ${cls||""}"><span class="rl">${l}</span><div class="rv">${v||""}</div></div>`;
 function rdPatient(b,st,pg,total){const f=b.f,c=calc(b),ch=wtChg(b),G=lastGasN(b,2).map(rdGas),M=rdMode(f),L=rdLabs(b);
@@ -3720,54 +3782,55 @@ function rdPatient(b,st,pg,total){const f=b.f,c=calc(b),ch=wtChg(b),G=lastGasN(b
   return `<section class="rp rpp"><header class="rph"><span class="rbed big">${RD(rdBed(b))}</span><span class="rnmb"><small>B/O</small>${RD(rdName(f))}</span><span class="rdate"><small>DATE</small>${RD(rdDate())}</span>
     <span class="rstat"><small>STATUS</small>${rdTick(f.status==="Stable","STABLE")}${rdTick(f.status==="Watcher","WATCH")}${rdTick(f.status==="Unstable","CRITICAL")}</span></header>
   <div class="rcols"><div class="rcol">
-    <div class="rblk h74"><span class="rtag">PATIENT</span>
+    <div class="rblk h74 k-pat"><span class="rtag">PATIENT</span>
       <div class="rr h20">${rbx("SEX",RD({M:"Male",F:"Female",DSD:"DSD"}[f.sex]||f.sex||""),"w12")}${rbx("DATE OF BIRTH",f.dob?RD(dmy(f.dob)):"","w22")}${rbx("GA AT BIRTH (WK+D)",RD(c.ga||""),"w22")}${rbx("PND (DAY)",c.age!=null?RD(c.age):"","w20")}${rbx("CORRECTED GA (WK+D)",RD(c.cga||""),"w24")}</div>
       <div class="rr h20">${rbx("BIRTH WEIGHT (G)",RD(f.bw||""),"w34")}${rbx("CURRENT WEIGHT (G)",RD(f.cw||""),"w33")}${rbx("CHANGE FROM PREVIOUS (G)",ch?RD((ch.d>0?"+":"")+ch.d+(ch.from==="birth weight"?" (from BW)":"")):"","w33")}</div>
       <div class="rr h34">${rbx("CURRENT DIAGNOSIS &amp; PROBLEM LIST",rdList([...items(f.dx),...items(f.cprob)]),"w100 cols2")}</div></div>
-    <div class="rblk h94"><span class="rtag">RESPIRATORY</span>
+    <div class="rblk h94 k-resp"><span class="rtag">RESPIRATORY</span>
       <div class="rr h20"><div class="rbx w57"><span class="rl">SUPPORT MODE (TICK)</span><div class="rv rticks">${Object.entries(M).map(([k,v])=>rdTick(v,k)).join("")}</div></div>${rbx("SETTINGS",RD(rdSettings(f)),"w43")}</div>
       ${gasRow(G[0],1)}${gasRow(G[1],2)}
       <div class="rr h34">${rbx("X-RAY FINDING",rdList(items(f.cxr)),"w50")}${rbx("RESPIRATORY NOTES",rdList([...items(f.rnote),+f.surf>0?"Surfactant ×"+f.surf:""]),"w50")}</div></div>
-    <div class="rblk h53"><span class="rtag">CARDIOVASCULAR</span>
+    <div class="rblk h53 k-cvs"><span class="rtag">CARDIOVASCULAR</span>
       <div class="rr h20">${rbx("HR","","w50")}${rbx("BP",bps.length?rdList(bps.map(x=>bpOne(x)+(x.d?" at "+fmtDT(x.d):""))):"","w50")}</div>
-      <div class="rr h33">${rbx("PDA / ECHO",rdList([f.pda&&("PDA: "+f.pda+(f.pdasz?" "+f.pdasz+" mm":"")),...items(f.echo)]),"w50")}${rbx("CARDIOVASCULAR NOTES",rdList(items(f.cnote)),"w50")}</div></div>
-    <div class="rblk h21"><span class="rtag">CNS</span><div class="rr h21">${rbx("CRANIAL US",rdList(items(f.hus)),"w36")}${rbx("SEIZURES / MEDICATION",rdList([f.seiz&&"Seizures: "+f.seiz,...ac]),"w30")}${rbx("CNS NOTES",rdList(items(f.nnote)),"w34")}</div></div>
-    <div class="rblk h21"><span class="rtag">INFECTION · LINES</span><div class="rr h21">${rbx("INFECTION (SOURCE / CULTURES / DAY OF ANTIBIOTICS)",rdList(inf),"w60")}${rbx("LINES + DAY",rdList(lines),"w40")}</div></div>
+      <div class="rr h33">${rbx("PDA / ECHO",rdList([f.pda&&("PDA: "+f.pda+(f.pdasz?" "+f.pdasz+" mm":"")),f.pdatx&&"PDA treatment: "+pdaTxStr(f),...items(f.echo)]),"w50")}${rbx("CARDIOVASCULAR NOTES",rdList(items(f.cnote)),"w50")}</div></div>
+    <div class="rblk h21 k-cns"><span class="rtag">CNS</span><div class="rr h21">${rbx("CRANIAL US",rdList(items(f.hus)),"w36")}${rbx("SEIZURES / MEDICATION",rdList([f.seiz&&"Seizures: "+f.seiz,...ac]),"w30")}${rbx("CNS NOTES",rdList(items(f.nnote)),"w34")}</div></div>
+    <div class="rblk h21 k-inf"><span class="rtag">INFECTION · LINES</span><div class="rr h21">${rbx("INFECTION (SOURCE / CULTURES / DAY OF ANTIBIOTICS)",rdList(inf),"w60")}${rbx("LINES + DAY",rdList(lines),"w40")}</div></div>
   </div><div class="rcol">
-    <div class="rblk h90"><span class="rtag">FLUIDS · RENAL · FEEDS</span>
+    <div class="rblk h90 k-flu"><span class="rtag">FLUIDS · RENAL · FEEDS</span>
       <div class="rr h19">${rbx("TFI (ML/KG/D)",num(c.tot)!=null?RD(Math.round(c.tot)):RD(f.tot||""),"w25")}${rbx("IVF AMOUNT",f.ivf?RD(f.ivf+" ml/kg/d"+(c.rate!=null?" ("+r1(c.rate)+" ml/h)":"")):"","w75")}</div>
       <div class="rr h31">${rbx("IVF TYPE",RD(ivfType),"w100")}</div>
       <div class="rr h19">${rbx("FEED TYPE (EBM / FORMULA / NPO)",RD(isNPO(f)?"NPO":(f.feed==="Other"?f.feedo:f.feed)||""),"w40")}${rbx("ROUTE (OG / NG / PO / BREAST)",RD(isNPO(f)?"":f.route||""),"w28")}${rbx("AMOUNT &amp; FREQUENCY",RD(feedAmt),"w32")}</div>
       <div class="rr h19">${[0,1,2].map(i=>rbx("BLOOD SUGAR "+(i+1),glus[i]?RD(glus[i].v+" ("+fmtDT(glus[i].d)+")"):"","w20")).join("")}${rbx("UOP (ML/KG/H)",RD(f.uop||""),"w40")}</div></div>
-    <div class="rblk h51"><span class="rtag">ABDOMEN</span>
+    <div class="rblk h51 k-abd"><span class="rtag">ABDOMEN</span>
       <div class="rr h19">${rbx("GASTRIC ASPIRATE / ABDOMINAL GIRTH",RD([f.aspy==="Yes"?[f.asp&&f.asp+" ml",f.aspc].filter(Boolean).join(" "):f.aspy==="No"?"No aspirate":"",f.girth&&"girth "+f.girth+" cm"].filter(Boolean).join(" · ")),"w50")}${rbx("VOMITING",RD(f.vom||""),"w50")}</div>
       <div class="rr h31">${rbx("EXAMINATION",rdList([f.abd,f.stool&&"Stool: "+f.stool]),"w50")}${rbx("ABDOMEN NOTES",rdList(items(f.anote)),"w50")}</div></div>
-    <div class="rblk h58"><span class="rtag">INVESTIGATIONS</span>${labRow(L[0])}${labRow(L[1])}<div class="rr h18">${rbx("ACTION TAKEN ON RESULTS","","w100")}</div></div>
-    <div class="rblk h32"><span class="rtag">MEDICATIONS</span><div class="rr h32">${rbx("CURRENT MEDICATIONS (DRUG / DOSE / DAY): ANTIBIOTICS, CAFFEINE, INOTROPES, OTHERS",rdList(rdMeds(b)),"w100 cols2")}</div></div>
-    <div class="rblk h31"><span class="rtag">PLAN</span><div class="rr h31">${rbx("PLAN FOR NEXT SHIFT / TO-DO",rdList([...b.todos.filter(t=>t.b&&!t.x).map(t=>"☐ "+t.b),...items(f.watch)]),"w100 cols2")}</div></div>
+    <div class="rblk h58 k-inv"><span class="rtag">INVESTIGATIONS · TODAY + PREVIOUS 2 DAYS</span>${(L.length<2?[...L,...Array(2-L.length).fill(null)]:L).map(labRow).join("")}<div class="rr h18">${rbx("ACTION TAKEN ON RESULTS","","w100")}</div></div>
+    <div class="rblk h32 k-med"><span class="rtag">MEDICATIONS</span><div class="rr h32">${rbx("CURRENT MEDICATIONS (DRUG / DOSE / DAY): ANTIBIOTICS, CAFFEINE, INOTROPES, OTHERS",rdList(rdMeds(b)),"w100 cols2")}</div></div>
+    <div class="rblk h31 k-plan"><span class="rtag">PLAN</span><div class="rr h31">${rbx("PLAN FOR NEXT SHIFT / TO-DO",rdList([...b.todos.filter(t=>t.b&&!t.x).map(t=>"☐ "+t.b),...items(f.watch)]),"w100 cols2")}</div></div>
   </div></div>
   <footer class="rpf"><span>${RD(rdStation(st))} · ${RD(rdBed(b))} · Confidential patient information</span><span>Page ${pg} of ${total}</span></footer></section>`}
 function roundHTML(babies,st){babies=[...babies].sort(byLoc);const cp=[];for(let i=0;i<babies.length;i+=4)cp.push(babies.slice(i,i+4));if(!cp.length)cp.push([]);
-  const total=cp.length+babies.length;let n=0;return cp.map(g=>rdCensus(st,g,++n,total)).join("")+babies.map(b=>rdPatient(b,st,++n,total)).join("")}
+  const total=cp.length+babies.length;let n=0;const pg=h=>`<div class="rpg">${h}</div>`;return cp.map(g=>pg(rdCensus(st,g,++n,total))).join("")+babies.map(b=>pg(rdPatient(b,st,++n,total))).join("")}
 // shrink text that does not fit its box (keeps the sheet layout fixed)
 function rdFit(root){(root||document).querySelectorAll(".rp .rv, .rp td").forEach(el=>{let s=parseFloat(getComputedStyle(el).fontSize);let k=0;const bx=el.closest(".rbx"),over=()=>el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1||(!!bx&&bx.scrollHeight>bx.clientHeight+1);while(over()&&s>6.5&&k<30){s-=.5;el.style.fontSize=s+"px";k++}})}
 function renderRound(){const [fl,st]=S.view.slice(6).split("|"),babies=visible().filter(b=>b.f.floor===fl&&b.f.station===st);
-  $("#main").innerHTML=`<div class="babyhead"><h1>Daily round · ${RD(fl)} ${RD(st)}</h1><span class="meta">${RD(rdDate())}</span><div class="tools"><button class="btn sm" data-act="printround">Print</button><button class="btn ghost sm" data-act="saveround">Save file</button><button class="btn ghost sm" data-wp="${RD(fl+"|"+st)}">Back to work plan</button></div></div>
+  $("#main").innerHTML=`<div class="babyhead"><h1>Daily round · ${RD(fl)} ${RD(st)}</h1><span class="meta">${RD(rdDate())}</span><div class="tools"><button class="btn sm" data-act="printround">Print A4</button><button class="btn ghost sm" data-act="saveround">Save file</button><button class="btn ghost sm" data-wp="${RD(fl+"|"+st)}">Back to work plan</button></div></div>
   <div class="rwrap" id="rwrap">${roundHTML(babies,st)}</div>`;
   requestAnimationFrame(()=>{rdScale();rdFit($("#rwrap"))});try{document.fonts.ready.then(()=>rdFit($("#rwrap")))}catch(e){}setTimeout(()=>rdFit($("#rwrap")),400)}
 function rdScale(){const w=$("#rwrap");if(!w)return;const avail=w.clientWidth||1000;w.querySelectorAll(".rp").forEach(p=>{const pw=p.offsetWidth;const s=Math.min(1,avail/pw);p.style.setProperty("--rs",s);p.parentElement&&(p.style.marginBottom=(-(1-s)*p.offsetHeight+16)+"px")})}
 addEventListener("resize",()=>{if(String(S.view||"").startsWith("round:"))rdScale()});
-function printRound(){const w=$("#rwrap");if(!w)return;const st=document.createElement("style");st.id="pgA3";st.textContent="@media print{@page{size:A4 landscape;margin:6mm}}";document.head.appendChild(st);document.body.classList.add("pround");
+const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+function printRound(){const w=$("#rwrap");if(!w)return;const rot=isIOS();const st=document.createElement("style");st.id="pgA3";st.textContent=rot?"@media print{@page{size:A4 portrait;margin:6mm}}":"@media print{@page{size:A4 landscape;margin:6mm}}";document.head.appendChild(st);document.body.classList.add("pround");document.body.classList.toggle("rrot",rot);
   w.querySelectorAll(".rp").forEach(p=>p.style.removeProperty("--rs"));rdFit(w);
-  const done=()=>{document.body.classList.remove("pround");$("#pgA3")?.remove();rdScale()};window.addEventListener("afterprint",done,{once:true});
+  const done=()=>{document.body.classList.remove("pround","rrot");$("#pgA3")?.remove();rdScale()};window.addEventListener("afterprint",done,{once:true});
   let fired=false;const bp=()=>{fired=true};window.addEventListener("beforeprint",bp,{once:true});window.addEventListener("beforeprint",()=>rdFit(w),{once:true});
-  try{window.print()}catch(e){}setTimeout(()=>{if(!fired){done();toast("Print did not open here – press Save file, open it in Safari / Chrome and print (A4 landscape)",6000)}},1200)}
+  try{window.print()}catch(e){}setTimeout(()=>{if(!fired){done();toast("Print did not open here – press Save file, open it in Safari / Chrome and print (A4)",6000)}},1200)}
 function roundFile(){const css=[...document.querySelectorAll("style")].filter(x=>x.id!=="pgA3").map(x=>x.textContent).join("\n").replace(/@media\s+screen/g,"@media speech");
   const body=$("#rwrap").innerHTML;return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Daily round</title><style>${css}
-@page{size:A4 landscape;margin:6mm} body{background:#fff;margin:0} .rp{--rs:1}</style></head><body class="pround roundfile"><div id="rwrap">${body}</div><script>${rdFit.toString()};addEventListener("load",()=>rdFit(document));addEventListener("beforeprint",()=>rdFit(document))<\/script></body></html>`}
+@page{size:A4 landscape;margin:6mm} body{background:#fff;margin:0} .rp{--rs:1}</style></head><body class="pround roundfile"><div id="rwrap">${body}</div><script>if(/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)){document.body.classList.add("rrot");const s=document.createElement("style");s.textContent="@page{size:A4 portrait;margin:6mm}";document.head.appendChild(s)};${rdFit.toString()};addEventListener("load",()=>rdFit(document));addEventListener("beforeprint",()=>rdFit(document))<\/script></body></html>`}
 async function saveRound(){const [fl,st]=S.view.slice(6).split("|");const name=`Daily-round-${fl}-${st}-${today()}.html`,file=new File([roundFile()],name,{type:"text/html"});
   if(isTouch()&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return}catch(e){if(e&&e.name==="AbortError")return}}
-  const u=URL.createObjectURL(file),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast("File saved – open it and print (A4 landscape)",4000)}
+  const u=URL.createObjectURL(file),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast("File saved – open it and print (A4)",4000)}
 
 /* ---------- v160: unit overview – what needs attention today ---------- */
 function attnFlags(b0){const b=asOf(b0),f=b.f,o=[],add=(lv,t)=>o.push({lv,t}),T=today(),now=Date.now(),c=calc(b);
@@ -4153,7 +4216,7 @@ function prFallback(wp){$("#prfb")?.remove();const el=document.createElement("di
   el.addEventListener("click",e=>{const t=e.target.closest("[data-prf]");if(!t){if(e.target===el)el.remove();return}
     const k=t.dataset.prf;if(k==="close")el.remove();else if(k==="pdf"){el.remove();makePDF()}else if(k==="share")prShare(wp);else{el.remove();doPrint(wp,true)}});
   document.body.appendChild(el)}
-function doPrint(wp,again){if(inFrame&&!wp)return makePDF();printFired=false;document.getElementById("pgA3")?.remove();document.body.classList.remove("pround");
+function doPrint(wp,again){if(inFrame&&!wp)return makePDF();printFired=false;document.getElementById("pgA3")?.remove();document.body.classList.remove("pround","rrot");
   if(wp)document.body.classList.add("pwp");else printPrep();
   try{window.print()}catch(e){}
   setTimeout(()=>{if(!printFired){$("#printout")?.remove();document.body.classList.remove("pwp");prFallback(wp)}},again?1500:1000)}

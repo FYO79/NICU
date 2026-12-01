@@ -1231,3 +1231,49 @@ index.html · sw.js (nicu-duty-v145) · manifest.webmanifest · README-v2.md
 
 ### Files in this version
 index.html · sw.js (nicu-duty-v161) · manifest.webmanifest · README-v2.md
+
+## Update 138 (sw v162) – Daily round really prints on A4
+- v161 shrank the A3 sheet with CSS settings that iPad / iPhone Safari ignore, so the round still printed at A3 size there. Now each sheet sits in a fixed A4 page box and is scaled inside it – no browser setting needed.
+  - **Computer (Chrome / Edge / Safari on Mac):** one A4 **landscape** page per census sheet and per baby.
+  - **iPad / iPhone** (they can only print portrait): one A4 **portrait** page per sheet, with the sheet turned sideways to fill the page.
+- **Save file** (Daily round) now prints too – before, its print layout hid the sheets and the page came out blank. The file picks landscape or portrait for the device that opens it.
+- The button reads **Print A4**, so you can see the new version is loaded.
+
+### Files in this version
+index.html · sw.js (nicu-duty-v162) · manifest.webmanifest · README-v2.md
+
+## Update 139 (sw v163) – Daily round: new census columns, colour-coded baby page, 3 days of labs
+**Unit census** (one row per baby):
+1. Bed · **Name, diagnosis & problem list**
+2. **PND · CGA · weight** – current weight, change from the previous weight (green ↑ / red ↓) and **% from birth weight** when the baby is below BW
+3. **Respiratory** – current support (iNO, surfactant), then the **last 2 blood gases as small blocks** (time · type, pH, pCO₂, pO₂, HCO₃, BE, lactate)
+4. **Cardiovascular** – last BP, inotropes (if any), cardiovascular medicines, PDA treatment (if on one)
+5. **Fluids · abdomen · renal** – total intake, IVF (ml/kg/d + type), feeds (ml/kg/d, frequency, milk, route) or **NPO – day n** in red, UOP, abdomen if not soft
+6. **Last investigations** – the latest lab result, grouped (CBC & infection, RFT & electrolytes, LFT & bone …)
+7. **Status & plan**
+
+**Baby page**: each block has its system colour (patient teal, respiratory blue, cardiovascular berry, CNS violet, infection olive, fluids cyan, abdomen orange, investigations green-teal, medications green, plan indigo). Investigations show **every lab result from today and the previous 2 days** (newest first, "Today / Yesterday / date"); if none, the last result. PDA treatment also shows under PDA / ECHO.
+
+### Files in this version
+index.html · sw.js (nicu-duty-v163) · manifest.webmanifest · README-v2.md
+
+## Update 140 (sw v164) – lists in automatic boxes on the left (Safari)
+- On Safari (Mac / iPad) the **Diagnosis & current problems** box in Background → Patient showed the bullets on the left but the text centred in the middle. Safari did not always re-check the style rule "centre unless the box holds a list" after the box was filled in.
+- The app now decides itself, every time an automatic box changes: a single value (PND, GIR, calories, centile…) is centred; lists, headings, chips and buttons are aligned left. Same on every browser.
+
+### Files in this version
+index.html · sw.js (nicu-duty-v164) · manifest.webmanifest · README-v2.md
+
+## Update 141 (sw v165) – final check
+- Full check of v161–v164 on computer, iPad and phone: every tab, work plan, Unit today, Daily round (print and saved file), handover, discharge summary, print / PDF and back-dated sheets – no errors.
+- GBS antibiotic prophylaxis – status: shorter choices so they fit on a phone – "Adequate (≥ 4 h before birth)", "Inadequate (< 4 h before birth)". Values already saved are unchanged.
+
+### Summary of today's versions (v161–v165)
+- Maternal investigations: HVS (GBS) – status · GBS antibiotic prophylaxis – status · Antibiotic courses for GBS (list).
+- PRBC transfusion (preterm): TOP restrictive and liberal thresholds from the unit table (restrictive 11/10 · 10/8.5 · 8.5/8; liberal 13/12 · 12.5/11 · 11/10 g/dL, with / without respiratory support).
+- Diagnostics → Imaging: findings as bullet points.
+- Daily round: A4 (landscape on computer, portrait-sideways on iPad / iPhone); new census columns; colour-coded baby pages; labs from today + previous 2 days.
+- Automatic boxes: lists aligned left on Safari.
+
+### Files in this version
+index.html · sw.js (nicu-duty-v165) · manifest.webmanifest · README-v2.md
