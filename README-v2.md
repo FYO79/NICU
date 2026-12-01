@@ -1219,3 +1219,15 @@ index.html · sw.js (nicu-duty-v145) · manifest.webmanifest · README-v2.md
 ## Update 136 (sw v160)
 - **Unit today ⚑** button in the top bar: one card per baby (unstable first, then most flags) with what needs attention – status, positive cultures, cultures ≥ 36 h without result, antibiotic day ≥ 7, UVC ≥ 7 d / UAC ≥ 5 d, extravasation, low / high glucose in the last 24 h, TSB near exchange or above phototherapy without phototherapy, ventilated without a gas in 12 h, NPO days, weight not updated, weight change > 10 % (recheck doses), ROP / newborn screening due, pending investigations, open tasks. Tap a card to open the baby.
 - **Discharge summary** (Handover): built automatically from the recorded data – identity, diagnoses, antenatal & birth, referring hospital, readmission, course by system from the logs (respiratory, cardiovascular, fluids/growth, surgery, infection, neurology, jaundice, lines, transfusions, screening / ROP), medications at discharge, pending / follow-up. Editable before saving; PDF and Copy.
+
+## Update 137 (sw v161)
+- **Maternal investigations → HVS (GBS)** is now three parts: **HVS (GBS) – status** · **GBS antibiotic prophylaxis – status** (Adequate ≥ 4 h before birth / Inadequate < 4 h / Not given / Not indicated / Unknown) · **Antibiotic courses for GBS** list (+ GBS antibiotic course: antibiotic, started date, dose / doses / duration). The old single antibiotic + date boxes are moved into the list automatically. Shown in the handover, work plan and discharge summary.
+- **PRBC transfusion (preterm)** shows both TOP trial thresholds from the unit table, Hb g/L (with / without respiratory support):
+  - Restrictive: day 1–7 110 / 100 · day 8–14 100 / 85 · day 15 on 85 / 80
+  - Liberal: day 1–7 130 / 120 · day 8–14 125 / 110 · day 15 on 110 / 100
+  - Result: below restrictive → "Indicated – 15 ml/kg" (red); between the two → "Below liberal threshold only – clinical decision" (amber); otherwise "Not indicated". Handover and work plan show both thresholds.
+- **Diagnostics → Imaging**: report / findings box is bullet points (one finding per line); the latest X-ray under CXR in Today shows as bullets too.
+- **Daily round (work plan sheets) prints on A4 landscape** (scaled from the A3 layout, one page per census / baby). Saved round files also print A4. A normal Print after a round print no longer keeps the round page settings.
+
+### Files in this version
+index.html · sw.js (nicu-duty-v161) · manifest.webmanifest · README-v2.md

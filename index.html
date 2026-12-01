@@ -251,6 +251,7 @@ textarea.inp{height:auto;min-height:var(--h);padding:11px 12px;line-height:1.4;r
 .vchip.calc{background:var(--calc);border-color:color-mix(in srgb,var(--accent) 35%,transparent);border-left:1px solid color-mix(in srgb,var(--accent) 35%,transparent);min-height:0;padding:5px 10px 8px;display:inline-flex}
 .vchip.calc b{color:var(--accent-ink)}
 .vchip.hi{background:var(--crit-soft);border-color:var(--crit)}.vchip.hi b,.vchip.hi small{color:var(--crit)}
+.vchip.warn{background:var(--warn-soft);border-color:var(--warn)}.vchip.warn b,.vchip.warn small{color:var(--warn)}
 .cbul{margin:2px 0 0;padding-left:20px;font-size:15px;font-weight:500;color:var(--ink);line-height:1.45}
 .cbul li{margin:2px 0}.cbul li::marker{color:var(--accent)}
 .cbul small{font-size:var(--fs-xs)}
@@ -355,6 +356,8 @@ select.inp.selbad{background:var(--crit-soft,#FBE3E3)!important;border-color:var
 .row.med .mchl{color:var(--accent-ink);font-weight:600;font-size:var(--fs-s)}.row.med .mchb{align-self:flex-end;min-height:var(--h)}
 .row.med .mhint{font-size:var(--fs-xs);color:var(--muted);width:100%}
 /* blood pressure: date line, readings, normal-range boxes under them */
+.row.gbsab{display:grid;grid-template-columns:minmax(180px,1.1fr) minmax(150px,.7fr) minmax(200px,1.6fr) 40px;gap:10px;align-items:end}
+@media (max-width:620px){.row.gbsab{grid-template-columns:1fr 36px}.row.gbsab>label{grid-column:1}.row.gbsab>.x{grid-column:2;grid-row:1}}
 .row.mxr{display:grid;grid-template-columns:minmax(200px,1.4fr) minmax(170px,.8fr) minmax(200px,1.4fr) 40px;gap:10px;align-items:end}.row.mxr>.x{grid-column:-2}
 @media (max-width:620px){.row.mxr{grid-template-columns:1fr 36px}.row.mxr>label:not(:first-child){grid-column:1}}
 .row.bpr{grid-template-columns:minmax(190px,1.15fr) repeat(3,minmax(88px,1fr)) 40px;row-gap:10px}
@@ -1012,7 +1015,7 @@ table.sheet tr.grp>*{letter-spacing:.08em}
 }
 </style>
 <style id="rdcss">
-/* ---------- DAILY ROUND sheets (A3 landscape) ---------- */
+/* ---------- DAILY ROUND sheets (drawn at A3 size, printed scaled to A4 landscape) ---------- */
 .rwrap{margin-top:12px}
 .rp{--t:#0B6F7A;--tl:#8FC3C9;--tb:#E3F0F2;box-sizing:border-box;width:408mm;height:284mm;background:#fff;color:#0d1b20;font-family:Arial,Helvetica,sans-serif;padding:3mm 3mm 0;display:flex;flex-direction:column;transform:scale(var(--rs,1));transform-origin:top left;box-shadow:0 2px 12px rgba(0,0,0,.12);margin-bottom:16px;overflow:hidden}
 .rp *{box-sizing:border-box}
@@ -1074,11 +1077,11 @@ table.sheet tr.grp>*{letter-spacing:.08em}
   body.pround #main>*:not(#rwrap){display:none!important}
   body.pround #main,body.pround #rwrap{display:block!important;margin:0!important;padding:0!important;max-width:none!important}
   body.pround #printout{display:none!important}
-  body.pround .rp{transform:none!important;box-shadow:none;margin:0!important;break-after:page;page-break-after:always;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  body.pround .rp{transform:none!important;box-shadow:none;margin:0!important;break-after:page;page-break-after:always;print-color-adjust:exact;-webkit-print-color-adjust:exact;zoom:.69}
   body.pround .rp:last-child{break-after:auto;page-break-after:auto}
 }
 body.roundfile .rp{margin:0 auto 10mm;box-shadow:none}
-@media print{body.roundfile .rp{margin:0;break-after:page}}
+@media print{body.roundfile .rp{margin:0;break-after:page;zoom:.69}}
 .rwrap{overflow:hidden}
 </style>
 </head>
@@ -1378,12 +1381,15 @@ function giLoss(b){const f=b.f,wt=(num(f.cw)||num(f.bw)||0)/1000;let ml=0,parts=
   return parts.length?{ml,parts,wt,kg:wt?ml/wt:null}:null}
 // ---- PRBC thresholds: TOP trial lower (restrictive) arm, Hb g/L (Kirpalani et al., NEJM 2020;383:2639-51) ----
 // rows: [with respiratory support, without]; week 1 = day of life 1-7, week 2 = 8-14, week ≥ 3 = 15 onward (until 36 wk PMA)
-const TOP_LOW=[[110,100],[100,85],[85,70]];
+// v161: unit table (Hb in g/dL ×10): restrictive 11/10 · 10/8.5 · 8.5/8 ; liberal 13/12 · 12.5/11 · 11/10
+const TOP_LOW=[[110,100],[100,85],[85,80]];
+const TOP_HIGH=[[130,120],[125,110],[110,100]];
 // respiratory support as defined in TOP: mechanical ventilation, CPAP (incl. NIPPV / BiPAP / HFNC), FiO₂ > 35 %, or nasal cannula ≥ 1 L/min
 function topResp(f){const m=f.resp||"",fi=num(f.rp_fio2),fl=num(f.rp_flow);if(!m)return null;if(m==="Room air")return false;
   if(/SIMV|A\/C|^PC$|PSV|HFOV|HFJV|CPAP|NIPPV|SiPAP|HFNC/.test(m))return true;if(fi!=null&&fi>35)return true;if(fl!=null&&fl>=1)return true;return false}
 function topThr(b,at){const f=b.f,ga=GAwk(f);if(ga==null||ga>=37||!f.dob)return null;const dol=daysBetween(f.dob,(at||today()).slice(0,10))+1;if(dol<1)return null;
-  const wk=dol<=7?0:dol<=14?1:2,rs=topResp(f),pma=ga+(dol-1)/7;return{wk,rs,dol,pma,thr:TOP_LOW[wk][rs===false?1:0],resUnknown:rs==null}}
+  const wk=dol<=7?0:dol<=14?1:2,rs=topResp(f),pma=ga+(dol-1)/7,ci=rs===false?1:0;return{wk,rs,dol,pma,thr:TOP_LOW[wk][ci],lib:TOP_HIGH[wk][ci],resUnknown:rs==null}}
+const topDec=(t,hb)=>!hb?null:hb.v<t.thr?{l:"Indicated – below restrictive (and liberal) threshold · 15 ml/kg",c:"hi"}:hb.v<t.lib?{l:"Below liberal threshold only – clinical decision",c:"warn"}:{l:"Not indicated – above both thresholds",c:"ok"};
 const latestHb=b=>{for(let i=(b.inv||[]).length-1;i>=0;i--){const c=b.inv[i],x=num(c.hb);if(x!=null){const dl=x<30;return{v:dl?Math.round(x*10):x,raw:dl?`${c.hb} g/dL`:`${c.hb} g/L`,t:c.t||""}}}return null};
 // ---- Jaundice thresholds (µmol/L) ----
 // AAP 2022: Kemper AR et al. Pediatrics 2022;150(3):e2022058859, Suppl. Tables 1–4, one value per hour of age 1–336 h
@@ -2017,6 +2023,9 @@ const SER=["","Negative","Positive","Unknown / not done"];
 const GBSO=[["","—"],["Negative","No GBS (negative)"],["Positive","GBS positive"],["GBS bacteriuria","GBS bacteriuria"],["Previous GBS baby","Previous GBS baby"],["Unknown / not done","Not done / unknown"]];
 // HVS: GBS result (antibiotic boxes when positive or negative) and other organisms on their own row
 const gbsAbx=f=>!!f.m_gbs&&f.m_gbs!=="Unknown / not done";
+// v161: GBS intrapartum antibiotic prophylaxis status + list of antibiotic courses for GBS
+const GBSIAP=["","Adequate – started ≥ 4 h before birth","Inadequate – started < 4 h before birth","Not given","Not indicated","Unknown"];
+const gbsOn=(f,b)=>!!f.m_gbs||!!f.gbs_iap||!!(b&&b.gbsl&&b.gbsl.length);
 const HVSO=[["","—"],["No growth","No other organism"],["Organism grown","Organism grown"],["Not done","Not done"]];
 const hvsGrown=f=>f.m_hvso==="Organism grown";
 const abxTxt=(f,p)=>[f[p+"_abn"],num(f[p+"_abd"])!=null&&"×"+f[p+"_abd"]+" dose"+(num(f[p+"_abd"])===1?"":"s"),f[p+"_abt"]&&"from "+(String(f[p+"_abt"]).length===10?dmy(f[p+"_abt"]).slice(0,5):dtFull(f[p+"_abt"]))].filter(Boolean).join(" ");
@@ -2092,9 +2101,9 @@ const SECTIONS=[
   H("Maternal investigations"),
   R(F("m_bg","Maternal blood group","sel",{o:BG,g:1,mw:110}),F("m_ab","Antibody screen / anti-D","sel",{o:["","Negative","Positive – anti-D","Positive – other","Anti-D given","Not done"],g:1.3,mw:140}),
     F("m_tlc","TLC","text",{u:"×10⁹/L",g:.8,mw:80}),F("m_hb","Hb","text",{u:"g/L",g:.8,mw:70}),F("m_plt","Plt","text",{u:"×10⁹/L",g:.8,mw:80})),
-  R(F("m_gbs","HVS (GBS)","sel",{o:GBSO,g:1.2,mw:150}),
-    F("gbs_abn","Antibiotic","text",{ac:"mab",show:gbsAbx,g:1.4,mw:140,ph:"type to search"}),
-    F("gbs_abt","Antibiotic date","date",{show:gbsAbx,g:1,mw:150})),
+  R(F("m_gbs","HVS (GBS) – status","sel",{o:GBSO,g:1.2,mw:170}),
+    F("gbs_iap","GBS antibiotic prophylaxis – status","sel",{o:b=>keepOld(GBSIAP,b.f.gbs_iap),show:gbsOn,g:1.6,mw:240})),
+  F("gbsl","Antibiotic courses for GBS","list",{show:gbsOn,L:{key:"gbsl",kind:"gbsab",btn:"+ GBS antibiotic course"}}),
   R(F("m_hvso","HVS (other organisms) – earlier entry","sel",{o:HVSO,show:f=>!!f.m_hvso,g:1.2,mw:150}),
     F("hvs","Organism","dl",{dl:"orgs",show:f=>hvsGrown(f)||!!f.hvs,g:1.4,mw:140,ph:"choose or type"}),
     F("hvs_abt","Antibiotic – date & time","dt",{show:hvsGrown,g:1.2,mw:200}),
@@ -2478,7 +2487,7 @@ const SECTIONS=[
  {t:"Imaging",tab:"results",f:[],list:{key:"img",kind:"img",btn:"+ Imaging"}},
  {t:"TnECHO",key:"echo",tab:"results",custom:"echo",f:[]},
  {t:"Transfusions",tab:"results",f:[
-  F("CALC_top","PRBC transfusion – TOP trial threshold (preterm)","calc",{empty:"needs GA, date of birth and respiratory support",show:f=>GAwk(f)==null||GAwk(f)<37,wide:true})],custom:"tx",list:{key:"tx",kind:"tx",btn:"+ Transfusion"}},
+  F("CALC_top","PRBC transfusion – TOP trial thresholds, liberal &amp; restrictive (preterm)","calc",{empty:"needs GA, date of birth and respiratory support",show:f=>GAwk(f)==null||GAwk(f)<37,wide:true})],custom:"tx",list:{key:"tx",kind:"tx",btn:"+ Transfusion"}},
  {t:"Newborn screening",key:"newborn",tab:"results",f:[
   H("Newborn blood spot screening"),
   F("nbsl","Screening samples","list",{L:{key:"nbs",kind:"nbs",btn:"+ Screening sample"}}),
@@ -2575,7 +2584,7 @@ const BGCOLS=[["c1","Cord 1"],["c2","Cord 2"],["ad","Admission"]];
 const BGPAR=[["ph","pH"],["pco2","pCO₂"],["po2","pO₂"],["hco3","HCO₃"],["be","BE"],["lac","Lact."]];
 
 /* ---------- state ---------- */
-const LISTS=["stat","rfinvx","rftx","rfcvmeds","rfmeds","glus","cvmeds","medlog","rfabx","lus","bps","abx","meds","prev","lines","todos","gases","inv","img","cons","rlog","ilog","thomp","sarn","abcl","roplog","linelog","cults","tx","flog","abxlog","echoh","echop","echoph","nbs","metinv","ctemps","mx","alog","nlog","jlog"];
+const LISTS=["stat","rfinvx","rftx","rfcvmeds","rfmeds","glus","cvmeds","medlog","rfabx","lus","bps","abx","meds","prev","lines","todos","gases","inv","img","cons","rlog","ilog","thomp","sarn","abcl","gbsl","roplog","linelog","cults","tx","flog","abxlog","echoh","echop","echoph","nbs","metinv","ctemps","mx","alog","nlog","jlog"];
 function snapR(f){const o={};["resp",...Object.keys(RP).map(k=>"rp_"+k)].forEach(k=>o[k]=f[k]??"");return o}
 function snapI(f,s){const o={};range(3).forEach(i=>o[i]={d:f["ino"+i]??"",x:f["ino"+i+"d"]??"",s:s||""});return o}
 const blankX=()=>range(3).map(()=>({id:uid(),name:""}));
@@ -2583,7 +2592,8 @@ function blank(){const b={id:uid(),bedv:2,dayCur:today(),days:{},f:{floor:$("#fl
 function fix(b){
   if(b.f&&b.f.ftype==="Numeta G13%E (preterm)")b.f.ftype="Numeta G13%E";
   b.rlast=b.rlast||snapR(b.f);b.ilast=b.ilast||snapI(b.f);b.invx=b.invx||blankX();if(b.caffLast==null)b.caffLast=b.f.caff||"";
-  LISTS.forEach(k=>b[k]=b[k]||[]);{const F_=b.f,o=F_.ster;if(o&&!/^(Given|None|Unknown)$/.test(o)){F_.ster="Given";
+  LISTS.forEach(k=>b[k]=b[k]||[]);
+  {const F_=b.f;if((F_.gbs_abn||F_.gbs_abt)&&!b.gbsl.length){b.gbsl.push({a:F_.gbs_abn||"",d:String(F_.gbs_abt||"").slice(0,10),e:num(F_.gbs_abd)!=null?F_.gbs_abd+" dose(s)":""})}if(b.gbsl.length){delete F_.gbs_abn;delete F_.gbs_abt;delete F_.gbs_abd}}{const F_=b.f,o=F_.ster;if(o&&!/^(Given|None|Unknown)$/.test(o)){F_.ster="Given";
     if(o==="Incomplete (1 dose)"){if(!F_.sc1n)F_.sc1n="1";if(!F_.sc1x)F_.sc1x="incomplete (1 dose)"}
     else if(o==="Complete course"){if(!F_.sc1x)F_.sc1x="complete"}else if(/> 7 days/.test(o)){if(!F_.sc1x)F_.sc1x="complete, > 7 days before birth"}
     else if(o==="Multiple courses")[1,2].forEach(i=>{const v=F_["sc"+i];if(v){F_["sc"+i+"x"]=/Incomplete/.test(v)?"incomplete (1 dose)":"complete";delete F_["sc"+i]}const d=F_["sc"+i+"s"];if(d==="Betamethasone"&&!F_["sc"+i+"r"])F_["sc"+i+"r"]="Betamethasone 12 mg IM q24h × 2";delete F_["sc"+i+"s"]})}
@@ -3146,6 +3156,9 @@ function listHTML(L,b){
       <label class="mini">Organism<input class="inp" list="orgs" autocomplete="off" ${a} data-p="o" value="${esc(it.o)}" placeholder="choose or type"></label>
       <label class="mini">Result date<input class="inp" type="date" ${a} data-p="rd" value="${esc(it.rd)}"></label>${del}
       ${isSwab(it)?`<label class="mini res swabw">Swab from<input class="inp" list="swabsites" autocomplete="off" ${a} data-p="sw" value="${esc(it.sw)}" placeholder="stoma, eye, nose, ear, umbilical, rectal… (choose or type)"></label>`:""}</div>`;
+    if(L.kind==="gbsab")return `<div class="row gbsab"><label class="mini">Antibiotic<input class="inp" ${a} data-p="a" data-ac="mab" autocomplete="off" value="${esc(it.a)}" placeholder="type – suggestions appear"></label>
+      <label class="mini">Started<input class="inp" type="date" ${a} data-p="d" value="${esc(it.d)}"></label>
+      <label class="mini">Dose / doses / duration<textarea class="inp grow" rows="1" ${a} data-p="e" placeholder="e.g. 3 g then 1.5 g q4h – 2 doses">${esc(it.e)}</textarea></label>${del}</div>`;
     if(L.kind==="abc")return `<div class="row abc"><input class="inp" ${a} data-p="a" data-ac="mab" autocomplete="off" value="${esc(it.a)}" placeholder="Antibiotic (type – suggestions appear)" aria-label="Antibiotic">
       <textarea class="inp grow" rows="1" ${a} data-p="e" placeholder="Dose, duration, dates" aria-label="Course details">${esc(it.e)}</textarea>${del}</div>`;
     if(L.kind==="prev")return `<div class="row prev"><textarea class="inp nm grow" rows="1" ${a} data-p="a" placeholder="Drug + dose" aria-label="Medication">${esc(it.a)}</textarea>
@@ -3158,7 +3171,7 @@ function listHTML(L,b){
     if(L.kind==="img")return `<div class="row img"><select class="inp" ${a} data-p="t" aria-label="Imaging type">${IMG_TYPES.map(o=>`<option value="${o}"${it.t===o?" selected":""}>${o||"Type…"}</option>`).join("")}</select>
       <label class="mini">Done<input class="inp" type="date" ${a} data-p="d" value="${esc(it.d)}"></label>
       <label class="mini">Reported<input class="inp" type="date" ${a} data-p="rd" value="${esc(it.rd)}"></label>${del}
-      <textarea class="inp res" ${a} data-p="a" placeholder="Report / findings" aria-label="Report">${esc(it.a)}</textarea></div>`;
+      <textarea class="inp res grow bul2" rows="2" ${a} data-p="a" placeholder="• Report / findings (one per line)" aria-label="Report">${esc(it.a?bulFix(it.a):"")}</textarea></div>`;
     return `<div class="row todo${it.x?" done":""}"><input type="checkbox" ${a} data-p="x" ${it.x?"checked":""} aria-label="Done">
       <textarea class="inp grow" rows="1" ${a} data-p="b" placeholder="Task" aria-label="Task">${esc(it.b)}</textarea>${del}</div>`;
   }).join("");
@@ -3423,7 +3436,7 @@ function refresh(){
    setCalc("CALC_pdadrug",pdaMed(f)?pdaDrug(f):null);setCalc("CALC_rf_fl",rfFlHTML(b));{const wt=calc(b).wt;[1,2,3].forEach(i=>setCalc("CALC_ach"+i,acHint(f,"ac"+i,"ac"+i+"l","ac"+i+"m",wt)));setCalc("CALC_rfach",acHint(f,"rf_ac","rf_acl","rf_acm",(num(f.bw)||0)/1000))}setCalc("CALC_rfc_resp",rfCarryHTML(b,["surf"]));setCalc("CALC_rfc_cvs",rfCarryHTML(b,["ino1","ino2","ino3"]));setCalc("CALC_rfc_inf",rfCarryHTML(b,["abx","cult"]));setCalc("CALC_rfc_lines",rfCarryHTML(b,["line1","line2"]));
    document.querySelectorAll("[data-rf]").forEach(el=>{const c=on?rfChips(b,el.dataset.rf):[];el.hidden=!c.length;if(c.length)el.innerHTML=`<b class="t">At ${esc(rfHosp(f))} (before transfer)</b><ul class="cbul">${c.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`})}
   setCalc("CALC_admtemp",num(f.admtemp)!=null?(num(f.admtemp)<32?"Severe hypothermia (< 32 °C)":num(f.admtemp)<36?"Moderate hypothermia (32–35.9 °C)":num(f.admtemp)<36.5?"Mild hypothermia (36–36.4 °C)":num(f.admtemp)<=37.5?"Normal (36.5–37.5 °C)":"Hyperthermia (> 37.5 °C)")+" <small>WHO thermal categories</small>":null);
-  {const x=lastXr(asOf(b));setCalc("CALC_xr",x?`${esc(x.d?dmy(x.d)+": ":"")}${esc(x.a)}`:null)}
+  {const x=lastXr(asOf(b));setCalc("CALC_xr",x?`${esc(x.d?dmy(x.d):"")}${bullets(items(x.a).map(esc))}`:null)}
   {const t=labTsb(asOf(b));if(t&&!backDate()&&tsbAuto(b,t)){save(b);setTimeout(render,0)}
    setCalc("CALC_labtsb",t?`${esc(t.v)} µmol/L${t.t?" <small>"+esc(t.t)+"</small>":""}${String(t.v)===String(f.tsb||"")?" <small>· used as Last TSB</small>":" <small>· older than Last TSB</small>"}${b.tsbNoTime&&String(t.v)===String(f.tsb||"")?" <small>· ⚠ set the TSB time</small>":""}`:null)}
   {const r=cchdCalc(f);setCalc("CALC_cchd",r?`<span class="oxchip ${r.c}">${esc(r.t)}</span> <small>${esc(r.why)}</small>`:null)}
@@ -3473,7 +3486,7 @@ function refresh(){
     const head=L.kg>20?`<span class="oxchip hi">${r1(L.kg)} ml/kg/day – replace</span>`:`<span class="oxchip ok">${r1(L.kg)} ml/kg/day – ≤ 20, replacement not usually needed</span>`;
     return head+` <small>${esc(L.parts.join(" + "))} in 24 h at ${Math.round(L.wt*1000)} g</small>`+(L.kg>20?`<div class="vchips">${per.filter(([k])=>!sel||k===sel).map(([k,n])=>vbox((p<1?Math.round(p*100)+" % · ":"")+k,r1(day/n),"ml"+(f.lrepf?" "+esc(f.lrepf):""))).join("")}</div>`+bullets([`${r1(day)} ml/day (${r1(day/L.wt)} ml/kg/day) split ${sel||"q6h / q8h / q12h"}`,"replace what was actually lost in the previous period; recheck electrolytes (stoma: Na, urine Na)"]):"")})())}
   {const t=topThr(b),hb=latestHb(b);setCalc("CALC_top",!t?null:
-    `<div class="vchips">${vbox("Transfuse if Hb below",`${t.thr} g/L (${t.thr/10} g/dL)`,"","calc")}${hb?vbox("Latest Hb"+(hb.t?" · "+esc(hb.t):""),hb.raw,"",hb.v<t.thr?"hi":""):""}${hb?vbox("PRBC transfusion",hb.v<t.thr?"Indicated – 15 ml/kg":"Not indicated","",hb.v<t.thr?"hi":"ok"):""}</div>`+
+    `<div class="vchips">${vbox("Restrictive – transfuse if Hb below",`${t.thr} g/L (${t.thr/10} g/dL)`,"","calc")}${vbox("Liberal – transfuse if Hb below",`${t.lib} g/L (${t.lib/10} g/dL)`,"","calc")}${hb?vbox("Latest Hb"+(hb.t?" · "+esc(hb.t):""),hb.raw,"",hb.v<t.thr?"hi":hb.v<t.lib?"warn":""):""}${hb?(d=>vbox("PRBC transfusion",d.l,"",d.c))(topDec(t,hb)):""}</div>`+
     bullets([`week ${t.wk===2?"≥ 3":t.wk+1} of life (day ${t.dol}) · ${t.resUnknown?"respiratory support not set – threshold shown is WITH support":t.rs?"on respiratory support":"no respiratory support"}`,!hb&&"no Hb in the lab table yet",t.pma>=36&&"PMA ≥ 36 wk – TOP thresholds were used until 36 wk PMA"].filter(Boolean)))}
   setCalc("CALC_egir",c.egir!=null?r1(c.egir)+" mg/kg/min"+(mk&&c.egir?` <small>${esc(feedName(f))}: ${mk.c} g carbs/100 ml</small>`:isNPO(f)?" <small>NPO</small>":""):null);
   setCalc("CALC_tgir",c.tgir!=null?r1(c.tgir)+" mg/kg/min":null);
@@ -3567,7 +3580,10 @@ const lastGasOne=b=>{const g=b.gases.filter(x=>["ph","pco2","po2","hco3","be","l
 const noStr=f=>noOn(f)?`iNO${f.nitricppm?" "+f.nitricppm+" ppm":""}${f.nitric==="Weaning"?" (weaning)":""}${f.nitricst?" from "+fmtDT(f.nitricst):""}`:f.nitric==="Stopped"?"iNO stopped":"";
 const multStr=f=>f.mult&&f.mult!=="Singleton"?[f.mult.replace(/s$/,"").replace("Higher order","Multiple"),f.multo&&f.multo+" born",f.chor].filter(Boolean).join(" "):"";
 const serPos=f=>[["m_hiv","HIV"],["m_hbs","HBsAg"],["m_syph","syphilis"],["m_hcv","HCV"]].filter(([k])=>f[k]==="Positive").map(([,l])=>"maternal "+l+" positive");
-const gbsStr=f=>{const g=!f.m_gbs?"":f.m_gbs==="Positive"?"HVS GBS positive":f.m_gbs==="Negative"?"HVS GBS negative":f.m_gbs==="Unknown / not done"?"GBS unknown":"GBS "+f.m_gbs.toLowerCase().replace(/^gbs /,""),a=gbsAbx(f)?abxTxt(f,"gbs"):"";
+const gbsStr=(f,b)=>{const g=!f.m_gbs?"":f.m_gbs==="Positive"?"HVS GBS positive":f.m_gbs==="Negative"?"HVS GBS negative":f.m_gbs==="Unknown / not done"?"GBS unknown":"GBS "+f.m_gbs.toLowerCase().replace(/^gbs /,""),
+  iap=f.gbs_iap?"IAP "+f.gbs_iap.replace(/ – started /," – ").toLowerCase():"",
+  cs=((b&&b.gbsl)||[]).filter(x=>(x.a||"").trim()).map(x=>[x.a.trim(),x.d&&"from "+dmy(String(x.d).slice(0,10)).slice(0,5),(x.e||"").trim()].filter(Boolean).join(" ")),
+  a=[iap,...cs,gbsAbx(f)?abxTxt(f,"gbs"):""].filter(Boolean).join("; ");
   const o=hvsGrown(f)?"HVS: "+(f.hvs||"other organism")+(abxTxt(f,"hvs")?" ("+abxTxt(f,"hvs")+")":""):"";return[g&&g+(a?" ("+a+")":""),o].filter(Boolean).join(", ")};
 const necStr=f=>f.nec&&f.nec!=="No NEC"?"NEC "+f.nec:"";
 const lineTxt=x=>`${x.a}${x.sz?" ("+x.sz+")":""}`;
@@ -3624,7 +3640,7 @@ function wpRows(b){b=asOf(b);
     isHIE(f)&&f.coolwhy&&`Cooling stopped early: ${f.coolwhy}`,ropStr(f),...chg(recentLog(b,"nlog",1))]);
   // infection: sepsis status, antibiotics with day, cultures, last change
   const pos=cultsPos(b);
-  add("Infection",[f.sep&&`Sepsis: ${f.sep}`,(/Positive|bacteriuria|Previous/.test(f.m_gbs||"")||hvsGrown(f))&&gbsStr(f),...serPos(f),...b.abx.filter(x=>x.a).map(x=>medLabel(x)+(x.d?` D${dayN(x.d)}`:"")),
+  add("Infection",[f.sep&&`Sepsis: ${f.sep}`,(/Positive|bacteriuria|Previous/.test(f.m_gbs||"")||hvsGrown(f))&&gbsStr(f,b),...serPos(f),...b.abx.filter(x=>x.a).map(x=>medLabel(x)+(x.d?` D${dayN(x.d)}`:"")),
     ...b.cults.filter(x=>x.s||x.o||x.st).slice(-4).map(cultLine),f.cult&&!NORMAL.test(f.cult)&&f.cult,...chg(lastLog(b,"abxlog"))],
     /Proven|NEC/.test(f.sep||"")||pos.length||serPos(f).length?"flag":"");
   const jOn=(f.photo&&!/^(None|Stopped)$/.test(f.photo))||nearEx(f)||!!bindTxt(f)||(num(f.tsb)!=null&&photoLv(f)!=null&&num(f.tsb)>=photoLv(f)*0.85);
@@ -3635,7 +3651,7 @@ function wpRows(b){b=asOf(b);
   // last investigations
   const last=[...b.inv].reverse().find(col=>sheetRows("inv",b).some(rw=>rw.k&&col[rw.k]));
   if(last)add(`Last labs${last.t?" "+last.t:""}`,labGroups(b,last).map(([g,L])=>({h:`<b>${E(g)}:</b> `+L.map(([rw,v])=>{const fl=labFlag(b,rw,last,v);return fl?`<b class="labhi">${E(`${rw.l||"Test"} ${v} ${fl<0?"↓":"↑"}`)}</b>`:E(`${rw.l||"Test"} ${v}`)}).join(", ")})));
-  {const t=topThr(b),hb=latestHb(b);if(t&&hb&&hb.v<t.thr)add("Hb",`Hb ${hb.raw}${hb.t?" ("+hb.t+")":""} below TOP threshold ${t.thr} g/L – PRBC transfusion indicated`,"flag")}
+  {const t=topThr(b),hb=latestHb(b);if(t&&hb&&hb.v<t.lib)add("Hb",`Hb ${hb.raw}${hb.t?" ("+hb.t+")":""} – TOP restrictive ${t.thr} / liberal ${t.lib} g/L – ${hb.v<t.thr?"PRBC transfusion indicated":"below liberal threshold only"}`,hb.v<t.thr?"flag":"")}
   add("Imaging",b.img.filter(x=>(x.a||"").trim()&&!NORMAL.test(x.a)).map(x=>`${x.t||"Imaging"}${x.d?" "+fmtDT(x.d):""}: ${items(x.a).join("; ")}`),"flag");
   add("Baby",[f.dct==="Positive"&&"DCT positive",f.g6pd==="Deficient"&&"G6PD deficient"],"flag");
   add("Transfused",txSum(b).map(x=>`${x.p} ×${x.n}${x.last?" (last "+fmtDT(x.last)+")":""}`));
@@ -3741,17 +3757,17 @@ function renderRound(){const [fl,st]=S.view.slice(6).split("|"),babies=visible()
   requestAnimationFrame(()=>{rdScale();rdFit($("#rwrap"))});try{document.fonts.ready.then(()=>rdFit($("#rwrap")))}catch(e){}setTimeout(()=>rdFit($("#rwrap")),400)}
 function rdScale(){const w=$("#rwrap");if(!w)return;const avail=w.clientWidth||1000;w.querySelectorAll(".rp").forEach(p=>{const pw=p.offsetWidth;const s=Math.min(1,avail/pw);p.style.setProperty("--rs",s);p.parentElement&&(p.style.marginBottom=(-(1-s)*p.offsetHeight+16)+"px")})}
 addEventListener("resize",()=>{if(String(S.view||"").startsWith("round:"))rdScale()});
-function printRound(){const w=$("#rwrap");if(!w)return;const st=document.createElement("style");st.id="pgA3";st.textContent="@media print{@page{size:A3 landscape;margin:6mm}}";document.head.appendChild(st);document.body.classList.add("pround");
+function printRound(){const w=$("#rwrap");if(!w)return;const st=document.createElement("style");st.id="pgA3";st.textContent="@media print{@page{size:A4 landscape;margin:6mm}}";document.head.appendChild(st);document.body.classList.add("pround");
   w.querySelectorAll(".rp").forEach(p=>p.style.removeProperty("--rs"));rdFit(w);
   const done=()=>{document.body.classList.remove("pround");$("#pgA3")?.remove();rdScale()};window.addEventListener("afterprint",done,{once:true});
   let fired=false;const bp=()=>{fired=true};window.addEventListener("beforeprint",bp,{once:true});window.addEventListener("beforeprint",()=>rdFit(w),{once:true});
-  try{window.print()}catch(e){}setTimeout(()=>{if(!fired){done();toast("Print did not open here – press Save file, open it in Safari / Chrome and print (A3 landscape)",6000)}},1200)}
+  try{window.print()}catch(e){}setTimeout(()=>{if(!fired){done();toast("Print did not open here – press Save file, open it in Safari / Chrome and print (A4 landscape)",6000)}},1200)}
 function roundFile(){const css=[...document.querySelectorAll("style")].filter(x=>x.id!=="pgA3").map(x=>x.textContent).join("\n").replace(/@media\s+screen/g,"@media speech");
   const body=$("#rwrap").innerHTML;return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Daily round</title><style>${css}
-@page{size:A3 landscape;margin:6mm} body{background:#fff;margin:0} .rp{--rs:1}</style></head><body class="pround roundfile"><div id="rwrap">${body}</div><script>${rdFit.toString()};addEventListener("load",()=>rdFit(document));addEventListener("beforeprint",()=>rdFit(document))<\/script></body></html>`}
+@page{size:A4 landscape;margin:6mm} body{background:#fff;margin:0} .rp{--rs:1}</style></head><body class="pround roundfile"><div id="rwrap">${body}</div><script>${rdFit.toString()};addEventListener("load",()=>rdFit(document));addEventListener("beforeprint",()=>rdFit(document))<\/script></body></html>`}
 async function saveRound(){const [fl,st]=S.view.slice(6).split("|");const name=`Daily-round-${fl}-${st}-${today()}.html`,file=new File([roundFile()],name,{type:"text/html"});
   if(isTouch()&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return}catch(e){if(e&&e.name==="AbortError")return}}
-  const u=URL.createObjectURL(file),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast("File saved – open it and print (A3 landscape)",4000)}
+  const u=URL.createObjectURL(file),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast("File saved – open it and print (A4 landscape)",4000)}
 
 /* ---------- v160: unit overview – what needs attention today ---------- */
 function attnFlags(b0){const b=asOf(b0),f=b.f,o=[],add=(lv,t)=>o.push({lv,t}),T=today(),now=Date.now(),c=calc(b);
@@ -3796,7 +3812,7 @@ function dcSumText(b){const f=b.f,c=calc(b),L=[],H=t=>{L.push("");L.push("## "+t
   L.push(j([f.mrn&&"ID "+f.mrn,{M:"Male",F:"Female",DSD:"DSD"}[f.sex],f.dob&&"Born "+dmy(f.dob)+(tobStr(f)?" "+tobStr(f):""),c.ga&&"GA "+c.ga,f.bw&&"BW "+f.bw+" g"+(()=>{const z=sizeCat(gcOne(f,"w",f.bw,f.dob));return z?" ("+z.split(" ")[0]+")":""})()]));
   L.push(j([f.admdt&&"Admitted "+dtFull(f.admdt),outT(f)?outT(f)+(f.tro_d?" "+dmy(f.tro_d):""):"Summary date "+dmy(today()),los!=null&&"Length of stay "+los+" days",c.cga&&"PMA "+c.cga,c.age!=null&&"PND "+c.age]));
   H("Diagnoses");items(f.dx).forEach(B);items(f.cprob).forEach(x=>B(x+" (current)"));anomList(f).forEach(x=>B("Exam: "+x));
-  H("Antenatal & birth");B(j([f.m_age&&"Mother "+f.m_age+" y",multStr(f),sterStr(f),mgStr(f),gbsStr(f),f.prom==="Yes"&&"PROM"+(f.promh?" "+f.promh+(f.promu==="d"?" days":" h"):"")]));
+  H("Antenatal & birth");B(j([f.m_age&&"Mother "+f.m_age+" y",multStr(f),sterStr(f),mgStr(f),gbsStr(f,b),f.prom==="Yes"&&"PROM"+(f.promh?" "+f.promh+(f.promu==="d"?" days":" h"):"")]));
   B(j([f.mod&&f.mod+(f.modi?" ("+f.modi+")":""),[f.ap1,f.ap5,f.ap10].some(Boolean)&&"Apgar "+[f.ap1,f.ap5,f.ap10].filter(Boolean).join("/"),f.resus&&"resus: "+f.resus]));
   B(admStr(f));
   if(rfOn(f)){H("At the referring hospital ("+rfHosp(f)+")");RFSYS.forEach(([k,l])=>{const x=rfChips(b,k);if(x.length)B(l+": "+x.join(", "))})}
@@ -3895,7 +3911,7 @@ function handover(b){b=asOf(b);
   pt("Birth",j([f.dob&&`${dmy(f.dob)}${tobStr(f)?" "+tobStr(f):""}`,meas("BW",f.bw,"g"),(()=>{const z=sizeCat(gcOne(f,"w",f.bw,f.dob));return z&&/SGA|LGA/.test(z)?z.split(" ")[0]:""})(),f.mod&&f.mod+(f.modi?` (${f.modi})`:""),
     ap.length&&`Apgar ${ap.map(m=>f["ap"+m]).join("/")}`,f.resus&&`resus: ${f.resus}`]));
   {const cp=new Set(items(f.cprob).map(x=>x.toLowerCase()));pt("Diagnosis","",items(f.dx).filter(x=>!cp.has(x.toLowerCase())))}
-  pt("Antenatal",j([...items(f.m_hx),multStr(f),f.consang&&/Yes/.test(f.consang)&&"consanguineous ("+f.consang.replace(/^Yes – /,"")+")",gbsStr(f),...serPos(f),f.m_rub==="Non-immune"&&"mother rubella non-immune",mxWhy(f)&&mxWhy(f)!=="Other"&&"extra screening: "+(MRISK.find(x=>x[0]===f.m_risk)||[0,f.m_risk])[1].toLowerCase(),...mxLines(b),sterStr(f),mgStr(f),f.prom==="Yes"&&`PROM${f.promh?" "+f.promh+(f.promu==="d"?" days":" h"):""}`,
+  pt("Antenatal",j([...items(f.m_hx),multStr(f),f.consang&&/Yes/.test(f.consang)&&"consanguineous ("+f.consang.replace(/^Yes – /,"")+")",gbsStr(f,b),...serPos(f),f.m_rub==="Non-immune"&&"mother rubella non-immune",mxWhy(f)&&mxWhy(f)!=="Other"&&"extra screening: "+(MRISK.find(x=>x[0]===f.m_risk)||[0,f.m_risk])[1].toLowerCase(),...mxLines(b),sterStr(f),mgStr(f),f.prom==="Yes"&&`PROM${f.promh?" "+f.promh+(f.promu==="d"?" days":" h"):""}`,
     num(f.mtemp)>=38&&`maternal temp ${f.mtemp}°C`,val(f.m_dm)&&f.m_dm,val(f.m_htn)&&f.m_htn,val(f.m_pre)&&f.m_pre,f.m_ill_o,val(f.iab)&&`IAP ${f.iab}`]));
   pt("Admission",j([admStr(f),num(f.admtemp)!=null&&`admission temp ${f.admtemp} °C`,rfOn(f)&&nl(f.admnote)]));
   pt("Course at other hospital","",items(f.rea_sum));
@@ -3929,7 +3945,7 @@ function handover(b){b=asOf(b);
   {const st=(b.stat||[]).filter(x=>(x.a||"").trim()&&(!x.d||String(x.d).slice(0,10)===today()));if(st.length)pt("Stat today",st.map(x=>`${x.a.trim()}${x.ds?" "+x.ds:""}${x.un?" "+x.un:""}${x.rt?" "+x.rt:""}${x.d?" at "+fmtDT(x.d).replace(/^\S+ /,""):""}`).join(", "))}
   pt("Transfusions",txTxt(b));
   const hbLine=!!(topThr(b)&&latestHb(b));
-  {const t=topThr(b),hb=latestHb(b);if(t&&hb)pt("Hb",`${hb.raw}${hb.t?" ("+hb.t+")":""} – TOP threshold ${t.thr} g/L (${hb.v<t.thr?"below – PRBC transfusion indicated":"above"})`)}
+  {const t=topThr(b),hb=latestHb(b);if(t&&hb)pt("Hb",`${hb.raw}${hb.t?" ("+hb.t+")":""} – TOP thresholds: restrictive ${t.thr} g/L, liberal ${t.lib} g/L (${hb.v<t.thr?"below restrictive – PRBC transfusion indicated":hb.v<t.lib?"below liberal only":"above both"})`)}
   const last=[...b.inv].reverse().find(col=>sheetRows("inv",b).some(r=>r.k&&col[r.k]));
   if(last)pt(`Labs ${last.t||""}`.trim(),"",labGroups(b,last,r=>hbLine&&r.k==="hb").map(([g,L])=>`${g}: ${L.map(([r,v])=>`${r.l||"Test"} ${v}`).join(", ")}`));
   if(isSurg(f)&&(f.sx_proc||f.sx_plan||f.sx_drain))pt("Surgery",[f.sx_proc,f.sx_date&&dmy(f.sx_date).slice(0,5)+" (POD "+Math.max(0,daysBetween(f.sx_date,today()))+")"].filter(Boolean).join(" "),[...items(f.sx_drain),...items(f.sx_plan)]);
@@ -4137,7 +4153,7 @@ function prFallback(wp){$("#prfb")?.remove();const el=document.createElement("di
   el.addEventListener("click",e=>{const t=e.target.closest("[data-prf]");if(!t){if(e.target===el)el.remove();return}
     const k=t.dataset.prf;if(k==="close")el.remove();else if(k==="pdf"){el.remove();makePDF()}else if(k==="share")prShare(wp);else{el.remove();doPrint(wp,true)}});
   document.body.appendChild(el)}
-function doPrint(wp,again){if(inFrame&&!wp)return makePDF();printFired=false;
+function doPrint(wp,again){if(inFrame&&!wp)return makePDF();printFired=false;document.getElementById("pgA3")?.remove();document.body.classList.remove("pround");
   if(wp)document.body.classList.add("pwp");else printPrep();
   try{window.print()}catch(e){}
   setTimeout(()=>{if(!printFired){$("#printout")?.remove();document.body.classList.remove("pwp");prFallback(wp)}},again?1500:1000)}
@@ -4524,7 +4540,7 @@ document.addEventListener("click",e=>{
   if(el.dataset.delrow){if(!arm(el,"Tap × again to delete this test"))return;const id=el.dataset.delrow;b.invx=b.invx.filter(x=>x.id!==id);b.inv.forEach(c=>delete c["x_"+id]);save();render();return}
   if(a==="addtest"){const x={id:uid(),name:""};b.invx.push(x);save();render();$(`[data-xname="${x.id}"]`)?.focus();return}
   if(el.dataset.stop){const k=el.dataset.stop,it=b[k][+el.dataset.i];if((k==="meds"||k==="cvmeds")&&it.a)logAdd(b,"medlog",`${medLabel(it)} stopped${it.d?` (day ${dayN(it.d)})`:""}`);if(k==="abx"&&it.a)drugLog(b,"abxlog",it.a,`${it.a} stopped${it.d?` (day ${dayN(it.d)})`:""}`,"stop");toPrev(b,medLabel(it),it.d);b[k].splice(+el.dataset.i,1);save();render();toast("Moved to previous medications");return}
-  if(el.dataset.add){const k=el.dataset.add;b[k].push(k==="todos"?{a:"",b:"",x:false}:k==="abcl"?{a:"",e:""}:k==="prev"?{a:"",d:"",e:today()}:(k==="img"||k==="cons")?{t:"",d:today(),a:""}:k==="lines"?{a:"",d:nowDT()}:(k==="rfabx"||k==="rfmeds"||k==="rfcvmeds")?{a:"",d:""}:k==="abx"?{a:"",d:nowDT(),lg:""}:(k==="tx"||k==="rftx")?{p:"",d:k==="tx"?nowDT():"",ds:"",u:"",n:""}:k==="rfinvx"?{n:"",d:"",r:""}:k==="stat"?{a:"",ds:"",d:nowDT()}:k==="cults"?{s:"",d:nowDT(),st:"Awaiting result",o:"",rd:""}:k==="ctemps"?{d:nowDT(),t:"",n:""}:k==="nbs"?{k:b.nbs.length?"Repeat sample":"1st sample",d:nowDT(),st:"Awaiting result",r:""}:k==="metinv"?{n:"",d:today(),r:""}:k==="mx"?{n:"",d:"",r:""}:k==="glus"?{d:nowDT(),v:"",a:""}:k==="bps"?{d:nowDT(),s:"",di:"",m:"",a:""}:{a:"",d:today()});save();render();
+  if(el.dataset.add){const k=el.dataset.add;b[k].push(k==="todos"?{a:"",b:"",x:false}:k==="abcl"?{a:"",e:""}:k==="gbsl"?{a:"",d:"",e:""}:k==="prev"?{a:"",d:"",e:today()}:(k==="img"||k==="cons")?{t:"",d:today(),a:""}:k==="lines"?{a:"",d:nowDT()}:(k==="rfabx"||k==="rfmeds"||k==="rfcvmeds")?{a:"",d:""}:k==="abx"?{a:"",d:nowDT(),lg:""}:(k==="tx"||k==="rftx")?{p:"",d:k==="tx"?nowDT():"",ds:"",u:"",n:""}:k==="rfinvx"?{n:"",d:"",r:""}:k==="stat"?{a:"",ds:"",d:nowDT()}:k==="cults"?{s:"",d:nowDT(),st:"Awaiting result",o:"",rd:""}:k==="ctemps"?{d:nowDT(),t:"",n:""}:k==="nbs"?{k:b.nbs.length?"Repeat sample":"1st sample",d:nowDT(),st:"Awaiting result",r:""}:k==="metinv"?{n:"",d:today(),r:""}:k==="mx"?{n:"",d:"",r:""}:k==="glus"?{d:nowDT(),v:"",a:""}:k==="bps"?{d:nowDT(),s:"",di:"",m:"",a:""}:{a:"",d:today()});save();render();
     const rows=[...document.querySelectorAll(`[data-l="${k}"][data-p="${k==="mx"?"n":k==="todos"?"b":(k==="img"||k==="cons")?"t":(k==="tx"||k==="rftx")?"p":k==="rfinvx"?"n":k==="cults"?"s":k==="bps"?"s":"a"}"]`)].filter(x=>x.offsetParent);rows[rows.length-1]?.focus();return}
   if(el.dataset.del){const k=el.dataset.del,i=+el.dataset.i,item=b[k][i];if(item&&item.rfid)b.rfgone=Object.assign(b.rfgone||{},{[item.rfid]:1});b[k].splice(i,1);save(b);const re=()=>{if(/log$/.test(k)){renderLogs(b);refresh()}else render()};re();
     undoBar("Removed",()=>{b[k].splice(i,0,item);save(b);re()});return}
