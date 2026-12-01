@@ -1131,6 +1131,15 @@ body.roundfile .rp{margin:0 auto 10mm;box-shadow:none}
 .rlg small{font-size:.8em;color:#0d1b20}
 .rdate small,.rnmb small,.rstat small{font-size:10pt;color:#0d1b20}
 .rpp .rnmb small{font-size:20pt;color:var(--t)}
+.rct tbody th{padding:1.5mm 1mm}
+.rct tbody th .rbed{display:block;width:100%;text-align:center;font-size:11pt;line-height:1.15;padding:1.2mm .5mm;overflow-wrap:anywhere}
+.rpp .rbed.big{flex:0 0 auto;max-width:80mm;white-space:nowrap;overflow:hidden}
+.rblk.h88{flex-grow:88}.rblk.h27{flex-grow:27}
+.rct td{height:57mm;max-height:57mm}
+.rct td>.rcl{height:53mm;overflow:hidden}
+.rct td>.rcl>.rst{display:block;margin-bottom:1mm}
+.rct td>.rcl>.rnm{display:block;margin-bottom:1mm}.rct td>.rcl>.rnm+ul{font-size:.9em}
+.rpp .rnmb{max-width:175mm}
 </style>
 </head>
 <body>
@@ -3773,12 +3782,12 @@ function rdCensusRow(b){b=asOf(b);const f=b.f,c=calc(b),cw=num(f.cw),bw=num(f.bw
   const lc=rdLabCols(b).pop();
   const lab=lc?`<div class="rlw">${RD(rdLabWhen(lc))}</div>`+labGroups(b,lc).map(([g,a])=>`<div class="rlg"><small>${RD(g)}</small>${a.map(([r,v])=>RD(r.l+" "+v)).join(" · ")}</div>`).join(""):"";
   const plan=[...exPend(f).map(x=>"Pending: "+x),...b.todos.filter(t=>t.b&&!t.x).slice(0,5).map(t=>"☐ "+t.b)];
-  return `<td><b class="rnm">${RD(f.name||"")}</b>${rdList(dxp)}</td>
-  <td class="rag">${age}</td><td>${resp}</td><td>${rdList(cvs)}</td><td>${flu}</td><td>${lab}</td>
-  <td><span class="rst ${RD(f.status||"")}">${RD({Stable:"STABLE",Watcher:"WATCH",Unstable:"CRITICAL"}[f.status]||"")}</span>${rdList(plan)}</td>`}
+  const C=h=>`<td><div class="rcl">${h}</div></td>`;
+  return C(`<b class="rnm">${RD(f.name||"")}</b>${rdList(dxp)}`)+`<td class="rag"><div class="rcl">${age}</div></td>`+C(resp)+C(rdList(cvs))+C(flu)+C(lab)+
+  C(`<span class="rst ${RD(f.status||"")}">${RD({Stable:"STABLE",Watcher:"WATCH",Unstable:"CRITICAL"}[f.status]||"")}</span>${rdList(plan)}`)}
 function rdCensus(st,babies,pg,total){const rows=babies.map(b=>`<tr><th><span class="rbed">${RD(rdBed(b))}</span></th>${rdCensusRow(b)}</tr>`);while(rows.length<4)rows.push(`<tr><th></th><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`);
   return `<section class="rp rpc"><header class="rph"><span class="rbig">UNIT CENSUS</span><span class="rst2">${RD(rdStation(st))}</span><span class="rdate"><small>DATE</small>${RD(rdDate())}</span></header>
-  <table class="rct"><colgroup><col style="width:5%"><col style="width:15.5%"><col style="width:10%"><col style="width:18%"><col style="width:11.5%"><col style="width:13.5%"><col style="width:13.5%"><col style="width:13%"></colgroup>
+  <table class="rct"><colgroup><col style="width:6.5%"><col style="width:14%"><col style="width:10%"><col style="width:18%"><col style="width:11.5%"><col style="width:13.5%"><col style="width:13.5%"><col style="width:13%"></colgroup>
   <thead><tr><th>BED</th><th>NAME · DIAGNOSIS &amp; PROBLEMS</th><th>PND · CGA · WEIGHT</th><th>RESPIRATORY · LAST 2 BGA</th><th>CARDIOVASCULAR</th><th>FLUIDS · ABDOMEN · RENAL</th><th>LAST INVESTIGATIONS</th><th>STATUS &amp; PLAN</th></tr></thead><tbody>${rows.join("")}</tbody></table>
   <footer class="rpf"><span>${RD(rdStation(st))} · Census ${RD(babies.length?rdBed(babies[0])+" – "+rdBed(babies[babies.length-1]):"")} · Confidential patient information</span><span>Page ${pg} of ${total}</span></footer></section>`}
 const rbx=(l,v,cls)=>`<div class="rbx ${cls||""}"><span class="rl">${l}</span><div class="rv">${v||""}</div></div>`;
@@ -3799,7 +3808,7 @@ function rdPatient(b,st,pg,total){const f=b.f,c=calc(b),ch=wtChg(b),G=lastGasN(b
       <div class="rr h20">${rbx("SEX",RD({M:"Male",F:"Female",DSD:"DSD"}[f.sex]||f.sex||""),"w12")}${rbx("DATE OF BIRTH",f.dob?RD(dmy(f.dob)):"","w22")}${rbx("GA AT BIRTH (WK+D)",RD(c.ga||""),"w22")}${rbx("PND (DAY)",c.age!=null?RD(c.age):"","w20")}${rbx("CORRECTED GA (WK+D)",RD(c.cga||""),"w24")}</div>
       <div class="rr h20">${rbx("BIRTH WEIGHT (G)",RD(f.bw||""),"w34")}${rbx("CURRENT WEIGHT (G)",RD(f.cw||""),"w33")}${rbx("CHANGE FROM PREVIOUS (G)",ch?RD((ch.d>0?"+":"")+ch.d+(ch.from==="birth weight"?" (from BW)":"")):"","w33")}</div>
       <div class="rr h34">${rbx("CURRENT DIAGNOSIS &amp; PROBLEM LIST",rdList([...items(f.dx),...items(f.cprob)]),"w100 cols2")}</div></div>
-    <div class="rblk h94 k-resp"><span class="rtag">RESPIRATORY</span>
+    <div class="rblk h88 k-resp"><span class="rtag">RESPIRATORY</span>
       <div class="rr h20"><div class="rbx w57"><span class="rl">SUPPORT MODE (TICK)</span><div class="rv rticks">${Object.entries(M).map(([k,v])=>rdTick(v,k)).join("")}</div></div>${rbx("SETTINGS",RD(rdSettings(f)),"w43")}</div>
       ${gasRow(G[0],1)}${gasRow(G[1],2)}
       <div class="rr h34">${rbx("X-RAY FINDING",rdList(items(f.cxr)),"w50")}${rbx("RESPIRATORY NOTES",rdList([...items(f.rnote),+f.surf>0?"Surfactant ×"+f.surf:""]),"w50")}</div></div>
@@ -3807,7 +3816,7 @@ function rdPatient(b,st,pg,total){const f=b.f,c=calc(b),ch=wtChg(b),G=lastGasN(b
       <div class="rr h20">${rbx("HR","","w50")}${rbx("BP",bps.length?rdList(bps.map(x=>bpOne(x)+(x.d?" at "+fmtDT(x.d):""))):"","w50")}</div>
       <div class="rr h33">${rbx("PDA / ECHO",rdList([f.pda&&("PDA: "+f.pda+(f.pdasz?" "+f.pdasz+" mm":"")),f.pdatx&&"PDA treatment: "+pdaTxStr(f),...items(f.echo)]),"w50")}${rbx("CARDIOVASCULAR NOTES",rdList(items(f.cnote)),"w50")}</div></div>
     <div class="rblk h21 k-cns"><span class="rtag">CNS</span><div class="rr h21">${rbx("CRANIAL US",rdList(items(f.hus)),"w36")}${rbx("SEIZURES / MEDICATION",rdList([f.seiz&&"Seizures: "+f.seiz,...ac]),"w30")}${rbx("CNS NOTES",rdList(items(f.nnote)),"w34")}</div></div>
-    <div class="rblk h21 k-inf"><span class="rtag">INFECTION · LINES</span><div class="rr h21">${rbx("INFECTION (SOURCE / CULTURES / DAY OF ANTIBIOTICS)",rdList(inf),"w60")}${rbx("LINES + DAY",rdList(lines),"w40")}</div></div>
+    <div class="rblk h27 k-inf"><span class="rtag">INFECTION · LINES</span><div class="rr h21">${rbx("INFECTION · CULTURES · ANTIBIOTIC DAY",rdList(inf),"w60 cols2")}${rbx("LINES + DAY",rdList(lines),"w40")}</div></div>
   </div><div class="rcol">
     <div class="rblk h90 k-flu"><span class="rtag">FLUIDS · RENAL · FEEDS</span>
       <div class="rr h19">${rbx("TFI (ML/KG/D)",num(c.tot)!=null?RD(Math.round(c.tot)):RD(f.tot||""),"w25")}${rbx("IVF AMOUNT",f.ivf?RD(f.ivf+" ml/kg/d"+(c.rate!=null?" ("+r1(c.rate)+" ml/h)":"")):"","w75")}</div>
@@ -3825,7 +3834,7 @@ function rdPatient(b,st,pg,total){const f=b.f,c=calc(b),ch=wtChg(b),G=lastGasN(b
 function roundHTML(babies,st){babies=[...babies].sort(byLoc);const cp=[];for(let i=0;i<babies.length;i+=4)cp.push(babies.slice(i,i+4));if(!cp.length)cp.push([]);
   const total=cp.length+babies.length;let n=0;const pg=h=>`<div class="rpg">${h}</div>`;return cp.map(g=>pg(rdCensus(st,g,++n,total))).join("")+babies.map(b=>pg(rdPatient(b,st,++n,total))).join("")}
 // shrink text that does not fit its box (keeps the sheet layout fixed)
-function rdFit(root){(root||document).querySelectorAll(".rp .rv, .rp td").forEach(el=>{let s=parseFloat(getComputedStyle(el).fontSize);let k=0;const bx=el.closest(".rbx"),over=()=>el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1||(!!bx&&bx.scrollHeight>bx.clientHeight+1);while(over()&&s>6.5&&k<30){s-=.5;el.style.fontSize=s+"px";k++}})}
+function rdFit(root){(root||document).querySelectorAll(".rp .rv, .rp .rcl, .rp .rnmb").forEach(el=>{let s=parseFloat(getComputedStyle(el).fontSize);let k=0;const bx=el.closest(".rbx"),over=()=>el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1||(!!bx&&bx.scrollHeight>bx.clientHeight+1);while(over()&&s>6.5&&k<30){s-=.5;el.style.fontSize=s+"px";k++}})}
 function renderRound(){const [fl,st]=S.view.slice(6).split("|"),babies=visible().filter(b=>b.f.floor===fl&&b.f.station===st);
   $("#main").innerHTML=`<div class="babyhead"><h1>Daily round · ${RD(fl)} ${RD(st)}</h1><span class="meta">${RD(rdDate())}</span><div class="tools"><button class="btn sm" data-act="printround">Print A4</button><button class="btn ghost sm" data-act="saveround">Save file</button><button class="btn ghost sm" data-wp="${RD(fl+"|"+st)}">Back to work plan</button></div></div>
   <div class="rwrap" id="rwrap">${roundHTML(babies,st)}</div>`;

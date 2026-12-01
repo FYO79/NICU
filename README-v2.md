@@ -1292,3 +1292,20 @@ index.html · sw.js (nicu-duty-v166) · manifest.webmanifest · README-v2.md
 
 ### Files in this version
 index.html · sw.js (nicu-duty-v167) · manifest.webmanifest · README-v2.md
+
+## Update 144 (sw v168)
+- Daily round – Unit census: the room badge (e.g. ROOM 12) now fits inside the BED column and no longer covers the baby's name and diagnoses. The BED column is a little wider and the badge text is smaller and centred.
+- Baby page: the room badge in the header has a maximum width, so it cannot push into the name box.
+
+### Files in this version
+index.html · sw.js (nicu-duty-v168) · manifest.webmanifest · README-v2.md
+
+## Update 145 (sw v169) – Daily round: full box check
+Checked with 4 test babies that have every box filled (long names, 8–12 diagnoses, 2 gases, 3 lab days, 6 antibiotics / cultures, 3 lines, 6 tasks, long notes). Each box was tested for text that is cut off or covers another box.
+- **Unit census:** rows no longer grow past the page. Before, a baby with a long problem list pushed the 4th row off the A4 page. Each cell now has a fixed height, and its text gets smaller to fit.
+- **Infection · Lines (baby page):** the infection list was cut off when there were several cultures and antibiotics. The box is a little taller (taken from Respiratory), the list uses 2 columns, and the label is shorter: "INFECTION · CULTURES · ANTIBIOTIC DAY".
+- **Baby name (page header):** long names were cut off at the right. The box is wider and the name gets smaller to fit.
+- Result: 0 boxes cut off or overlapping on the census and all 4 baby pages.
+
+### Files in this version
+index.html · sw.js (nicu-duty-v169) · manifest.webmanifest · README-v2.md
