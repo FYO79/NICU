@@ -1346,3 +1346,31 @@ index.html · sw.js (nicu-duty-v171) · manifest.webmanifest · README-v2.md
 
 ### Files in this version
 index.html · sw.js (nicu-duty-v172) · manifest.webmanifest · README-v2.md
+
+## Update 149 (sw v173) – each Today system shows its own investigations
+- **Tabs in this order:** Background · Today · History · Diagnostics · Handover (the file still opens on Today).
+- **Each Today system shows its own investigations – the last 2 entries – and you can type new results there.** It is the same data as Diagnostics: a result typed in Today appears in Diagnostics and the other way round. "All in Diagnostics" opens the full table.
+  - **Respiratory:** blood gas table with the last 2 gases (+ New gas, OI / OSI, anion gap and Action taken as before) and the POCUS lung ultrasound score (last 2, + New score).
+  - **Cardiovascular:** TnECHO forms – PDA form under PDA, haemodynamic and PPHN forms under Echo (folded, last 2 exams, + New exam) – and a **Troponin & BNP / NT-proBNP** table (last 2).
+  - **Fluids & nutrition:** **Urine output & fluid balance**, losses and GI loss replacement moved here from Abdomen, plus an **Electrolytes & renal function** table (Na, K, urea, Cr, Ca, iCa, Mg, PO₄ – last 2) and the latest electrolytes box.
+  - **Neuro:** Head US, MRI, CT, EEG and nerve conduction – last 2 of each type, with + Head US / + MRI / + CT / + EEG / + Nerve conduction buttons. They are rows of Diagnostics → Imaging (EEG and Nerve conduction / EMG added as imaging types). The Bedside cranial US notes box stays.
+  - **Last labs** (new Today section before Plan): the rest of the lab table – blood count & infection, coagulation, liver & bone, CSF, special tests – last 2 dates.
+  - A lab table in Today shows the last 2 dates that have a value in its rows, plus the newest date column when it is still empty or from today, so today's results can be typed in. A new date or gas added in Today is added to Diagnostics too.
+- **Diagnostics → Lung ultrasound** (new section): all lung ultrasound scores.
+- **Surgical notes: several operations / procedures.** Each row: operation / procedure, date, **post-op day (POD)** worked out automatically, surgeon / team. **+ Operation / procedure** adds another. The operation typed before (on any daily sheet) is moved into the list automatically. Today → Dx shows every operation with its POD; work plan, handover and discharge summary list them all.
+- **ROP – result for each eye:** Right eye finding + action, Left eye finding + action, then Action date (when treated), **Follow-up after (weeks)** and **Next exam**. An earlier single finding / action is kept and shown as "earlier entry". Handover, work plan and the ROP log show both eyes.
+- **Feeds – route:** new options **Cup feeds** and **Teat feeds**.
+- The "Abdomen & renal" section is now called **Abdomen** (urine output and renal results are now in Fluids & nutrition). Urine output and loss changes are recorded in History → Fluids & nutrition.
+- Print / PDF: the Today copies of tables are not printed twice – they print once from Diagnostics.
+
+### Files in this version
+index.html · sw.js (nicu-duty-v173) · manifest.webmanifest · README-v2.md
+
+## Update 150 (sw v174)
+- **Blood glucose in the electrolytes table:** Fluids → "Electrolytes, blood glucose & renal function" (and Diagnostics → Labs) has a **Blood glucose** row under K. A glucose typed there is also added to the **Blood glucose** list below (marked "from lab"), which stays as before. The "Latest electrolytes" box shows glucose too.
+- **Cooling only when relevant:** the cooling eligibility check, the HIE & cooling boxes, neuromonitoring and the Sarnat / Thompson tables now appear only when Diagnosis / Current problems mention **HIE, hypoxic-ischaemic encephalopathy, perinatal asphyxia, cooling or therapeutic hypothermia**, or when the **cord / first-hour gas is bad (pH ≤ 7.15 or BE ≤ −10)** in a baby ≥ 35 wk. They stay visible once cooling or a Sarnat / Thompson exam has been recorded, so nothing entered is hidden. "Hypothermia" on its own (a cold baby) no longer opens them.
+- **Investigation tables in Today open only when you press their bar:** blood gases, lung ultrasound, troponin / BNP, electrolytes & renal function, head US / MRI / CT / EEG / nerve conduction and Last labs each show one bar with the number of results and the date of the last one (e.g. "3 gases · last 05/12 5:00 AM"). Press it to open; it stays open for that baby for the rest of the day and is closed again the next day. TnECHO forms were already folded.
+- **CSF rows only when needed:** in Today → Last labs and Diagnostics → Labs the CSF rows are hidden until you press **+ CSF** (open for that day), or when a date shown already has a CSF result.
+
+### Files in this version
+index.html · sw.js (nicu-duty-v174) · manifest.webmanifest · README-v2.md
