@@ -1182,6 +1182,10 @@ body.roundfile .rp{margin:0 auto 10mm;box-shadow:none}
 .rpp .rnmb small{font-size:20pt;color:var(--t)}
 .rct tbody th{padding:1.5mm 1mm}
 .rct tbody th .rbed{display:block;width:100%;text-align:center;font-size:11pt;line-height:1.15;padding:1.2mm .5mm;overflow-wrap:anywhere}
+.rct tbody th{padding:1.5mm .6mm}.rct thead th:first-child{text-align:center;padding:2mm .5mm}
+.rct td .rpd{margin-top:1.5mm;padding-top:1mm;border-top:.3mm dashed var(--tl);font-size:.88em;color:#333}
+.rct td .rpd>small{display:block;font-weight:800;color:#555;text-transform:uppercase;letter-spacing:.03em;font-size:.85em;margin-bottom:.5mm}
+.rct td .rpd0{font-size:.85em;color:#777;font-style:italic}
 .rpp .rbed.big{flex:0 0 auto;max-width:80mm;white-space:nowrap;overflow:hidden}
 .rblk.h88{flex-grow:88}.rblk.h27{flex-grow:27}
 .rct td{height:57mm;max-height:57mm}
@@ -3957,41 +3961,58 @@ const RGAS=[["pH","ph"],["pCO₂","pco2"],["pO₂","po2"],["HCO₃","hco3"],["BE
 const rdGasBlk=(g,n)=>g?`<div class="rgas"><div class="rgh">BGA ${n}${g.t?" · "+RD(g.t):""}</div><div class="rgg">${RGAS.map(([l,k])=>`<span><small>${l}</small><b>${RD(g[k]||"–")}</b></span>`).join("")}</div></div>`:"";
 const rdKV=(k,v,cls)=>v==null||v===""||v===false?"":`<div class="rkv"><span class="rk">${k}</span><b${cls?` class="${cls}"`:""}>${v}</b></div>`;
 const rdKS=(k,v,cls)=>v==null||v===""||v===false?"":`<div class="rks"><span class="rk">${k}</span><b${cls?` class="${cls}"`:""}>${v}</b></div>`;
-function rdCensusRow(b){b=asOf(b);const f=b.f,c=calc(b),cw=num(f.cw),bw=num(f.bw),ch=wtChg(b);
+// v176: census columns R · Diagnosis · CGA · Resp · Cardio · Abd-Renal · Medications · Investigations · Plan, read for the round date
+// (a date with no sheet of its own shows the last earlier sheet: weight is then left out, fluids show the last entered day)
+const rdLastSheet=(b,T,k)=>{const D=b.days||{};const d=Object.keys(D).filter(x=>x<=T).sort().reverse().find(x=>String((D[x].f||{})[k]||"").trim());return d?{d,f:D[d].f}:null};
+const rdTfi=g=>{const t=num(g.tot);if(t!=null)return t;const i=num(g.ivf),fe=isNPO(g)?0:num(g.fmlkg);return i!=null||fe!=null?(i||0)+(fe||0):null};
+const rdFlu=(g,tfi,npo)=>{const ivfT=[g.ftype,g.dex&&!isNum(g)?"D"+g.dex+"%":""].filter(Boolean).join(" "),milk=isNPO(g)?"":(g.feed==="Other"?g.feedo:g.feed)||"";
+  const feedL=isNPO(g)?`<b class="dn">NPO${npo?" – day "+npo:""}</b>`:isTroph(g)?RD(feedTxt(g)+(milk?" · "+milk:"")+(g.route?" · "+g.route:"")):g.fmlkg?RD(`${g.fmlkg} ml/kg/d${g.ff?ffStr(g.ff):""}${milk?" · "+milk:""}${g.route?" · "+g.route:""}`):"";
+  return rdKS("Total intake",tfi!=null?Math.round(tfi)+" ml/kg/d":"")+rdKS("IVF",g.ivf?RD(g.ivf+" ml/kg/d"+(ivfT?" · "+ivfT:"")):"")+rdKS("Feeds",feedL)+rdKS("UOP",num(g.uop)!=null?RD(g.uop)+" ml/kg/h":"")};
+// was anything entered for date T? (typed that day, or the sheet differs from the last earlier sheet – a copied / borrowed sheet does not)
+function rdOwn(b0,T){if([b0.fd,b0.ed,b0.ld].some(o=>Object.values(o||{}).includes(T)))return true;
+  const cur=dayPack(b0).f,D=b0.days||{},p=Object.keys(D).filter(x=>x<T).sort().pop(),o=p?(D[p].f||{}):{};
+  return [...new Set([...Object.keys(cur),...Object.keys(o)])].filter(k=>k!=="dx"&&k!=="cprob").some(k=>JSON.stringify(cur[k]??"")!==JSON.stringify(o[k]??""))}
+function rdCensusRow(b){const b0=b;b=asOf(b);const f=b.f,c=calc(b),T=today(),Y=addDays(T,-1),cw=num(f.cw),bw=num(f.bw),ch=wtChg(b);
+  const own=rdOwn(b0,T);   // something was entered for this date
   const dxp=(()=>{const seen=new Set();return[...items(f.dx),...items(f.cprob)].filter(x=>{const k=x.toLowerCase();if(seen.has(k))return false;seen.add(k);return true})})();
-  // PND · CGA · weight · change
-  const pct=cw!=null&&bw&&cw<bw?((cw-bw)/bw*100):null;
-  const age=rdKV("PND",c.age!=null?RD(c.age):"")+rdKV("CGA",RD(c.cga||""))+rdKV(cw!=null?"Weight":"BW",cw!=null?RD(f.cw)+" g":bw?RD(f.bw)+" g":"")+
-    (ch&&ch.from!=="birth weight"?rdKV("Δ prev",(ch.d>0?"+":"")+ch.d+" g",ch.d<0?"dn":ch.d>0?"up":""):"")+
+  // CGA: PND · CGA for the round date; weight only if measured that date (own sheet: an earlier weight shows its date)
+  const wOn=cw!=null&&(f.cwd?f.cwd===T||(own&&f.cwd<T):own),wNow=cw!=null&&(!f.cwd||f.cwd===T);
+  const pct=wOn&&wNow&&bw&&cw<bw?((cw-bw)/bw*100):null;
+  const age=rdKV("PND",c.age!=null?RD(c.age):"")+rdKV("CGA",RD(c.cga||""))+
+    (wOn?rdKV("Weight",RD(f.cw)+" g"+(f.cwd&&f.cwd<T?` <small>(${RD(dmy(f.cwd).slice(0,5))})</small>`:"")):own&&cw==null&&bw?rdKV("BW",RD(f.bw)+" g"):"")+
+    (wOn&&wNow&&ch&&ch.from!=="birth weight"?rdKV("Δ prev",(ch.d>0?"+":"")+ch.d+" g",ch.d<0?"dn":ch.d>0?"up":""):"")+
     (pct!=null?rdKV("From BW",pct.toFixed(1)+" %","dn"):"");
-  // respiratory support + last 2 gases as small blocks
-  const G=lastGasN(b,2).map(rdGas);
-  const sup=[respStr(f),noOn(f)&&noStr(f),num(f.surf)>0&&`Surfactant ×${f.surf}`].filter(Boolean);
+  // Resp: the last respiratory support + gases of the last 2 days
+  let sup0=respStr(f);if(!String(f.resp||"").trim()){const L=rdLastSheet(b0,T,"resp");if(L)sup0=respStr(L.f)+` (${dmy(L.d).slice(0,5)})`}
+  const G=lastGasN(b,2).filter(g=>{const d=itDay(g);return d&&d>=addDays(T,-2)&&d<=T}).map(rdGas);
+  const sup=[sup0,noOn(f)&&noStr(f),num(f.surf)>0&&`Surfactant ×${f.surf}`].filter(Boolean);
   const resp=rdList(sup)+G.map((g,i)=>rdGasBlk(g,i+1)).join("");
-  // cardiovascular: last BP, inotropes, PDA treatment
-  const bp=[...(b.bps||[])].filter(x=>x.s||x.m).sort((p,q)=>String(p.d||"").localeCompare(String(q.d||""))).pop();
+  // Cardio: last BP (with its date), inotropes, cardiovascular medicines, PDA treatment
+  const bp=[...(b.bps||[])].filter(x=>(x.s||x.m)&&!(String(x.d||"").slice(0,10)>T)).sort((p,q)=>String(p.d||"").localeCompare(String(q.d||""))).pop();
   const ino=[1,2,3].filter(i=>String(f["ino"+i]||"").trim()).map(i=>`${f["ino"+i]}${f["ino"+i+"d"]?" "+f["ino"+i+"d"]+" mcg/kg/min":""}`);
   const cvs=[bp&&`BP ${bpOne(bp)}${bp.d?" · "+fmtDT(bp.d):""}`,...ino,
     ...(b.cvmeds||[]).filter(x=>(x.a||"").trim()).map(x=>x.a.trim()+(x.ds?` ${x.ds} ${x.un||""}${x.bs||""}`:"")),
     pdaMed(f)?"PDA: "+pdaTxStr(f):(f.pdatx&&!/^Conservative/i.test(f.pdatx)?"PDA: "+pdaTxStr(f):"")];
-  // fluids · abdomen · renal
-  const tfi=num(c.tot)!=null?Math.round(c.tot):num(f.tot);
-  const ivfT=[f.ftype,f.dex&&!isNum(f)?"D"+f.dex+"%":""].filter(Boolean).join(" ");
-  const milk=isNPO(f)?"":(f.feed==="Other"?f.feedo:f.feed)||"";
-  const feedL=isNPO(f)?`<b class="dn">NPO${npoDays(b)?" – day "+npoDays(b):""}</b>`:isTroph(f)?RD(feedTxt(f)+(milk?" · "+milk:"")+(f.route?" · "+f.route:"")):f.fmlkg?RD(`${f.fmlkg} ml/kg/d${f.ff?ffStr(f.ff):""}${milk?" · "+milk:""}${f.route?" · "+f.route:""}`):"";
-  const flu=rdKS("Total intake",tfi!=null?tfi+" ml/kg/d":"")+rdKS("IVF",f.ivf?RD(f.ivf+" ml/kg/d"+(ivfT?" · "+ivfT:"")):"")+rdKS("Feeds",feedL)+rdKS("UOP",num(f.uop)!=null?RD(f.uop)+" ml/kg/h":"")+(f.abd&&!/^Soft/.test(f.abd)?rdKS("Abdomen",RD(f.abd)):"");
-  // last lab result, grouped
-  const lc=rdLabCols(b).pop();
-  const lab=lc?`<div class="rlw">${RD(rdLabWhen(lc))}</div>`+labGroups(b,lc).map(([g,a])=>`<div class="rlg"><small>${RD(g)}</small>${a.map(([r,v])=>RD(r.l+" "+v)).join(" · ")}</div>`).join(""):"";
+  // Abd-Renal: the round date, and under it the previous day (or the last entered day when this date has no sheet)
+  const pd=Object.keys(b0.days||{}).filter(x=>x<T).sort().pop(),pv=b0.days&&b0.days[Y]?{d:Y,f:b0.days[Y].f}:(!own&&pd?{d:pd,f:b0.days[pd].f}:null);
+  const cur=own?rdFlu(f,num(c.tot)!=null?c.tot:num(f.tot),npoDays(b))+(f.abd&&!/^Soft/.test(f.abd)?rdKS("Abdomen",RD(f.abd)):""):"";
+  const prv=pv?rdFlu(pv.f||{},rdTfi(pv.f||{}),0):"";
+  const flu=(own?cur||`<div class="rpd0">No entry for ${RD(dmy(T).slice(0,5))}</div>`:`<div class="rpd0">No entry for ${RD(dmy(T).slice(0,5))}</div>`)+(prv?`<div class="rpd"><small>${pv.d===Y?"Previous day":"Last entry"} · ${RD(dmy(pv.d).slice(0,5))}</small>${prv}</div>`:"");
+  // Medications: current medicines (antibiotics, other medicines); cardiovascular drugs are in Cardio
+  const meds=[...(b.abx||[]),...(b.meds||[])].filter(x=>(x.a||"").trim()&&!(String(x.d||"").slice(0,10)>T)).map(x=>medLabel(x)+(x.d?" – D"+dayN(String(x.d).slice(0,10)):""));
+  // Investigations: results of the last 2 days, newest first
+  const win=rdLabCols(b).filter(x=>x.d&&x.d>=addDays(T,-2)&&x.d<=T).reverse().slice(0,2);
+  const lab=win.map(lc=>`<div class="rlw">${RD(rdLabWhen(lc))}</div>`+labGroups(b,lc).map(([g,a])=>`<div class="rlg"><small>${RD(g)}</small>${a.map(([r,v])=>RD(r.l+" "+v)).join(" · ")}</div>`).join("")).join("");
   const plan=[...exPend(f).map(x=>"Pending: "+x),...b.todos.filter(t=>t.b&&!t.x).slice(0,5).map(t=>"☐ "+t.b)];
   const C=h=>`<td><div class="rcl">${h}</div></td>`;
-  return C(`<b class="rnm">${RD(f.name||"")}</b>${rdList(dxp)}`)+`<td class="rag"><div class="rcl">${age}</div></td>`+C(resp)+C(rdList(cvs))+C(flu)+C(lab)+
+  return C(`<b class="rnm">${RD(f.name||"")}</b>${rdList(dxp)}`)+`<td class="rag"><div class="rcl">${age}</div></td>`+C(resp)+C(rdList(cvs))+C(flu)+C(rdList(meds))+C(lab)+
   C(`<span class="rst ${RD(f.status||"")}">${RD({Stable:"STABLE",Watcher:"WATCH",Unstable:"CRITICAL"}[f.status]||"")}</span>${rdList(plan)}`)}
-function rdCensus(st,babies,pg,total){const rows=babies.map(b=>`<tr><th><span class="rbed">${RD(rdBed(b))}</span></th>${rdCensusRow(b)}</tr>`);while(rows.length<4)rows.push(`<tr><th></th><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`);
+const rdR=b=>rdBed(b).replace(/^ROOM\s*/,"R");
+function rdCensus(st,babies,pg,total){const rows=babies.map(b=>`<tr><th><span class="rbed">${RD(rdR(b))}</span></th>${rdCensusRow(b)}</tr>`);while(rows.length<4)rows.push(`<tr><th></th>${"<td></td>".repeat(8)}</tr>`);
   return `<section class="rp rpc"><header class="rph"><span class="rbig">UNIT CENSUS</span><span class="rst2">${RD(rdStation(st))}</span><span class="rdate"><small>DATE</small>${RD(rdDate())}</span></header>
-  <table class="rct"><colgroup><col style="width:6.5%"><col style="width:14%"><col style="width:10%"><col style="width:18%"><col style="width:11.5%"><col style="width:13.5%"><col style="width:13.5%"><col style="width:13%"></colgroup>
-  <thead><tr><th>BED</th><th>NAME · DIAGNOSIS &amp; PROBLEMS</th><th>PND · CGA · WEIGHT</th><th>RESPIRATORY · LAST 2 BGA</th><th>CARDIOVASCULAR</th><th>FLUIDS · ABDOMEN · RENAL</th><th>LAST INVESTIGATIONS</th><th>STATUS &amp; PLAN</th></tr></thead><tbody>${rows.join("")}</tbody></table>
-  <footer class="rpf"><span>${RD(rdStation(st))} · Census ${RD(babies.length?rdBed(babies[0])+" – "+rdBed(babies[babies.length-1]):"")} · Confidential patient information</span><span>Page ${pg} of ${total}</span></footer></section>`}
+  <table class="rct"><colgroup><col style="width:4%"><col style="width:13%"><col style="width:7.5%"><col style="width:15.5%"><col style="width:11%"><col style="width:13%"><col style="width:12%"><col style="width:12%"><col style="width:12%"></colgroup>
+  <thead><tr><th>R</th><th>DIAGNOSIS</th><th>CGA</th><th>RESP</th><th>CARDIO</th><th>ABD-RENAL</th><th>MEDICATIONS</th><th>INVESTIGATIONS</th><th>PLAN</th></tr></thead><tbody>${rows.join("")}</tbody></table>
+  <footer class="rpf"><span>${RD(rdStation(st))} · Census ${RD(babies.length?rdR(babies[0])+" – "+rdR(babies[babies.length-1]):"")} · Confidential patient information</span><span>Page ${pg} of ${total}</span></footer></section>`}
 const rbx=(l,v,cls)=>`<div class="rbx ${cls||""}"><span class="rl">${l}</span><div class="rv">${v||""}</div></div>`;
 function rdPatient(b,st,pg,total){const f=b.f,c=calc(b),ch=wtChg(b),G=lastGasN(b,2).map(rdGas),M=rdMode(f),L=rdLabs(b);
   const bps=(typeof bpSorted==="function"?bpSorted(b):[]).slice(-2).reverse();

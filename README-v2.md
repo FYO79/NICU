@@ -1386,3 +1386,18 @@ index.html · sw.js (nicu-duty-v174) · manifest.webmanifest · README-v2.md
 
 ### Files in this version
 index.html · sw.js (nicu-duty-v175) · manifest.webmanifest · README-v2.md
+
+## Update 152 (sw v176) – Daily round: new census columns, read for the round date
+- **Census columns:** **R** (room, e.g. R12 – narrower column) · **Diagnosis** · **CGA** · **Resp** · **Cardio** · **Abd-Renal** · **Medications** (new) · **Investigations** · **Plan**. Same data as before under the shorter names.
+- **The census is read for the date of the round**, also when nothing was entered for that date yet (a new day copied from yesterday, or an earlier date with no sheet):
+  - **CGA:** PND and CGA worked out for that date. The weight shows only when it was measured that date (on a day with entries, an earlier weight shows with its date); no weight is written when nothing was entered for the date.
+  - **Resp:** the last respiratory support (from the last sheet that has one), and blood gases from the **last 2 days** only.
+  - **Cardio:** last blood pressure (with its date), inotropes, cardiovascular medicines and PDA treatment, also from earlier days.
+  - **Abd-Renal:** total intake, IVF (type), feeds (volume, frequency, milk, route) and UOP **for that day**, and under it the **previous day** (if entered). When nothing was entered for the date it says "No entry for dd/mm" and shows the previous day / last entered day.
+  - **Medications:** current antibiotics and other medicines with day count (cardiovascular drugs stay in Cardio).
+  - **Investigations:** lab results from the **last 2 days** only (newest first).
+  - **Plan:** status, pending items and open tasks.
+- The baby pages of the Daily round are unchanged.
+
+### Files in this version
+index.html · sw.js (nicu-duty-v176) · manifest.webmanifest · README-v2.md
