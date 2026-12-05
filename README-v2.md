@@ -1455,3 +1455,10 @@ index.html · sw.js (nicu-duty-v183) · manifest.webmanifest · README-v2.md
 
 ### Files in this version
 index.html · sw.js (nicu-duty-v184) · manifest.webmanifest · README-v2.md
+
+## Update 159 (sw v185) – Daily round: bigger room box
+- Census: the R (room) column is wider and the room number is larger, so numbers like R12 or R24 stay on one line.
+- Baby pages: the room box at the top left is wider (it no longer cuts long rooms such as "ROOM 24").
+
+### Files in this version
+index.html · sw.js (nicu-duty-v185) · manifest.webmanifest · README-v2.md
