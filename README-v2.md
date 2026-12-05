@@ -1374,3 +1374,15 @@ index.html · sw.js (nicu-duty-v173) · manifest.webmanifest · README-v2.md
 
 ### Files in this version
 index.html · sw.js (nicu-duty-v174) · manifest.webmanifest · README-v2.md
+
+## Update 151 (sw v175)
+- **Fluids → Electrolytes, blood glucose & renal function** is a box again (as before), no table: **Cr, urea, Na, K and blood glucose** for the last 2 lab dates (Ca, iCa, Mg, PO₄ are added only when they were measured), plus the latest gas (Na, K, glucose, Cl, iCa). **+ New lab date** opens a new column in Diagnostics → Labs with the cursor on Na; **All labs** opens the full table. The Blood glucose list below is unchanged.
+- **Respiratory → Blood gases** is the "Last 2 gases" box again (values with ↑ ↓, OI / OSI, Action taken), no table. **+ New gas** opens a new gas column in Diagnostics → Blood gases with the cursor on pH.
+- **Fold by themselves when nothing changed in the last 2 days** (today, yesterday or the day before) – the bar keeps a short summary; press it to open or close (your choice is kept for that baby for the day):
+  - Respiratory: **Chest X-ray**, **Surfactant**, **Lung ultrasound**.
+  - Cardiovascular – everything except Blood pressure: **Inotropes**, **PDA**, **Other cardiovascular medications**, **Echo**, **Troponin & BNP / NT-proBNP** (now shown as boxes, last 2 dates).
+  - "Changed" = a box in that part typed in, a dose / exam / X-ray / result dated in those 2 days, or an inotrope / medicine change recorded in History.
+- **Neuro: Bedside cranial US box removed.** Cranial US is entered under "Head US, MRI, CT, EEG & nerve conduction". Text already written in the old box still shows ("earlier notes") and stays in the handover.
+
+### Files in this version
+index.html · sw.js (nicu-duty-v175) · manifest.webmanifest · README-v2.md

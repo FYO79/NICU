@@ -921,6 +921,8 @@ details.tfold>summary::after{content:"Open ▸"}details.tfold[open]>summary::aft
 .tempty{margin:0;font-size:var(--fs-s);color:var(--muted)}
 .tadd{padding:0}
 .tadd .linkish{font-size:var(--fs-xs);margin-left:4px}
+.tbtns{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
+details.pfold>.grid{padding-top:6px}
 .row.sxr{display:grid;grid-template-columns:minmax(220px,2fr) minmax(150px,.8fr) minmax(96px,.5fr) minmax(170px,1fr) 40px;gap:10px;align-items:end}
 .row.sxr>.x{grid-column:5;grid-row:1}
 .row.sxr .calc.pod{font-weight:800;text-align:center}
@@ -1378,6 +1380,18 @@ const lastGasN=(b,n)=>{const g=b.gases.filter(x=>["ph","pco2","po2","hco3","be",
   .sort((p,q)=>((p.e.d||"")+(p.e.tm||"")).localeCompare((q.e.d||"")+(q.e.tm||""))||p.i-q.i).map(x=>x.e);return g.slice(-n).reverse()};
 // latest Na / K (Ca, Cl) from the lab table or the gases sheet
 function lastLyte(b,key){const L=b[key]||[];for(let i=L.length-1;i>=0;i--){const c=L[i];if(["na","k"].some(k=>num(c[k])!=null))return c}return null}
+const LYTE_K=[["cr","Cr","µmol/L"],["urea","Urea","mmol/L"],["na","Na","mmol/L"],["k","K","mmol/L"],["glu","Glucose","mmol/L"]],LYTE_X=[["ca","Ca","mmol/L"],["ica","iCa","mmol/L"],["mg","Mg","mmol/L"],["po4","PO₄","mmol/L"]];
+function lytesHTML2(b){const BD=backDate(),ks=[...LYTE_K,...LYTE_X].map(x=>x[0]),L=(b.inv||[]).map((c,i)=>({c,i})).filter(x=>x.c&&!(BD&&itDay(x.c)>BD)&&ks.some(k=>num(x.c[k])!=null)).sort((p,q)=>colKey(p.c).localeCompare(colKey(q.c))||p.i-q.i).slice(-2).reverse().map(x=>x.c);
+  const gs=(b.gases||[]).map((e,i)=>({e,i})).filter(x=>!(BD&&itDay(x.e)>BD)&&["na","k","glu"].some(k=>num(x.e[k])!=null)).sort((p,q)=>((p.e.d||"")+(p.e.tm||"")).localeCompare((q.e.d||"")+(q.e.tm||""))||p.i-q.i).map(x=>x.e).pop();
+  const row=(lab,c,K)=>`<div class="vhead">${esc(lab)}</div><div class="vchips">${K.filter(([k])=>num(c[k])!=null).map(([k,l,u])=>vbox(l,c[k],u)).join("")}</div>`;
+  return (L.length?L.map(c=>row("Lab "+(c.d?gTime(c):c.t||""),c,[...LYTE_K,...LYTE_X])).join(""):`<p class="tempty">No electrolyte / renal results yet</p>`)
+    +(gs?row("Gas "+(gTime(gs)||gs.t||""),gs,[["na","Na","mmol/L"],["k","K","mmol/L"],["glu","Glucose","mmol/L"],["cl","Cl","mmol/L"],["ica","iCa","mmol/L"]]):"")
+    +tbtns("inv","na","+ New lab date","investigations","All labs (Diagnostics)")}
+// troponin & BNP: last 2 dates as boxes
+function cardHTML(b){const BD=backDate(),L=(b.inv||[]).map((c,i)=>({c,i})).filter(x=>x.c&&!(BD&&itDay(x.c)>BD)&&["bnp","trop"].some(k=>String(x.c[k]??"").trim()!=="")).sort((p,q)=>colKey(p.c).localeCompare(colKey(q.c))||p.i-q.i).slice(-2).reverse().map(x=>x.c);
+  const R_=sheetRows("inv",b),lb=k=>{const r=R_.find(x=>x.k===k);return r?[r.l,r.u||""]:[k,""]};
+  return (L.length?L.map(c=>`<div class="vhead">${esc("Lab "+(c.d?gTime(c):c.t||""))}</div><div class="vchips">${["bnp","trop"].filter(k=>String(c[k]??"").trim()!=="").map(k=>vbox(lb(k)[0],c[k],lb(k)[1])).join("")}</div>`).join(""):`<p class="tempty">No troponin / BNP results yet</p>`)
+    +tbtns("inv","bnp","+ New lab date","investigations","All labs (Diagnostics)")}
 function lytesHTML(b){const lb=lastLyte(b,"inv"),gs=(()=>{const g=(b.gases||[]).map((e,i)=>({e,i})).filter(x=>num(x.e.na)!=null||num(x.e.k)!=null).sort((p,q)=>((p.e.d||"")+(p.e.tm||"")).localeCompare((q.e.d||"")+(q.e.tm||""))||p.i-q.i);return g.length?g[g.length-1].e:null})();
   const row=(lab,c,ks)=>c?`<div class="vhead">${esc(lab)}</div><div class="vchips">${ks.filter(([k])=>num(c[k])!=null).map(([k,l])=>vbox(l,c[k],"mmol/L")).join("")}</div>`:"";
   return row("Lab "+(lb&&lb.t||""),lb,[["na","Na"],["k","K"],["glu","Glucose"],["cl","Cl"],["ca","Ca"]])+row("Gas "+(gs?gTime(gs)||gs.t||"":""),gs,[["na","Na"],["k","K"],["glu","Glucose"],["cl","Cl"],["ica","iCa"]])}
@@ -2128,7 +2142,7 @@ const lusTxt=b=>{const t=lusLatest(b);return t?`lung US score ${t.s}/18${t.n<6?`
 // v76 – Today: lung ultrasound score open only if one was done in the last 2 days; otherwise folded
 // v173: Today shows the last 2 scores (all scores: Diagnostics → Lung ultrasound)
 function lusToday(b){const t=b.lus.length>2?"POCUS lung ultrasound score – last 2":"POCUS lung ultrasound score",lt=lusLatest(asOf(b));
-  return tfold(b,"Tlus",t,tmeta(b,"lus",LUS_ROWS,TUNIT.lus)+(lt?` · ${lt.s}/18`:""),b.lus.length?sheetHTML("lus",t,b,{cols:lastCols(b,"lus",LUS_ROWS,2),mini:1,jump:"lungus"})+lusRef():sheetHTML("lus","POCUS lung ultrasound score",b))}
+  return tfold(b,"Tlus",t,tmeta(b,"lus",LUS_ROWS,TUNIT.lus)+(lt?` · ${lt.s}/18`:""),b.lus.length?sheetHTML("lus",t,b,{cols:lastCols(b,"lus",LUS_ROWS,2),mini:1,jump:"lungus"})+lusRef():sheetHTML("lus","POCUS lung ultrasound score",b),colDates(b,"lus").some(isRecent)||isRecent((b.ld||{}).lus))}
 function lusRef(){return `<details class="calcref"><summary>How to score: 0–3 per zone (lung ultrasound score, Brat 2015)</summary><div class="tblwrap"><table class="sheet ref"><thead><tr><th>Score</th><th>Pattern in each zone</th></tr></thead><tbody>
 <tr><th>0</th><td>A-lines only (normal aeration)</td></tr><tr><th>1</th><td>≥ 3 well-spaced B-lines</td></tr><tr><th>2</th><td>Crowded / coalescent B-lines, with or without consolidation limited to the subpleural space</td></tr><tr><th>3</th><td>Extended consolidation</td></tr></tbody></table></div>
 <p class="hint">6 zones: upper anterior, lower anterior and lateral on each side, each 0–3; total 0–18. Higher score = less aeration. Use your unit's protocol for any surfactant threshold.</p></details>`}
@@ -2406,24 +2420,31 @@ const SECTIONS=[
   R(F("resp","Mode","sel",{o:["",...Object.keys(MODES)],g:1.5,mw:120}),
   ...Object.entries(RP).map(([k,[l,u]])=>k==="ie"?F("rp_ie","I:E ratio","sel",{o:["","1:1","1:1.5","1:2","1:2.5","1:3"],show:f=>modeParams(f).includes(k),g:1,mw:78}):F("rp_"+k,l,"num",{u,show:f=>modeParams(f).includes(k),g:1,mw:70}))),
   F("CHG_r","","chgp",{lc:"rlog",resp:1}),
-  F("AUTO_tsgas","","tsheet",{key:"gases",title:"Blood gases – last 2",jump:"blood"}),
+  H("Blood gases"),
+  F("AUTO_lastgas","Last 2 gases","autobox",{}),
   F("rnote","Respiratory notes","area",{wide:true,bul:1}),
   H("Inhaled nitric oxide (iNO)",noShow),
   F("nitric","iNO","sel",{o:["","Not on","On","Weaning","Stopped"],show:noShow}),
   F("nitricppm","iNO dose","num",{u:"ppm",show:noOn}),F("nitricst","iNO started","dtdm",{show:noOn}),
-  H("Chest X-ray"),
+  F("AUTO_pf_cxr","Chest X-ray","fold",{keys:["cxr"],dates:(f,b)=>{const x=lastXr(b);return x?[x.d]:[]},
+    sum:(f,b)=>{const x=lastXr(b),c=items(f.cxr)[0];return [c&&c.slice(0,70),x&&"X-ray "+dmy(String(x.d).slice(0,10)).slice(0,5)].filter(Boolean).join(" · ")||"none"}}),
   F("cxr","CXR","area",{big:true,bul:1,ph:"date, findings (e.g. RDS grade, ETT / UVC tip position)"}),
   F("CALC_xr","Latest X-ray in Imaging list","calc",{empty:"",show:(f,b)=>!!lastXr(b),span2:true}),
-  H("Surfactant"),
+  F("AUTO_pfe_cxr","","foldend"),
+  F("AUTO_pf_surf","Surfactant","fold",{keys:["surf","surf_t1","surf_t2","surf_t3","surf_t4"],dates:f=>range(4).map(i=>f["surf_t"+i]).filter(Boolean),
+    sum:f=>{const n=+f.surf||0;if(f.surf==="0")return "none";if(!n)return "—";const last=range(4).filter(i=>i<=n).map(i=>f["surf_t"+i]).filter(Boolean).sort().pop();return `${n} dose${n>1?"s":""}${last?" · last "+fmtDT(last):""}`}}),
   F("CALC_surf","Surfactant (earlier day)","calc",{empty:"",show:(f,b)=>surfPast(f,b),span2:true}),
   F("surf","Doses given","sel",{o:[["","—"],["0","None"],["1","1"],["2","2"],["3","3"],["4","4"]],show:(f,b)=>!surfPast(f,b)}),
   ...range(4).map(i=>F("surf_t"+i,"Dose "+i+" date & time","dt",{show:(f,b)=>+f.surf>=i&&!surfPast(f,b)})),
+  F("AUTO_pfe_surf","","foldend"),
   ],
   custom:"resp"},
  {t:"Cardiovascular",tab:"today",lc:"ilog",f:[
   H("Blood pressure"),
   F("bps","","list",{L:{key:"bps",kind:"bp",btn:"+ BP reading"}}),
-  H("Inotropes"),
+  // v175: everything except Blood pressure folds by itself when nothing changed in the last 2 days (the bar keeps a summary)
+  F("AUTO_pf_ino","Inotropes","fold",{keys:range(3).flatMap(i=>["ino"+i,"ino"+i+"d","ino"+i+"st"]),dates:(f,b)=>[...logDates(b,"ilog",e=>!!e.dr),...range(3).map(i=>f["ino"+i+"st"])],
+    sum:f=>range(3).filter(i=>(f["ino"+i]||"").trim()).map(i=>`${f["ino"+i]}${f["ino"+i+"d"]?" "+f["ino"+i+"d"]+" mcg/kg/min":""}${f["ino"+i+"st"]?" D"+dayN(String(f["ino"+i+"st"]).slice(0,10)):""}`).join(" · ")||"none"}),
   F("REV_cvm","","reveal",{items:[["ino","+ Inotropes"]]}),
   ...range(3).flatMap(i=>{const on=f=>!!(f["ino"+i]||"").trim(),row=(f,b)=>inoOn(f,b)&&inoRow(i)(f,b);return[
     R(F("ino"+i,"Inotrope "+i,"dl",{dl:"inodrugs",show:row,g:1.2,mw:120}),
@@ -2433,7 +2454,9 @@ const SECTIONS=[
       F("dc"+i,"","dc",{i,show:on})),
     ]}),
   F("REV_ino","","reveal",{items:[["ino2","+ Inotrope 2"],["ino3","+ Inotrope 3"]]}),
-  H("PDA"),
+  F("AUTO_pfe_ino","","foldend"),
+  F("AUTO_pf_pda","PDA","fold",{keys:["pda","pdasz","pdatx","pdasd","pdasn","pdadose","pdaint","pdast"],lists:["echop"],dates:(f,b)=>[...colDates(b,"echop"),f.pdast,f.pdasd],
+    sum:f=>[f.pda,f.pdasz&&f.pdasz+" mm",f.pdatx,pdaMed(f)&&f.pdast&&"day "+dayN(f.pdast)].filter(Boolean).join(" · ")||"none"}),
   F("REV_pda","","reveal",{items:[["pda","+ PDA"]]}),
   R(F("pda","PDA","sel",{o:["","No PDA","Small, not significant","hsPDA","Closing","Closed"],show:pdaOn,g:1.2,mw:130}),F("pdasz","PDA size","num",{u:"mm",show:f=>f.pda&&!/^(No PDA|Closed)$/.test(f.pda),g:.7,mw:80}),
   F("pdatx","PDA course","sel",{o:b=>{const L=["","Conservative / fluid restriction","Conservative / fluid restriction + Paracetamol","Conservative / fluid restriction + Ibuprofen","Paracetamol","Ibuprofen","Indomethacin","Surgical ligation","Device closure"];
@@ -2444,15 +2467,24 @@ const SECTIONS=[
     F("CALC_pda","Course day","calc",{empty:"needs start date",show:pdaMed,g:1,mw:110})),
   F("AUTO_pdaecho","Latest PDA TnECHO","autobox",{show:(f,b)=>!!b&&(b.echop||[]).length>0}),
   F("AUTO_tsechop","","tsheet",{echo:["echop"],show:pdaOn}),
-  H("Other cardiovascular medications"),
+  F("AUTO_pfe_pda","","foldend"),
+  F("AUTO_pf_cvm","Other cardiovascular medications","fold",{keys:["inoo"],lists:["cvmeds"],
+    dates:(f,b)=>{const nm=(b.cvmeds||[]).map(x=>(x.a||"").trim()).filter(Boolean);return [...(b.cvmeds||[]).map(x=>x.d),...logDates(b,"medlog",e=>nm.some(n=>String(e.x||"").startsWith(n)))]},
+    sum:(f,b)=>(b.cvmeds||[]).filter(x=>(x.a||"").trim()).map(x=>medLabel(x)).join(" · ")||"none"}),
   F("cvml","","list",{L:{key:"cvmeds",kind:"dated",stop:true,dose:true,ph:["e.g. Hydrocortisone, PGE1, Sildenafil, Hydralazine, Captopril","start"],btn:"+ Medication"}}),
   F("inoo","Other drugs (earlier text)","text",{wide:true,show:f=>!!String(f.inoo||"").trim()}),
-  H("Echo"),
+  F("AUTO_pfe_cvm","","foldend"),
+  F("AUTO_pf_echo","Echo","fold",{keys:["echo"],lists:["echoh","echoph"],dates:(f,b)=>[...colDates(b,"echoh"),...colDates(b,"echoph")],
+    sum:(f,b)=>{const n=(b.echoh||[]).length+(b.echoph||[]).length,ds=[...colDates(b,"echoh"),...colDates(b,"echoph")].sort();return n?`${n} TnECHO exam${n>1?"s":""}${ds.length?" · last "+dmy(ds.pop()).slice(0,5):""}`:String(f.echo||"").trim()?"other echo written":"none"}}),
   F("REV_echo","","reveal",{items:[["echo","+ Echo"]]}),
   F("AUTO_echo","Latest TnECHO","autobox",{show:(f,b)=>echoOn(f,b)&&!!b&&(["echoh","echoph"].some(k=>(b[k]||[]).length>0)||!(b.echop||[]).length)}),
   F("AUTO_tsecho","","tsheet",{echo:["echoh","echoph"],show:echoOn}),
   F("echo","Other echo (cardiology / outside TnECHO)","area",{big:true,bul:1,ph:"only echo not entered as TnECHO – TnECHO results show automatically",show:echoOn}),
-  F("AUTO_tscard","","tsheet",{key:"inv",lab:"cvs",title:"Troponin &amp; BNP / NT-proBNP – last 2",jump:"investigations"})],
+  F("AUTO_pfe_echo","","foldend"),
+  F("AUTO_pf_card","Troponin &amp; BNP / NT-proBNP","fold",{dates:(f,b)=>colDates(b,"inv",["bnp","trop"]),
+    sum:(f,b)=>{const L=(b.inv||[]).filter(c=>["bnp","trop"].some(k=>String(c[k]??"").trim()!=="")).sort((p,q)=>colKey(p).localeCompare(colKey(q))),c=L[L.length-1];return c?[c.bnp&&"BNP "+c.bnp,c.trop&&"Troponin "+c.trop].filter(Boolean).join(" · ")+" ("+(c.d?dmy(c.d).slice(0,5):c.t||"")+")":"none"}}),
+  F("AUTO_card","Last 2 results","autobox",{}),
+  F("AUTO_pfe_card","","foldend")],
   custom:"cvs"},
  {t:"Fluids & nutrition",tab:"today",lc:"flog",f:[
   H("Intake"),
@@ -2500,7 +2532,8 @@ const SECTIONS=[
     F("lrepp","Replace","sel",{o:[["","100 % (ml for ml)"],["50","50 %"],["75","75 %"]],show:(f,b)=>!!giLoss(b),g:.9,mw:140}),
     F("lrepf","Replacement fluid","dl",{dl:"repfl",show:(f,b)=>!!giLoss(b),ph:"choose or type",g:2,mw:200})),
   F("CALC_lrep","Replacement","calc",{empty:"needs loss amount + weight",show:(f,b)=>!!giLoss(b),wide:true}),
-  F("AUTO_tsrenal","","tsheet",{key:"inv",lab:"renal",title:"Electrolytes, blood glucose &amp; renal function – last 2",jump:"investigations"}),
+  H("Electrolytes, blood glucose &amp; renal function"),
+  F("AUTO_lytes","Last 2 results (lab) and latest gas","autobox",{}),
   H("Blood glucose & plan"),
   F("glul","","list",{L:{key:"glus",kind:"glu",btn:"+ Blood glucose"}}),
   F("glu","Blood glucose (earlier entry)","num",{u:"mmol/L",show:f=>num(f.glu)!=null}),
@@ -2524,8 +2557,8 @@ const SECTIONS=[
   F("anote","Abdomen notes","area",{bul:1})]},
  {t:"Neuro",tab:"today",lc:"nlog",custom:"neuro",f:[
   F("AUTO_tlneuro","","tlist",{}),
-  H("Cranial ultrasound"),
-  F("hus","Bedside cranial US","area",{big:true,bul:1,ph:"Date, findings (IVH grade, PVL, ventricles), next scan due"}),
+  H("Cranial ultrasound",f=>!!String(f.hus||"").trim()),
+  F("hus","Bedside cranial US (earlier notes)","area",{big:true,bul:1,ph:"Date, findings (IVH grade, PVL, ventricles), next scan due",show:f=>!!String(f.hus||"").trim()}),
   H("Anticonvulsants"),
   F("REV_neuro","","reveal",{items:[["ac","+ Anticonvulsants"]]}),
   ...range(3).map(i=>{const sh=(f,b)=>acSecOn(f,b)&&acOn(i)(f,b);return R(F("ac"+i,"Drug "+i,"dl",{dl:"acdrugs",show:sh,g:1.4,mw:120}),F("ac"+i+"l","Loading dose","text",{u:"mg/kg",show:sh,g:.9,mw:80}),
@@ -3149,6 +3182,8 @@ function labGluSync(b){if(!b||!b.inv)return false;b.glus=b.glus||[];let ch=false
     if(v&&d){if(!e){b.glus.push({d,v,a:"",lid:c.lid});ch=true}else if(e.v!==v||e.d!==d){e.v=v;e.d=d;ch=true}}else if(e&&!v){b.glus.splice(b.glus.indexOf(e),1);ch=true}});
   for(let i=b.glus.length-1;i>=0;i--){const x=b.glus[i];if(x.lid&&!b.inv.some(c=>c.lid===x.lid)){b.glus.splice(i,1);ch=true}}
   return ch}
+// v175: buttons under the Today result boxes – + New … adds a column in Diagnostics and opens it there
+const tbtns=(key,focus,btn,jump,all)=>`<div class="tadd tbtns"><button type="button" class="btn ghost sm" data-newcol="${key}" data-focus="${focus}" data-tj="${jump}">${btn}</button><button type="button" class="linkish" data-gotab="results" data-jump="${jump}">${all}</button></div>`;
 const DCHK=["meds","cvmeds","abx"];
 function wchkInit(b){const w=Math.round((calc(b).wt||0)*1000);if(!w)return;DCHK.forEach(k=>(b[k]||[]).forEach(it=>{if((it.a||"").trim()&&!it.wchk)it.wchk=w}))}
 function invDates(b){(b.inv||[]).forEach(c=>{if(c.d||!c.t)return;const m=/^\s*(\d{1,2}\/\d{1,2})(?:\/\d{2,4})?(?:\s+(\d{1,2}):(\d{2})\s*([AP]M)?)?/i.exec(String(c.t));if(!m)return;const d=dm2iso(m[1]);if(!d)return;c.d=d;
@@ -3207,6 +3242,9 @@ function fieldHTML(d,b){
   if(t==="autobox")return `<div class="fld wide"${sh}>${autoBox(d.k,d.l)}</div>`;
   // v173: a Diagnostics sheet (last 2 columns) inside a Today section – it sits between two field grids, like the other tables
   if(t==="tsheet")return `</div><div class="tsx"${d.show?` data-sf="${k}"`:""}>${tsheetHTML(d,b)}</div><div class="grid">`;
+  // v175: a part that folds by itself when nothing in it changed in the last 2 days (the bar shows a short summary)
+  if(t==="fold"){const def=pfRecent(d,b.f,b);return `</div><details class="echofold tfold pfold" data-tfold="${k}" data-def="${def?1:0}"${tfOpen(b,k,def)?" open":""}${d.show?` data-sf="${k}"`:""}><summary>${l} <span id="TFS_${k}">${esc(d.sum?d.sum(b.f,b)||"":"")}</span></summary><div class="grid">`}
+  if(t==="foldend")return `</div></details><div class="grid">`;
   if(t==="tlist")return `</div><div class="tsx"${d.show?` data-sf="${k}"`:""}>${neuroImgHTML(b)}</div><div class="grid">`;
   if(t==="chgp")return `<div class="fld wide cpwrap"${sh}><button type="button" class="btn ghost sm cptog" data-cptog="${d.k}" aria-expanded="false">✎ ${d.resp?"Change support":d.keys.includes("fmlkg")?"Change feeds":"Change fluids"}</button><div class="chgp" data-cp="${d.k}" data-cplc="${d.lc}" hidden>${chgpHTML(d,b)}</div></div>`;
   if(t==="cht")return `<div class="fld chtbar chtf"${sh}><label>Change time <small>(blank = now)</small></label><input class="inp" type="datetime-local" data-dm="1" data-cht="${d.lc}" aria-label="Time of these changes"><span class="chtn" data-chtn="${d.lc}" hidden></span></div>`;
@@ -3380,8 +3418,15 @@ const TLABK=new Set(Object.values(TLAB).flat());
 function labRowsFor(b,which){const R_=sheetRows("inv",b);if(which!=="rest")return R_.filter(r=>r.k&&TLAB[which].includes(r.k));
   const out=[];let g=null;R_.forEach(r=>{if(r.g){g=r;return}if(!r.k||TLABK.has(r.k))return;if(g){out.push(g);g=null}out.push(r)});return out}
 // v174: each Today investigation table stays closed until its bar is pressed (open again on the same day; closed the next day)
-const tfOpen=(b,k)=>!!(b&&S.tinv&&S.tinv[b.id+"|"+k]===today());
-const tfold=(b,k,title,meta,inner)=>`<details class="echofold tfold" data-tfold="${k}"${tfOpen(b,k)?" open":""}><summary>${title} <span>${esc(meta||"")}</span></summary>${inner}</details>`;
+// v175: def = open by itself (something changed in the last 2 days); pressing the bar overrides it for that baby and day
+const tfOpen=(b,k,def)=>{const v=b&&S.tinv?S.tinv[b.id+"|"+k]:null,t=today();return v===t?true:v==="C:"+t?false:!!def};
+const tfold=(b,k,title,meta,inner,def)=>`<details class="echofold tfold" data-tfold="${k}" data-def="${def?1:0}"${tfOpen(b,k,def)?" open":""}><summary>${title} <span id="TFS_${k}">${esc(meta||"")}</span></summary>${inner}</details>`;
+// v175: "changed in the last 2 days" – a box typed in (b.fd), a list / table typed in (b.ld), or a dated item (dose, exam, X-ray, log entry)
+const RECENT_D=2;
+const isRecent=d=>{const x=String(d||"").slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(x))return false;const n=daysBetween(x,today());return n>=0&&n<=RECENT_D};
+function pfRecent(d,f,b){if(!b)return false;const fd=b.fd||{},ld=b.ld||{};return (d.keys||[]).some(k=>isRecent(fd[k]))||(d.lists||[]).some(k=>isRecent(ld[k]))||(d.dates?d.dates(f,b):[]).some(isRecent)}
+const colDates=(b,key,ks)=>(b[key]||[]).filter(c=>c&&(!ks||colHas(c,ks))).map(c=>itDay(c)).filter(Boolean);
+const logDates=(b,key,fn)=>(b[key]||[]).filter(e=>e&&(!fn||fn(e))).map(e=>String(e.k||"").slice(0,10));
 // "3 gases · last 05/12 5:00 AM" for the closed bar
 function tmeta(b,key,rows,u){const ks=rows.filter(r=>r.k&&!r.calc).map(r=>r.k),BD=backDate(),L=(b[key]||[]).filter(c=>c&&!(BD&&itDay(c)>BD)&&colHas(c,ks));
   if(!L.length)return "none yet";const c=L.slice().sort((p,q)=>colKey(p).localeCompare(colKey(q))).pop(),when=c.d?gTime(c):c.dt?fmtDT(c.dt):(c.t||"");
@@ -3650,8 +3695,10 @@ function refresh(){
   {const t=labTsb(asOf(b));if(t&&!backDate()&&tsbAuto(b,t)){save(b);setTimeout(render,0)}
    setCalc("CALC_labtsb",t?`${esc(t.v)} µmol/L${t.t?" <small>"+esc(t.t)+"</small>":""}${String(t.v)===String(f.tsb||"")?" <small>· used as Last TSB</small>":" <small>· older than Last TSB</small>"}${b.tsbNoTime&&String(t.v)===String(f.tsb||"")?" <small>· ⚠ set the TSB time</small>":""}`:null)}
   {const r=cchdCalc(f);setCalc("CALC_cchd",r?`<span class="oxchip ${r.c}">${esc(r.t)}</span> <small>${esc(r.why)}</small>`:null)}
-  setAuto("AUTO_lytes",lytesHTML(asOf(b)),"");
-  // v173: the last 2 gases in Today are now the gas table itself (typed in Today or Diagnostics)
+  setAuto("AUTO_lytes",lytesHTML2(asOf(b)),"");setAuto("AUTO_card",cardHTML(asOf(b)),"");
+  // v175: Today shows the last 2 gases as boxes again (typed in Diagnostics; + New gas opens a new column there)
+  {const ae=document.activeElement,box=document.getElementById("AUTO_lastgas");if(!(ae&&box&&box.contains(ae))){const L=lastGasN(asOf(b),3),act=g=>{const i=b.gases.indexOf(g);return i<0?"":`<label class="gasact">Action taken<textarea class="inp grow bul2" rows="2" data-s="gases" data-c="${i}" data-r="act" placeholder="• e.g. PEEP 5 → 6&#10;• repeat gas in 4 h">${esc(g.act?bulFix(g.act):"")}</textarea></label>`};
+   setAuto("AUTO_lastgas",(L.length?gasBoxes(L[0],L[1],"Latest")+act(L[0])+(L[1]?gasBoxes(L[1],L[2],"Previous")+act(L[1]):""):`<p class="tempty">No gases yet</p>`)+tbtns("gases","ph","+ New gas","blood","All gases (Diagnostics)"),"")}}
   {const c=echoLast(asOf(b),"echop"),it=c?echoItems("echop",c):[];setAuto("AUTO_pdaecho",c?`<div class="vhead">${c.t?esc(c.t):""}</div>`+(it.length?bullets(it.map(x=>esc(x).replace(/^rec: /,"<b>Recommendation:</b> "))):`<ul class="cbul"><li>No abnormal findings</li></ul>`):"","")}
   {const L=Object.keys(ECHO_SHEETS).filter(k=>k!=="echop").map(k=>{const c=echoLast(asOf(b),k);if(!c)return"";const it=echoItems(k,c);
     return `<div class="vhead">${esc(ECHO_SHEETS[k][2])}${c.t?" · "+esc(c.t):""}</div>`+(it.length?bullets(it.map(x=>esc(x).replace(/^rec: /,"<b>Recommendation:</b> "))):`<ul class="cbul"><li>No abnormal findings</li></ul>`)}).filter(Boolean);
@@ -4296,8 +4343,8 @@ document.fonts&&document.fonts.ready.then(()=>growAll());
 {const top=document.querySelector("header.top");if(top){const setH=()=>document.documentElement.style.setProperty("--hdrH",top.offsetHeight+"px");new ResizeObserver(setH).observe(top);setH()}}
 document.addEventListener("click",e=>{if(e.target.closest(".fold,summary,[data-act=openall],[data-act=foldall]"))setTimeout(()=>growAll(),30)},true);
 document.addEventListener("toggle",e=>{const d=e.target;if(!d.matches||!d.matches("details[data-tfold]"))return;const b=typeof cur==="function"&&!S.view?cur():null;if(!b)return;
-  S.tinv=S.tinv||{};const k=b.id+"|"+d.dataset.tfold,was=S.tinv[k]===today();if(d.open===was)return;if(d.open)S.tinv[k]=today();else delete S.tinv[k];
-  Object.keys(S.tinv).forEach(x=>{if(S.tinv[x]<addDays(todayISO(),-3))delete S.tinv[x]});save()},true);
+  S.tinv=S.tinv||{};const k=b.id+"|"+d.dataset.tfold,was=tfOpen(b,d.dataset.tfold,d.dataset.def==="1");if(d.open===was)return;S.tinv[k]=d.open?today():"C:"+today();
+  Object.keys(S.tinv).forEach(x=>{if(String(S.tinv[x]).replace(/^C:/,"")<addDays(todayISO(),-3))delete S.tinv[x]});save()},true);
 document.addEventListener("toggle",e=>{const d=e.target;if(!d.matches||!d.matches("details[data-echofold]"))return;S.echoOpen=S.echoOpen||{};S.echoOpen[d.dataset.echofold]=d.open},true);
 window.addEventListener("afterprint",()=>{$("#printout")?.remove();document.body.classList.remove("pwp")});
 // ---- print fallback: some phones (e.g. app installed on the iPhone home screen) ignore window.print().
@@ -4486,7 +4533,7 @@ main.addEventListener("input",e=>{
     else if(el.dataset.logt){if(!el.value)return;e2.w=1;const base=(e2.k||"").slice(0,10)||(/^\d{2}\/\d{2}/.test(e2.t||"")?today().slice(0,4)+"-"+e2.t.slice(3,5)+"-"+e2.t.slice(0,2):today());
       e2.k=base+"T"+el.value+":00";e2.t=base.slice(8,10)+"/"+base.slice(5,7)+" "+el.value}else e2.x=el.value}
   else return;
-  {const sk=secOfEl(el);if(sk)(b.ed=b.ed||{})[sk]=today();if(el.dataset.k)(b.fd=b.fd||{})[el.dataset.k]=today()}
+  {const sk=secOfEl(el);if(sk)(b.ed=b.ed||{})[sk]=today();if(el.dataset.k)(b.fd=b.fd||{})[el.dataset.k]=today();const lk=el.dataset.l||el.dataset.s;if(lk)(b.ld=b.ld||{})[lk]=today()}
   chk(el);
   save();refresh();renderBeds();
 });
@@ -4780,6 +4827,9 @@ document.addEventListener("click",e=>{
     save(b);render();return}
   if(el.dataset.dc){const i=el.dataset.dc;b.f["ino"+i]="";b.f["ino"+i+"d"]="";inoChange(b,i,atISO($("#inotm_"+i)?.value));save();render();toast("DC recorded · moved to previous medications");return}
   if(el.dataset.sev){b.f.status=el.dataset.sev;save();document.querySelectorAll("[data-sev]").forEach(x=>x.setAttribute("aria-pressed",x===el));refresh();renderBeds();return}
+  if(el.dataset.newcol){const k=el.dataset.newcol,r=el.dataset.focus||"";b[k].push(newCol(k));(b.ld=b.ld||{})[k]=today();save();S.tab="results";save();renderBaby();
+    const J=el.dataset.tj||"",sec=document.getElementById("sec-"+J);if(sec){if(S.fold[J]){S.fold[J]=false;sec.classList.remove("folded")}sec.scrollIntoView({block:"start"})}
+    const w=sec&&sec.querySelector("[data-sheet]");if(w)w.scrollLeft=w.scrollWidth;const x=document.querySelector(`#sec-${J} [data-s="${k}"][data-c="${b[k].length-1}"][data-r="${r}"]`);if(x)x.focus({preventScroll:false});return}
   if(el.dataset.addcol){const k=el.dataset.addcol,ctx=(el.closest("[data-tsx]")||{dataset:{}}).dataset.tsx||"";if(k==="lus"){S.echoOpen=S.echoOpen||{};S.echoOpen.lusT=true}if(isEchoS(k)){S.echoOpen=S.echoOpen||{};S.echoOpen[k]=true;S.echoOpen["T"+k]=true}b[k].push(newCol(k));save();render();
     // the same table can be in Today and in Diagnostics: go back to the copy that was used
     const btn=(ctx&&document.querySelector(`[data-tsx="${ctx}"] [data-addcol="${k}"]`))||[...document.querySelectorAll(`[data-addcol="${k}"]`)].find(x=>x.offsetParent)||document.querySelector(`[data-addcol="${k}"]`);
