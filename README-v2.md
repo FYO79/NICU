@@ -1438,10 +1438,20 @@ index.html · sw.js (nicu-duty-v179) · manifest.webmanifest · README-v2.md
 ### Files in this version
 index.html · sw.js (nicu-duty-v180) · manifest.webmanifest · README-v2.md
 
-## Update 157 (sw v181) – Daily round: empty room box
-- When a baby has no room yet, the room box on the census and on both baby pages is left **empty and white** (no dash, no colour) so the room can be written in by hand. Babies with a room keep the coloured room box.
-- The footer no longer shows a dash when there is no room.
-- Census: a baby with no data at all shows empty boxes (no "No entry for …" line). The line still shows when there is an earlier day to show under it.
+## Update 157 (sw v183) – Daily round: baby pages in landscape
+- Each baby's 2 pages now print **A4 landscape**, like the census, with **2 columns** on each page:
+  - Page 1: Patient and Respiratory on the left; Cardiovascular, CNS and Infection · Lines on the right.
+  - Page 2: Fluids · Renal · Feeds and Abdomen on the left; Investigations, Medications and Plan on the right.
+- Text stays 11 pt (titles bold, the rest regular). Nothing has to shrink.
+- Status (STABLE / WATCH / CRITICAL) stays on one line and no longer falls onto the line under the header.
+- The date box shows only "DATE" (no 1/2 or 2/2).
+- Every page of the Daily round is now landscape. On a computer (Chrome / Edge) all pages print landscape. On iPad / iPhone and Mac Safari they print on portrait paper turned sideways, as before.
 
 ### Files in this version
-index.html · sw.js (nicu-duty-v181) · manifest.webmanifest · README-v2.md
+index.html · sw.js (nicu-duty-v183) · manifest.webmanifest · README-v2.md
+
+## Update 158 (sw v184) – Daily round: 2 lab rows, bigger action box
+- Investigations on the baby page show the **2 latest** lab dates only (2 rows), and the **Action taken on results** box is about twice as tall to write in.
+
+### Files in this version
+index.html · sw.js (nicu-duty-v184) · manifest.webmanifest · README-v2.md

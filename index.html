@@ -1222,13 +1222,13 @@ body.roundfile .rp{margin:0 auto 10mm;box-shadow:none}
 .rcx .rpd{font-size:1em;margin-top:1mm;padding-top:.6mm}.rcx .rpd>small{font-size:.92em;margin-bottom:0}.rcx .rpd0{font-size:.92em}
 .rcx.w12{width:12%}.rcx.w35{width:35%}
 /* v179: baby half sheets (one A4 portrait page each, printed at full size) */
-.rp.rph2{width:201mm;height:288mm;padding:2.5mm 2.5mm 0}
+.rp.rph2{width:288mm;height:201mm;padding:2.5mm 2.5mm 0}
 .rph2 .rph{gap:3mm;height:19mm}
 .rph2 .rbed.big{font-size:20pt;padding:0 3mm;max-width:40mm}
 .rph2 .rnmb{max-width:none;flex:1 1 0;min-width:0;font-size:17pt;padding:1mm 3mm}.rph2 .rnmb small{font-size:15pt}
 .rph2 .rdate{min-width:34mm;font-size:12.5pt;padding:1mm 2.5mm}.rph2 .rdate small{font-size:8pt}
 .rph2 .rstat{max-width:58mm;gap:1mm 1.5mm}.rph2 .rstat .rtk{font-size:9pt}
-.rph2 .rcol{flex:1 1 100%}
+.rph2 .rcol{flex:1 1 50%}
 .rph2 .rv{font-size:11.5pt}
 .rph2 .k-pat .cols2 .rv{font-size:12pt}
 .rph2 .rl{font-size:8.5pt}
@@ -1240,11 +1240,13 @@ body.roundfile .rp{margin:0 auto 10mm;box-shadow:none}
 .rph2 .rl{font-size:11pt;font-weight:800;white-space:normal;line-height:1.12;overflow:visible;text-overflow:clip;letter-spacing:0}
 .rph2 .rtag{font-size:11pt;font-weight:800;padding:.6mm 3mm}
 .rph2 .rblk>.rr:first-of-type>.rbx>.rl{padding-top:0}
-/* v181: no room yet – empty white box to write in (no dash, no colour) */
-.rbed.rbe{background:#fff!important;color:#0d1b20!important;border:.5mm solid #0d1b20;box-sizing:border-box}
-.rbed.big.rbe{min-width:30mm}
-.rcbR.rbe0{background:#fff}
-.rcbR .rbed.rbe{min-height:22mm}
+/* v183: baby pages A4 landscape (2 columns); status on one line; lab titles may wrap */
+.rph2 .rph{height:17mm}
+.rph2 .rstat{max-width:none;flex:0 0 auto;align-content:center}.rph2 .rstat .rtk{white-space:nowrap}
+.rph2 .rr.rlh .rbx .rl{white-space:normal}
+.rph2 .k-inv .rbx{padding-left:1mm;padding-right:1mm}
+body.pround .rpg .rp.rph2{transform:none!important}
+body.pround.rrot .rpg .rp.rph2{transform:translateX(201mm) rotate(90deg)!important}
 .rph2 .rr.rlh{flex:0 0 auto}.rph2 .rr.rlh .rl{white-space:nowrap}.rph2 .rr.rlh .rbx{padding-bottom:.4mm}
 .h24{flex-grow:24}.h25{flex-grow:25}.h44{flex-grow:44}.h62{flex-grow:62}.h66{flex-grow:66}.h86{flex-grow:86}.h38{flex-grow:38}
 .rph2 .rticks{font-size:11pt;font-weight:400}.rph2 .rticks .rtk{font-weight:400}.rph2 .rticks .rtk.on{font-weight:800}
@@ -4002,7 +4004,7 @@ function wpRows(b){b=asOf(b);
 /* ---------- DAILY ROUND – A3 landscape sheets (census + one page per baby), filled from the form ---------- */
 const RD=(s)=>esc(s==null?"":String(s));
 const rdList=a=>{a=(a||[]).map(x=>String(x||"").trim()).filter(Boolean);return a.length?`<ul>${a.map(x=>`<li>${RD(x)}</li>`).join("")}</ul>`:""};
-const rdBed=b=>String(bedShort(b.f.bedno)||"").toUpperCase();
+const rdBed=b=>String(bedShort(b.f.bedno)||"—").toUpperCase();
 const rdStation=st=>"STATION "+String(st||"").replace(/\D/g,"");
 const rdName=f=>{const n=String(f.name||"").trim().replace(/^(baby\s+of|b\s*\/\s*o)\b[\s.:-]*/i,"");return n};
 const rdDate=()=>dmy(today());
@@ -4064,7 +4066,7 @@ function rdCensusRow(b){const b0=b;b=asOf(b);const f=b.f,c=calc(b),T=today(),Y=a
   const pd=Object.keys(b0.days||{}).filter(x=>x<T).sort().pop(),pv=b0.days&&b0.days[Y]?{d:Y,f:b0.days[Y].f}:(!own&&pd?{d:pd,f:b0.days[pd].f}:null);
   const cur=own?rdFlu(f,num(c.tot)!=null?c.tot:num(f.tot),npoDays(b))+(f.abd&&!/^Soft/.test(f.abd)?rdKS("Abdomen",RD(f.abd)):""):"";
   const prv=pv?rdFlu(pv.f||{},rdTfi(pv.f||{}),0):"";
-  const flu=(cur||(prv?`<div class="rpd0">No entry for ${RD(dmy(T).slice(0,5))}</div>`:""))+(prv?`<div class="rpd"><small>${pv.d===Y?"Previous day":"Last entry"} · ${RD(dmy(pv.d).slice(0,5))}</small>${prv}</div>`:"");
+  const flu=(own?cur||`<div class="rpd0">No entry for ${RD(dmy(T).slice(0,5))}</div>`:`<div class="rpd0">No entry for ${RD(dmy(T).slice(0,5))}</div>`)+(prv?`<div class="rpd"><small>${pv.d===Y?"Previous day":"Last entry"} · ${RD(dmy(pv.d).slice(0,5))}</small>${prv}</div>`:"");
   // Medications: current medicines (antibiotics, other medicines); cardiovascular drugs are in Cardio
   const meds=[...(b.abx||[]),...(b.meds||[])].filter(x=>(x.a||"").trim()&&!(String(x.d||"").slice(0,10)>T)).map(x=>medLabel(x)+(x.d?" – D"+dayN(String(x.d).slice(0,10)):""));
   // Investigations: results of the last 2 days, newest first
@@ -4077,18 +4079,18 @@ const rdR=b=>rdBed(b).replace(/^ROOM\s*/,"R");
 // v177: census – 2 babies per A4 page (each half a page): R, then 2 rows of 4 boxes with bigger text
 const RCROW=[[["dx","Diagnosis","w26"],["cga","CGA","w14 rag"],["resp","Resp","w35"],["cardio","Cardio","w25"]],[["abd","Abd-Renal","w26"],["meds","Medications","w25"],["inv","Investigations","w25"],["plan","Plan","w24"]]];
 function rdCensusBlk(b){const c=b?rdCensusRow(b):{};
-  return `<div class="rcb"><div class="rcbR${b&&rdR(b)?"":" rbe0"}">${b?`<span class="rbed${rdR(b)?"":" rbe"}">${RD(rdR(b))}</span>`:""}</div><div class="rcbG">${RCROW.map(r=>`<div class="rcbr">${r.map(([k,l,w])=>`<div class="rcx ${w}"><span class="rcxl">${l}</span><div class="rcl">${c[k]||""}</div></div>`).join("")}</div>`).join("")}</div></div>`}
+  return `<div class="rcb"><div class="rcbR">${b?`<span class="rbed">${RD(rdR(b))}</span>`:""}</div><div class="rcbG">${RCROW.map(r=>`<div class="rcbr">${r.map(([k,l,w])=>`<div class="rcx ${w}"><span class="rcxl">${l}</span><div class="rcl">${c[k]||""}</div></div>`).join("")}</div>`).join("")}</div></div>`}
 function rdCensus(st,babies,pg,total){const blks=babies.map(rdCensusBlk);while(blks.length<2)blks.push(rdCensusBlk(null));
   return `<section class="rp rpc rpc2"><header class="rph"><span class="rbig">UNIT CENSUS</span><span class="rst2">${RD(rdStation(st))}</span><span class="rdate"><small>DATE</small>${RD(rdDate())}</span></header>
   <div class="rcbs">${blks.join("")}</div>
-  <footer class="rpf"><span>${RD(rdStation(st))} · Census${(()=>{const r=babies.map(rdR).filter(Boolean);return r.length?" "+RD(r[0]+(r.length>1?" – "+r[r.length-1]:"")):""})()} · Confidential patient information</span><span>Page ${pg} of ${total}</span></footer></section>`}
+  <footer class="rpf"><span>${RD(rdStation(st))} · Census ${RD(babies.length?rdR(babies[0])+(babies.length>1?" – "+rdR(babies[babies.length-1]):""):"")} · Confidential patient information</span><span>Page ${pg} of ${total}</span></footer></section>`}
 const rbx=(l,v,cls)=>`<div class="rbx ${cls||""}"><span class="rl">${l}</span><div class="rv">${v||""}</div></div>`;
 function rdPatient(b,st,pg,total){const f=b.f,c=calc(b),ch=wtChg(b),G=lastGasN(b,2).map(rdGas),M=rdMode(f),L=rdLabs(b);
   const bps=(typeof bpSorted==="function"?bpSorted(b):[]).slice(-2).reverse();
   const glus=(b.glus||[]).filter(x=>num(x.v)!=null&&x.d).sort((a,z)=>a.d<z.d?-1:1).slice(-3).reverse();
   const gasRow=(g,n)=>`<div class="rr h20"><div class="rbx w22"><span class="rl">BGA ${n}</span><div class="rv">${g?RD(g.t):""}</div></div>${["pH","pCO₂","pO₂","HCO₃","BE","LAC"].map((l,i)=>rbx(l,g?RD(g[["ph","pco2","po2","hco3","be","lac"][i]]||""):"","w13")).join("")}</div>`;
   // v180: lab titles once on top, then one line of values per date
-  const LABC=[["DATE","t","w14"],["Hb / WBC / Plt","cbc","w17"],["CRP","crp","w8"],["Na","na","w8"],["K","k","w8"],["Ca","ca","w8"],["Urea / Cr","uc","w11"],["BILI","tsb","w8"],["OTHER","oth","w18"]];
+  const LABC=[["DATE","t","w15"],["Hb / WBC / Plt","cbc","w15"],["CRP","crp","w8"],["Na","na","w8"],["K","k","w8"],["Ca","ca","w8"],["Urea / Cr","uc","w12"],["BILI","tsb","w9"],["OTHER","oth","w17"]];
   const labHead=`<div class="rr rlh">${LABC.map(([l,,w])=>`<div class="rbx ${w}"><span class="rl">${l}</span></div>`).join("")}</div>`;
   const labRow=(x)=>`<div class="rr h20">${LABC.map(([,k,w])=>`<div class="rbx ${w}"><div class="rv">${x?RD(x[k]||""):""}</div></div>`).join("")}</div>`;
   const inf=[f.sep&&f.sep!=="No concern"?"Sepsis: "+f.sep:"",...(b.cults||[]).filter(x=>x.s||x.sw).map(x=>`${cultSite(x)||"Culture"}${x.d?" "+dmy(String(x.d).slice(0,10)).slice(0,5):""}: ${x.o||x.st||""}`),...(b.abx||[]).filter(x=>(x.a||"").trim()).map(x=>`${x.a}${x.d?" – D"+dayN(String(x.d).slice(0,10)):""}`)];
@@ -4097,9 +4099,9 @@ function rdPatient(b,st,pg,total){const f=b.f,c=calc(b),ch=wtChg(b),G=lastGasN(b
   const feedAmt=isNPO(f)?"NPO"+(npoDays(b)?" day "+npoDays(b):""):isTroph(f)?feedTxt(f):[f.fmlkg&&f.fmlkg+" ml/kg/d",f.ff&&ffStr(f.ff).trim()].filter(Boolean).join(" ");
   const ivfType=[f.ftype,f.dex&&!isNum(f)?"D"+f.dex+"%":"",num(f.girt)!=null?"GIR "+f.girt:"",isTPN(f)&&f.aa?"AA "+f.aa+" g/kg":"",isTPN(f)&&f.lip?"lipid "+f.lip+" g/kg":"",f.lytes||""].filter(Boolean).join(" · ");
   // v179: the baby sheet prints as 2 A4 portrait pages (left half, right half) at full size – no shrinking to A4
-  const hdr=(n,stat)=>`<header class="rph"><span class="rbed big${rdBed(b)?"":" rbe"}">${RD(rdBed(b))}</span><span class="rnmb"><small>B/O</small>${RD(rdName(f))}</span><span class="rdate"><small>DATE · ${n}/2</small>${RD(rdDate())}</span>
+  const hdr=(n,stat)=>`<header class="rph"><span class="rbed big">${RD(rdBed(b))}</span><span class="rnmb"><small>B/O</small>${RD(rdName(f))}</span><span class="rdate"><small>DATE</small>${RD(rdDate())}</span>
     ${stat?`<span class="rstat"><small>STATUS</small>${rdTick(f.status==="Stable","STABLE")}${rdTick(f.status==="Watcher","WATCH")}${rdTick(f.status==="Unstable","CRITICAL")}</span>`:""}</header>`;
-  const ftr=p=>`<footer class="rpf"><span>${RD(rdStation(st))}${rdBed(b)?" · "+RD(rdBed(b)):""} · Confidential patient information</span><span>Page ${p} of ${total}</span></footer>`;
+  const ftr=p=>`<footer class="rpf"><span>${RD(rdStation(st))} · ${RD(rdBed(b))} · Confidential patient information</span><span>Page ${p} of ${total}</span></footer>`;
   const left=`
     <div class="rblk h74 k-pat"><span class="rtag">PATIENT</span>
       <div class="rr h20">${rbx("SEX",RD({M:"Male",F:"Female",DSD:"DSD"}[f.sex]||f.sex||""),"w12")}${rbx("DATE OF BIRTH",f.dob?RD(dmy(f.dob)):"","w22")}${rbx("GA AT BIRTH",RD(c.ga||""),"w22")}${rbx("PND",c.age!=null?RD(c.age):"","w20")}${rbx("CGA",RD(c.cga||""),"w24")}</div>
@@ -4123,14 +4125,16 @@ function rdPatient(b,st,pg,total){const f=b.f,c=calc(b),ch=wtChg(b),G=lastGasN(b
     <div class="rblk h44 k-abd"><span class="rtag">ABDOMEN</span>
       <div class="rr h19">${rbx("ASPIRATE / GIRTH",RD([f.aspy==="Yes"?[f.asp&&f.asp+" ml",f.aspc].filter(Boolean).join(" "):f.aspy==="No"?"No aspirate":"",f.girth&&"girth "+f.girth+" cm"].filter(Boolean).join(" · ")),"w50")}${rbx("VOMITING",RD(f.vom||""),"w50")}</div>
       <div class="rr h25">${rbx("EXAMINATION",rdList([f.abd,f.stool&&"Stool: "+f.stool]),"w50")}${rbx("ABDOMEN NOTES",rdList(items(f.anote)),"w50")}</div></div>
-    <div class="rblk h66 k-inv"><span class="rtag">INVESTIGATIONS · LAST 3 DAYS</span>${labHead}${(L.length<2?[...L,...Array(2-L.length).fill(null)]:L).map(labRow).join("")}<div class="rr h14">${rbx("ACTION TAKEN ON RESULTS","","w100")}</div></div>
+    <div class="rblk h66 k-inv"><span class="rtag">INVESTIGATIONS · LAST 3 DAYS</span>${labHead}${[...L.slice(0,2),null,null].slice(0,2).map(labRow).join("")}<div class="rr h31">${rbx("ACTION TAKEN ON RESULTS","","w100")}</div></div>
     <div class="rblk h38 k-med"><span class="rtag">MEDICATIONS</span><div class="rr h32">${rbx("CURRENT MEDICATIONS (DRUG / DOSE / DAY)",rdList(rdMeds(b)),"w100 cols2")}</div></div>
     <div class="rblk h31 k-plan"><span class="rtag">PLAN</span><div class="rr h31">${rbx("PLAN FOR NEXT SHIFT / TO-DO",rdList([...b.todos.filter(t=>t.b&&!t.x).map(t=>"☐ "+t.b),...items(f.watch)]),"w100 cols2")}</div></div>`;
-  return [`<section class="rp rpp rph2">${hdr(1,true)}<div class="rcols"><div class="rcol">${left}</div></div>${ftr(pg)}</section>`,
-          `<section class="rp rpp rph2">${hdr(2,false)}<div class="rcols"><div class="rcol">${right}</div></div>${ftr(pg+1)}</section>`]}
+  // v183: each baby page is A4 landscape with 2 columns
+  const two=(h,k)=>{const i=h.search(new RegExp('<div class="rblk [^"]*'+k));return `<div class="rcol">${h.slice(0,i)}</div><div class="rcol">${h.slice(i)}</div>`};
+  return [`<section class="rp rpp rph2">${hdr(1,true)}<div class="rcols">${two(left,"k-cvs")}</div>${ftr(pg)}</section>`,
+          `<section class="rp rpp rph2">${hdr(2,false)}<div class="rcols">${two(right,"k-inv")}</div>${ftr(pg+1)}</section>`]}
 function roundHTML(babies,st){babies=[...babies].sort(byLoc);const cp=[];for(let i=0;i<babies.length;i+=2)cp.push(babies.slice(i,i+2));if(!cp.length)cp.push([]);
   const total=cp.length+2*babies.length;let n=0;
-  return cp.map(g=>`<div class="rpg rpgL">${rdCensus(st,g,++n,total)}</div>`).join("")+babies.map(b=>{const P=rdPatient(b,st,n+1,total);n+=2;return P.map(h=>`<div class="rpg rpgP">${h}</div>`).join("")}).join("")}
+  return cp.map(g=>`<div class="rpg rpgL">${rdCensus(st,g,++n,total)}</div>`).join("")+babies.map(b=>{const P=rdPatient(b,st,n+1,total);n+=2;return P.map(h=>`<div class="rpg rpgL rpgB">${h}</div>`).join("")}).join("")}
 // shrink text that does not fit its box (keeps the sheet layout fixed)
 function rdFit(root){
   // v178 census: share each baby's half page between its 2 rows by how much they hold, from the full text size
