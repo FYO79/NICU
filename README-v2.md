@@ -1401,3 +1401,47 @@ index.html · sw.js (nicu-duty-v175) · manifest.webmanifest · README-v2.md
 
 ### Files in this version
 index.html · sw.js (nicu-duty-v176) · manifest.webmanifest · README-v2.md
+
+## Update 153 (sw v177) – Daily round: bigger census, 2 babies per A4 page
+- **Unit census: each baby takes half an A4 page** (2 babies per page). Each baby has the room (R) on the left and **2 rows of 4 boxes**: Diagnosis · CGA · Resp · Cardio, then Abd-Renal · Medications · Investigations · Plan. Each box has its title on a coloured band. The text is much bigger than before (about 11 pt on paper); a box with a lot of text still makes its text a little smaller to fit.
+- **Narrow print margins (4 mm)** for all Daily round pages (census and baby pages), so the sheets print a little larger. On iPad / iPhone the sheets are still turned sideways on a portrait page.
+- The baby pages are unchanged.
+
+### Files in this version
+index.html · sw.js (nicu-duty-v177) · manifest.webmanifest · README-v2.md
+
+## Update 154 (sw v178) – census text 12 pt or more
+- Unit census text is now **about 13 pt on A4** (box titles 12 pt). Labels sit on the same line as their value (e.g. "Total intake: 150 ml/kg/d", "CBC & infection TLC 9 · Hb 110") to save lines; the census title bar is slimmer.
+- Each baby's half page is shared between its 2 rows by how much they hold, so a long Resp (2 gases) or a long medicine list gets more room.
+- Only a box that is still too full gets slightly smaller text, so nothing is cut off.
+
+### Files in this version
+index.html · sw.js (nicu-duty-v178) · manifest.webmanifest · README-v2.md
+
+## Update 155 (sw v179) – Daily round baby pages: 2 A4 pages per baby, full-size text
+- Each baby's round sheet now prints on **2 A4 portrait pages** – page 1/2: Patient, Respiratory, Cardiovascular, CNS, Infection · Lines; page 2/2: Fluids · Renal · Feeds, Abdomen, Investigations, Medications, Plan. Both pages carry the room, name and date.
+- The pages print at full size (no shrinking to fit A4): **diagnosis 12 pt, values and numbers 11.5 pt**, box labels 8.5 pt.
+- Census pages stay A4 landscape (2 babies per page). On a computer (Chrome / Edge) the census prints landscape and the baby pages portrait in the same print. On iPad / iPhone and Mac Safari everything prints portrait and the census page is turned sideways.
+- Print margins 4 mm.
+
+### Files in this version
+index.html · sw.js (nicu-duty-v179) · manifest.webmanifest · README-v2.md
+
+## Update 156 (sw v180) – Daily round: all text 11 pt, only titles bold
+- Baby pages (1/2 and 2/2): every line is **11 pt** – section bands, box titles, values, lists, diagnosis and the support-mode ticks.
+- **Titles are bold** (section bands such as RESPIRATORY, and box titles such as SEX, pH, CURRENT MEDICATIONS); **everything you read under them is regular** (not bold). In the support-mode ticks only the ticked mode is bold.
+- Shorter box titles so they fit at 11 pt (e.g. GA AT BIRTH, PND, CGA, BGA 1, RESP NOTES, CVS NOTES, FEED TYPE, ROUTE, BS 1–3).
+- Investigations: the titles (Date, Hb / WBC / Plt, CRP, Na, K, Ca, Urea / Cr, Bili, Other) are written once on top, with one line per date under them; columns line up.
+- The empty space above the first row of every section was removed, and the space was shared out again so nothing has to shrink below 11 pt.
+- Census page: titles bold, values regular; sizes unchanged.
+
+### Files in this version
+index.html · sw.js (nicu-duty-v180) · manifest.webmanifest · README-v2.md
+
+## Update 157 (sw v181) – Daily round: empty room box
+- When a baby has no room yet, the room box on the census and on both baby pages is left **empty and white** (no dash, no colour) so the room can be written in by hand. Babies with a room keep the coloured room box.
+- The footer no longer shows a dash when there is no room.
+- Census: a baby with no data at all shows empty boxes (no "No entry for …" line). The line still shows when there is an earlier day to show under it.
+
+### Files in this version
+index.html · sw.js (nicu-duty-v181) · manifest.webmanifest · README-v2.md
