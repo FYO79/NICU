@@ -1245,8 +1245,8 @@ body.roundfile .rp{margin:0 auto 10mm;box-shadow:none}
 .rph2 .rstat{max-width:none;flex:0 0 auto;align-content:center}.rph2 .rstat .rtk{white-space:nowrap}
 .rph2 .rr.rlh .rbx .rl{white-space:normal}
 .rph2 .k-inv .rbx{padding-left:1mm;padding-right:1mm}
-body.pround .rpg .rp.rph2{transform:none!important}
-body.pround.rrot .rpg .rp.rph2{transform:translateX(201mm) rotate(90deg)!important}
+@media print{body.pround .rpg .rp.rph2{transform:none!important}
+body.pround.rrot .rpg .rp.rph2{transform:translateX(201mm) rotate(90deg)!important}}
 /* v185: bigger room box – census R column and baby page header */
 .rpc2 .rcbR{flex:0 0 26mm;padding:2mm 1mm}
 .rpc2 .rcbR .rbed{font-size:22pt;line-height:1.1;padding:2mm .5mm;overflow-wrap:normal;word-break:keep-all}
@@ -4151,7 +4151,9 @@ function renderRound(){const [fl,st]=S.view.slice(6).split("|"),babies=visible()
   $("#main").innerHTML=`<div class="babyhead"><h1>Daily round · ${RD(fl)} ${RD(st)}</h1><span class="meta">${RD(rdDate())}</span><div class="tools"><button class="btn sm" data-act="printround">Print A4</button><button class="btn ghost sm" data-act="saveround">Save file</button><button class="btn ghost sm" data-wp="${RD(fl+"|"+st)}">Back to work plan</button></div></div>
   <div class="rwrap" id="rwrap">${roundHTML(babies,st)}</div>`;
   requestAnimationFrame(()=>{rdScale();rdFit($("#rwrap"))});try{document.fonts.ready.then(()=>rdFit($("#rwrap")))}catch(e){}setTimeout(()=>rdFit($("#rwrap")),400)}
-function rdScale(){const w=$("#rwrap");if(!w)return;const avail=w.clientWidth||1000;w.querySelectorAll(".rp").forEach(p=>{const pw=p.offsetWidth;const s=Math.min(1,avail/pw);p.style.setProperty("--rs",s);p.parentElement&&(p.style.marginBottom=(-(1-s)*p.offsetHeight+16)+"px")})}
+// v186: every page is shown at the same size it prints (A4 landscape): the census (drawn at A3) is shrunk like when printing
+const RD_A4=288*96/25.4;
+function rdScale(){const w=$("#rwrap");if(!w)return;const avail=w.clientWidth||1000,k=Math.min(1,avail/RD_A4);w.querySelectorAll(".rp").forEach(p=>{const pw=p.offsetWidth;const s=Math.min(1,RD_A4/pw)*k;p.style.setProperty("--rs",s);p.parentElement&&(p.style.marginBottom=(-(1-s)*p.offsetHeight+16)+"px")})}
 addEventListener("resize",()=>{if(String(S.view||"").startsWith("round:"))rdScale()});
 const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 const rdNamedPages=()=>!isIOS()&&!!(window.CSS&&CSS.supports&&CSS.supports("page","rland"));
@@ -4162,7 +4164,9 @@ function printRound(){const w=$("#rwrap");if(!w)return;const rot=!rdNamedPages()
   try{window.print()}catch(e){}setTimeout(()=>{if(!fired){done();toast("Print did not open here – press Save file, open it in Safari / Chrome and print (A4)",6000)}},1200)}
 function roundFile(){const css=[...document.querySelectorAll("style")].filter(x=>x.id!=="pgA3").map(x=>x.textContent).join("\n").replace(/@media\s+screen/g,"@media speech");
   const body=$("#rwrap").innerHTML;return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Daily round</title><style>${css}
-@page{size:A4 portrait;margin:4mm} body{background:#fff;margin:0} .rp{--rs:1}</style></head><body class="pround roundfile"><div id="rwrap">${body}</div><script>if(/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)||!(window.CSS&&CSS.supports&&CSS.supports("page","rland"))){document.body.classList.add("rrot")}else{const s=document.createElement("style");s.textContent="@page rland{size:A4 landscape;margin:4mm} body.pround .rpgL{page:rland}";document.head.appendChild(s)};${rdFit.toString()};addEventListener("load",()=>rdFit(document));addEventListener("beforeprint",()=>rdFit(document))<\/script></body></html>`}
+@page{size:A4 portrait;margin:4mm} body{background:#fff;margin:0} .rp{--rs:1}
+@media screen{body{background:#eef2f3}#rwrap{overflow:hidden;padding:8px}body.roundfile .rp{margin:0 0 16px}}</style></head><body class="pround roundfile"><div id="rwrap">${body}</div><script>if(/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)||!(window.CSS&&CSS.supports&&CSS.supports("page","rland"))){document.body.classList.add("rrot")}else{const s=document.createElement("style");s.textContent="@page rland{size:A4 landscape;margin:4mm} body.pround .rpgL{page:rland}";document.head.appendChild(s)};${rdFit.toString()};addEventListener("load",()=>rdFit(document));addEventListener("beforeprint",()=>rdFit(document));
+const A4=${RD_A4},sc=()=>{const k=Math.min(1,(document.documentElement.clientWidth-16)/A4);document.querySelectorAll(".rp").forEach(p=>{const s=Math.min(1,A4/p.offsetWidth)*k;p.style.setProperty("--rs",s);p.style.marginBottom=(-(1-s)*p.offsetHeight+16)+"px"})};addEventListener("load",sc);addEventListener("resize",sc)<\/script></body></html>`}
 async function saveRound(){const [fl,st]=S.view.slice(6).split("|");const name=`Daily-round-${fl}-${st}-${today()}.html`,file=new File([roundFile()],name,{type:"text/html"});
   if(isTouch()&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return}catch(e){if(e&&e.name==="AbortError")return}}
   const u=URL.createObjectURL(file),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast("File saved – open it and print (A4)",4000)}

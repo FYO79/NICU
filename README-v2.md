@@ -1462,3 +1462,11 @@ index.html · sw.js (nicu-duty-v184) · manifest.webmanifest · README-v2.md
 
 ### Files in this version
 index.html · sw.js (nicu-duty-v185) · manifest.webmanifest · README-v2.md
+
+## Update 160 (sw v186) – Daily round: same page size on screen
+- On screen (in the app and in the saved file) every page of the Daily round is now shown at the same size, the A4 size it prints at. Before, the census looked bigger (it is drawn at A3 and only shrunk when printing).
+- Printing is unchanged: every page prints A4 landscape.
+- Saved file on iPad: the baby pages no longer show turned sideways on screen.
+
+### Files in this version
+index.html · sw.js (nicu-duty-v186) · manifest.webmanifest · README-v2.md
