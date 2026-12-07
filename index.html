@@ -61,14 +61,19 @@ header.top{position:sticky;top:0;z-index:6;background:color-mix(in srgb,var(--bg
 .brand,.brand small{display:none!important}.toprow>.shift{margin-left:auto;flex:none}
 /* compact top: label, baby cards and buttons share one row; cards are slimmer */
 .toprow{flex-wrap:nowrap!important;align-items:center}
-.toprow>.beds{flex:1 1 auto;min-width:0;padding:2px 2px 4px;margin:0;flex-wrap:nowrap}
-.toprow .bed{display:grid;grid-template-columns:auto auto;column-gap:6px;align-items:baseline;min-width:0;padding:5px 10px 5px 13px;border-radius:10px}
-.toprow .bed i{grid-column:1;font-size:11px}.toprow .bed b{grid-column:2;font-size:var(--fs-s)}.toprow .bed .bnm{grid-column:1/-1;font-size:12px;max-width:140px}
-.toprow .bed.add{display:flex;align-items:center;padding:5px 12px;font-size:var(--fs-s)}
-@media (max-width:820px){.toprow{flex-wrap:wrap!important}.toprow>.beds{order:3;flex-basis:100%}}
+/* v192: work plans sit in the top row (always in view); babies have the whole second row */
+.toprow>.wps{flex:1 1 auto;min-width:0;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}.toprow>.wps::-webkit-scrollbar{display:none}
+.toprow>.wps>:first-child{margin-left:auto}
+.top .beds{padding:8px 2px 2px;margin:0;flex-wrap:nowrap}.top .beds:empty{display:none}
+.top .beds .bed.add{position:sticky;right:0;z-index:1;background:var(--panel);box-shadow:-12px 0 12px -6px var(--bg)}
+.top .bed{display:grid;grid-template-columns:auto auto;column-gap:6px;align-items:baseline;min-width:0;padding:5px 10px 5px 13px;border-radius:10px}
+.top .bed i{grid-column:1;font-size:11px}.top .bed b{grid-column:2;font-size:var(--fs-s)}.top .bed .bnm{grid-column:1/-1;font-size:12px;max-width:140px}
+.top .bed.add{display:flex;align-items:center;padding:5px 12px;font-size:var(--fs-s)}
+@media (max-width:900px){.toprow{flex-wrap:wrap!important;row-gap:8px}.toprow>.wps{order:3;flex-basis:100%}.toprow>.wps>:first-child{margin-left:0}.toprow>.wps:empty{display:none}
+  .toprow>.wps .bed.wp{display:flex;flex-direction:row;align-items:baseline;gap:6px;padding:5px 11px}.toprow>.wps .bed.wp span::before{content:"· "}}
 @media (max-width:620px){.toprow .unitmark{display:none}.toprow>.shift{margin-left:0;flex:1 1 auto;flex-wrap:nowrap;gap:6px}.toprow>.shift .bt{display:none}
   #floorFilter{max-width:96px}#shiftDate{min-width:0;flex:1 1 auto}.toprow{row-gap:6px}}
-.toprow .bed:has(.anomtag){padding-right:20px}.toprow .bed .anomtag{top:3px;right:5px;font-size:12px}
+.top .bed:has(.anomtag){padding-right:20px}.top .bed .anomtag{top:3px;right:5px;font-size:12px}
 /* system buttons: one scrolling line, no numbers */
 .jump{flex-wrap:nowrap!important;overflow-x:auto!important;padding:6px 0 8px!important}
 .jump button{padding:5px 13px 5px 10px!important;font-weight:700;color:var(--sc)!important;background:var(--scs)!important;border-color:color-mix(in srgb,var(--sc) 40%,var(--line))!important}
@@ -144,6 +149,7 @@ header.top{transition:transform .2s ease}
 .tile{background:var(--sunk);border-radius:var(--r);padding:8px 12px;min-width:0}
 .tile span{display:block;font-size:var(--fs-xs);font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
 .tile b{display:block;font-size:var(--fs-l);font-weight:700;overflow-wrap:anywhere}
+.tile .tdt{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
 .reqchip{border:1px solid color-mix(in srgb,var(--warn) 40%,transparent);background:var(--warn-soft);color:var(--warn);border-radius:var(--r);padding:7px 12px;font-size:var(--fs-s);font-weight:600;text-align:left;cursor:pointer}
 .sumbar .tools{display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px}
 .babyhead{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:16px 0 10px}
@@ -180,7 +186,7 @@ section.card.folded>:not(h2){display:none!important}
 .lastchg .linkish{margin-left:8px;font-size:var(--fs-xs)}
 
 /* field grid */
-.grid{display:flex;flex-wrap:wrap;gap:14px 16px;padding:16px var(--gut) 18px;align-items:flex-end}
+.grid{display:flex;flex-wrap:wrap;gap:14px 16px;padding:16px var(--gut) 18px;align-items:flex-start}
 /* boxes stretch to fill each line – no empty space at the line end */
 .grid>*{flex:1 1 100%;min-width:0}
 .grid>.fld:not(.wide){flex:1 1 200px}
@@ -201,8 +207,19 @@ section.card.folded>:not(h2){display:none!important}
 .req{color:var(--crit);font-weight:800;margin-left:2px}
 .fmsg{font-size:var(--fs-xs);font-weight:600;color:var(--crit);line-height:1.3}
 .frow:not(:has(>:not([hidden]))){display:none}
-.frow{grid-column:1/-1;display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}
+.frow{grid-column:1/-1;display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+/* v188: boxes on one line share the same title height, so titles and boxes line up (set by alignRows) */
+#main .fld[data-al="1"]>label:first-child,#main .fld[data-al="1"]>.lbl:first-child{min-height:var(--alh)}
+#main .fld[data-al="p"]{padding-top:var(--alp)}
+#main .fld[data-ac]>.calc{min-height:var(--ach);box-sizing:border-box}
+#main .fld>.btn.dcb{min-height:var(--h);height:var(--h);box-sizing:border-box}
+.row.med.omx .l2>label.mini:only-child{flex:0 1 240px;max-width:240px}
+/* v188: newborn examination – 3 items per line; an item with findings takes the whole line */
+#sec-exam .grid>.frow:has(>.fld>select[data-k^="nx_"]),#sec-exam .grid>.frow:has(>.fld>select[data-k="dysm"]){flex:0 1 calc(33.333% - 11px);min-width:190px}
+#sec-exam .grid>.frow:has(>.fld:not([hidden]) textarea[data-k^="nx_"]),#sec-exam .grid>.frow:has(>.fld:not([hidden]) textarea[data-k="dysmd"]){flex:1 1 100%}
+@media (max-width:640px){#sec-exam .grid>.frow:has(>.fld>select[data-k^="nx_"]),#sec-exam .grid>.frow:has(>.fld>select[data-k="dysm"]){flex:1 1 calc(50% - 8px);min-width:140px}}
 .frow>.fld{flex:var(--g,1) 1 0;min-width:var(--mw,76px)}
+#main .fld[data-solo]{max-width:var(--solo)}
 .frow>.fld:has(.t24w){flex:0 0 auto;min-width:max-content}
 
 .grid>.fld:has(>.t24w>.dm),.grid>.fld:has(>.t24w>.dpk){flex:2 1 320px;min-width:max-content}
@@ -331,6 +348,8 @@ select.inp.selwarn{background:#FCEFD9!important;border-color:#B26A00!important;c
 select.inp.selbad{background:var(--crit-soft,#FBE3E3)!important;border-color:var(--crit,#C0262D)!important;color:var(--crit,#C0262D)!important;font-weight:750}
 .mhint.wchkw{color:#8a5200;background:#FCEFD9;border:1px solid #E9B871;border-radius:8px;padding:6px 10px;font-weight:700;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .dcbox{background:var(--panel);color:var(--ink);border-radius:16px;padding:18px;width:min(980px,100%);max-height:94vh;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+/* v189: the discharge summary uses the full width (it was squeezed to the 440 px password-box width) */
+.pwdlg form.dcbox{max-width:980px;width:min(980px,100%)}
 #dcsumT{flex:1 1 auto;min-height:60vh;text-align:left!important;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap}
 .dcbox .btns{display:flex;gap:8px;flex-wrap:wrap}
 .attng{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;padding:4px 0 24px}
@@ -829,6 +848,36 @@ section.card .lastchg span{color:var(--sc)}
   .pwp .chg{font-size:8.5px}
   .pwp .wptodo{margin:0 8px 6px;padding:3px 6px;gap:2px}.pwp .wptodo label{font-size:9px;padding:2px 4px;grid-template-columns:14px 50px minmax(0,1fr)}
   .pwp .wptodo label input{width:12px;height:12px}
+/* v192: work plan print – readable on A4 portrait (about 10.5 pt), one clear card per baby */
+@media print{
+body.pwp{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pwp .babyhead{display:flex;align-items:baseline;gap:4mm;margin:0 0 3mm;padding-bottom:2mm;border-bottom:.6mm solid #0B6F7A}
+.pwp .babyhead h1{font-size:17pt;margin:0;color:#0B6F7A}
+.pwp .babyhead .meta{font-size:11pt;font-weight:700}
+.pwp .wpc{border:.3mm solid #8FA9AD;border-top:1.6mm solid var(--sev,#0B6F7A);border-radius:2.5mm;margin:0 0 4mm;box-shadow:none;break-inside:auto}
+.pwp .wpc .wphead{display:flex!important;align-items:center;justify-content:space-between;gap:3mm;padding:2mm 3.5mm;background:#F1F7F8!important;border-bottom:.3mm solid #C8DADD;break-after:avoid}
+.pwp .wpname{border:0!important;background:none!important;padding:0!important;margin:0;text-align:left;color:#0d1b20;box-shadow:none!important}
+.pwp .wpname{display:flex;align-items:baseline;gap:3mm;flex-wrap:wrap}
+.pwp .wpname b{font-size:14pt}
+.pwp .wpname i{font-size:10pt;font-style:normal;font-weight:700;color:#3d5257}
+.pwp .wphead .pill{font-size:10pt;padding:.6mm 2.5mm}
+.pwp .wptiles{display:grid;grid-template-columns:repeat(4,1fr);gap:2mm;padding:2mm 3.5mm 1mm;break-inside:avoid}
+.pwp .wptiles div{display:flex!important;flex-direction:column;padding:1mm 2.5mm;border:.25mm solid #C8DADD;border-top:.8mm solid var(--tc);border-radius:1.5mm;background:#fff!important}
+.pwp .wptiles span{letter-spacing:.04em;font-weight:800;text-transform:uppercase}
+.pwp .wptiles span{font-size:8pt}
+.pwp .wptiles b{font-size:13pt;line-height:1.15}
+.pwp .wpc dl{display:grid!important;margin:0;padding:1mm 3.5mm 2mm;grid-template-columns:30mm minmax(0,1fr);column-gap:3mm}
+.pwp .wpc dt,.pwp .wpc dd{padding:1.1mm 0;border-bottom:.2mm solid #DCE7E9;break-inside:avoid}
+.pwp .wpc dt{font-size:8.5pt;padding-top:1.5mm;letter-spacing:.03em}
+.pwp .wpc dt::before{width:2.2mm;height:2.2mm;margin-right:1.5mm}
+.pwp .wpc dd{font-size:10.5pt;line-height:1.3}
+.pwp .wpb{padding-left:4.5mm}.pwp .wpb li{margin:.3mm 0}
+.pwp .chg{font-size:9.5pt}
+.pwp .wptodo{margin:0 3.5mm 3mm;padding:2mm 3mm;gap:1mm;border-radius:2mm;break-inside:avoid}
+.pwp .wptodo .ttl{font-size:9pt}
+.pwp .wptodo label{font-size:10.5pt;padding:1mm 2mm;grid-template-columns:5mm minmax(0,1fr);border-radius:1.5mm}
+.pwp .wptodo label input{width:3.6mm;height:3.6mm}
+}
 }
 /* v79 – calculated single-value boxes centred */
 .calc.ctr{justify-content:center;text-align:center}
@@ -954,9 +1003,9 @@ header.top{--fs-xs:12.5px;--fs-s:14px;--fs-m:16px;--fs-l:18px;background:color-m
 .unitmark{box-shadow:none;border-radius:10px}
 .unitmark b{background:var(--accent)}
 .unitmark span{border-color:var(--accent);border-radius:0 10px 10px 0}
-.toprow .bed{padding:4px 9px 4px 12px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--sh1);transition:border-color .15s,box-shadow .15s}
-.toprow .bed:hover{border-color:var(--box)}
-.toprow .bed[aria-current="true"],.toprow .bed[aria-selected="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),var(--sh1);background:color-mix(in srgb,var(--accent) 5%,var(--panel))}
+.top .bed{padding:4px 9px 4px 12px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--sh1);transition:border-color .15s,box-shadow .15s}
+.top .bed:hover{border-color:var(--box)}
+.top .bed[aria-current="true"],.top .bed[aria-selected="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),var(--sh1);background:color-mix(in srgb,var(--accent) 5%,var(--panel))}
 
 /* ---- buttons ---- */
 .btn{border-radius:8px;font-weight:650;letter-spacing:.01em;box-shadow:var(--sh1);transition:background .15s,border-color .15s,box-shadow .15s}
@@ -1120,23 +1169,23 @@ table.sheet tr.grp>*{letter-spacing:.08em}
 /* heights as proportions of the page (they always fit on one A3 page) */
 .rr{flex:20 1 0}.rr.h18{flex-grow:18}.rr.h19{flex-grow:19.5}.rr.h20{flex-grow:20}.rr.h21{flex-grow:20.5}.rr.h31{flex-grow:30.5}.rr.h32{flex-grow:31}.rr.h33{flex-grow:32.5}.rr.h34{flex-grow:33}
 .rblk{flex:50 1 0;min-height:0}.rblk.h74{flex-grow:74}.rblk.h94{flex-grow:94}.rblk.h53{flex-grow:53}.rblk.h21{flex-grow:21}.rblk.h90{flex-grow:90}.rblk.h51{flex-grow:51}.rblk.h58{flex-grow:58}.rblk.h32{flex-grow:32}.rblk.h31{flex-grow:31}
-.w8{width:8%}.w9{width:9%}.w10{width:10%}.w11{width:11%}.w14{width:14%}.w18{width:18%}.h14{flex-grow:14}.w12{width:12%}.w13{width:13%}.w15{width:15%}.w17{width:17%}.w20{width:20%}.w22{width:22%}.w24{width:24%}.w25{width:25%}.w28{width:28%}.w30{width:30%}.w32{width:32%}.w33{width:33%}.w34{width:34%}.w36{width:36%}.w40{width:40%}.w43{width:43%}.w50{width:50%}.w57{width:57%}.w60{width:60%}.w75{width:75%}.w100{width:100%}
+.w8{width:8%}.w7{width:7%}.w9{width:9%}.w10{width:10%}.w11{width:11%}.w14{width:14%}.w18{width:18%}.h14{flex-grow:14}.w12{width:12%}.w13{width:13%}.w15{width:15%}.w17{width:17%}.w20{width:20%}.w22{width:22%}.w24{width:24%}.w25{width:25%}.w28{width:28%}.w30{width:30%}.w32{width:32%}.w33{width:33%}.w34{width:34%}.w36{width:36%}.w40{width:40%}.w43{width:43%}.w50{width:50%}.w57{width:57%}.w60{width:60%}.w75{width:75%}.w100{width:100%}
 .rr.h20 .rbx.w13{width:13%}
 @media print{
   body.pround>*:not(#main):not(#rwrap):not(script){display:none!important}
   body.pround #main>*:not(#rwrap){display:none!important}
   body.pround #main,body.pround #rwrap{display:block!important;margin:0!important;padding:0!important;max-width:none!important}
   body.pround #printout{display:none!important}
-  body.pround .rpg{display:block!important;position:relative;width:288mm;height:201mm;overflow:hidden;break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid}
+  body.pround .rpg{display:block!important;position:relative;width:279mm;height:192mm;overflow:hidden;break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid}
   body.pround .rpg:last-child{break-after:auto;page-break-after:auto}
-  body.pround .rp{transform:scale(.706)!important;transform-origin:top left!important;box-shadow:none;margin:0!important;break-after:auto!important;page-break-after:auto!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  body.pround .rp{transform:translateX(1.8mm) scale(.675)!important;transform-origin:top left!important;box-shadow:none;margin:0!important;break-after:auto!important;page-break-after:auto!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 }
 body.roundfile .rp{margin:0 auto 10mm;box-shadow:none}
 .rpg{display:contents}
 /* iPhone / iPad print portrait only (no @page size): the sheet is turned sideways to fill a portrait A4 page */
 @media print{
-  body.pround.rrot .rpg{width:201mm!important;height:288mm!important}
-  body.pround.rrot .rp{transform:translateX(200.5mm) rotate(90deg) scale(.706)!important}
+  body.pround.rrot .rpg{width:192mm!important;height:279mm!important}
+  body.pround.rrot .rp{transform:translate(192mm,1.8mm) rotate(90deg) scale(.675)!important}
   body.pround .rpg.rpgP{width:201mm!important;height:288mm!important}
   body.pround .rpg.rpgP .rp,body.pround.rrot .rpg.rpgP .rp{transform:none!important}
 }
@@ -1245,13 +1294,13 @@ body.roundfile .rp{margin:0 auto 10mm;box-shadow:none}
 .rph2 .rstat{max-width:none;flex:0 0 auto;align-content:center}.rph2 .rstat .rtk{white-space:nowrap}
 .rph2 .rr.rlh .rbx .rl{white-space:normal}
 .rph2 .k-inv .rbx{padding-left:1mm;padding-right:1mm}
-@media print{body.pround .rpg .rp.rph2{transform:none!important}
-body.pround.rrot .rpg .rp.rph2{transform:translateX(201mm) rotate(90deg)!important}}
+@media print{body.pround .rpg .rp.rph2{transform:translateX(2.2mm) scale(.953)!important}
+body.pround.rrot .rpg .rp.rph2{transform:translate(192mm,2.2mm) rotate(90deg) scale(.953)!important}}
 /* v185: bigger room box – census R column and baby page header */
 .rpc2 .rcbR{flex:0 0 26mm;padding:2mm 1mm}
 .rpc2 .rcbR .rbed{font-size:22pt;line-height:1.1;padding:2mm .5mm;overflow-wrap:normal;word-break:keep-all}
 .rph2 .rbed.big{min-width:44mm;max-width:80mm;justify-content:center;font-size:22pt}
-.rph2 .rr.rlh{flex:0 0 auto}.rph2 .rr.rlh .rl{white-space:nowrap}.rph2 .rr.rlh .rbx{padding-bottom:.4mm}
+.rph2 .rr.rlh{flex:0 0 auto}.rph2 .rr.rlo{flex:0 0 auto}.rph2 .k-inv>.rr.h31{min-height:13mm}.rph2 .rr.rlo .rv{font-size:10.5pt}.rph2 .rr.rlh .rl{white-space:nowrap}.rph2 .rr.rlh .rbx{padding-bottom:.4mm}
 .h24{flex-grow:24}.h25{flex-grow:25}.h44{flex-grow:44}.h62{flex-grow:62}.h66{flex-grow:66}.h86{flex-grow:86}.h38{flex-grow:38}
 .rph2 .rticks{font-size:11pt;font-weight:400}.rph2 .rticks .rtk{font-weight:400}.rph2 .rticks .rtk.on{font-weight:800}
 .rph2 .rpf{font-size:9pt}
@@ -1273,7 +1322,7 @@ body.pround.rrot .rpg .rp.rph2{transform:translateX(201mm) rotate(90deg)!importa
 <header class="top"><div class="wrap">
   <div class="toprow">
     <div class="unitmark" aria-label="WCH NICU"><b>WCH</b><span>NICU</span></div>
-    <div class="beds" id="beds" role="tablist" aria-label="Babies and work plans"></div>
+    <div class="wps" id="wps" role="tablist" aria-label="Work plans"></div>
     <div class="shift">
       <select id="floorFilter" aria-label="Show floor"><option value="">All floors</option><option>C3</option><option>C4</option><option>C6</option><option>C7</option></select>
       <input type="date" id="shiftDate" aria-label="Shift date">
@@ -1282,6 +1331,7 @@ body.pround.rrot .rpg .rp.rph2{transform:translateX(201mm) rotate(90deg)!importa
       <input type="file" id="restoreIn" accept="application/json,.json" hidden>
     </div>
   </div>
+  <div class="beds" id="beds" role="tablist" aria-label="Babies"></div>
   <div id="banners"></div>
 </div></header>
 
@@ -2810,12 +2860,17 @@ function carryOut(b){if(!b.dayOrig||!b.dayCur||b.dayCur>=todayISO())return;DAYK(
 // v143: boxes outside the daily sheet (Background, admission, readmission…) remember the date they were filled (b.fdate);
 // on an earlier date they are put aside (b.fhide) and come back on the later dates
 function unhideLater(b){if(!b.fhide)return;Object.entries(b.fhide).forEach(([k,v])=>{if(b.f[k]==null||b.f[k]==="")b.f[k]=v});delete b.fhide}
+// v190: who the baby is and the birth story (patient, antenatal, birth, examination, admission) stay visible on every date
+// from the date of birth – only later events (outcome, readmission, transfer) are put aside on earlier dates
+let _LTK=null;const LATERK=()=>_LTK||(_LTK=new Set(SECTIONS.filter(s=>["outc","readm","referral"].includes(s.key)).flatMap(s=>s.f.flatMap(d=>d.row||[d])).map(d=>d&&d.k).filter(Boolean)));
+const isLaterK=k=>LATERK().has(k)||/^(rf_|rea_|tro_|out_|dth_)/.test(k);
 function hideLater(b,D){if(!D||D>=todayISO())return;const dk=new Set(DAYK()),f=b.f,hide=k=>{if(f[k]!=null&&f[k]!==""){b.fhide=b.fhide||{};b.fhide[k]=f[k];delete f[k]}};
-  Object.entries(b.fdate||{}).forEach(([k,d])=>{if(d>D&&!dk.has(k))hide(k)});
+  const born=!!f.dob&&D>=String(f.dob).slice(0,10),keep={has:k=>born&&!isLaterK(k)};
+  Object.entries(b.fdate||{}).forEach(([k,d])=>{if(d>D&&!dk.has(k)&&!keep.has(k))hide(k)});
   // boxes whose own date is after the open date (e.g. transferred out / readmitted / discharged later)
   const d10=v=>String(v||"").slice(0,10),RD_=["out_type","tro_d","tro_to","tro_dep","tro_why","dth_cause","out_note","rea_d","rea_from","rea_sum"];
   if(d10(f.tro_d)>D)RD_.forEach(hide);else if(d10(f.rea_d)>D)["rea_d","rea_from","rea_sum"].forEach(hide);
-  Object.keys(f).forEach(k=>{if(!dk.has(k)&&/^\d{4}-\d{2}-\d{2}/.test(String(f[k]))&&d10(f[k])>D&&!/^(dob|tobt)$/.test(k))hide(k)})}
+  Object.keys(f).forEach(k=>{if(!dk.has(k)&&!keep.has(k)&&/^\d{4}-\d{2}-\d{2}/.test(String(f[k]))&&d10(f[k])>D&&!/^(dob|tobt)$/.test(k))hide(k)})}
 function loadDay(D){S.babies.forEach(b=>{b.days=b.days||{};const cur=b.dayCur||todayISO();unhideLater(b);
   if(cur===D&&b.dayCur){b.dayFrom=null;if(!b.dayOrig)carryIn(b,D);hideLater(b,D);return}
   b.days[cur]=dayPack(b);
@@ -2940,7 +2995,9 @@ function mergeIn(d){
   for(const k in SNAP)delete SNAP[k];S.babies.forEach(b=>{SNAP[b.id]=bj(b);if(!/conflict copy/.test(b.f.name||""))S.base[b.id]=b.u||1});
   return {added,changed,removed,conflicts};
 }
-const visible=()=>S.babies.filter(b=>!S.floor||b.f.floor===S.floor).sort(byLoc);
+// v192: on a date before a baby was born, that baby is not shown (no empty "New baby" on earlier dates)
+const bornBy=b=>{const dob=String(b.f.dob||(b.fhide&&b.fhide.dob)||"").slice(0,10);return !dob||dob<=today()};
+const visible=()=>S.babies.filter(b=>(!S.floor||b.f.floor===S.floor)&&bornBy(b)).sort(byLoc);
 const cur=()=>{const v=visible();return v.find(b=>b.id===S.cur)||v[0]||null};
 const stations=()=>{const m=new Map();visible().forEach(b=>{if(b.f.floor&&b.f.station){const k=b.f.floor+"|"+b.f.station;m.set(k,(m.get(k)||0)+1)}});return[...m]};
 const byId=id=>S.babies.find(b=>b.id===id);
@@ -3217,7 +3274,7 @@ function banners(){const el=$("#banners");if(!el)return;const out=[];
   if(backDate()){const c=!S.view&&typeof cur==="function"?cur():null,fr=c&&c.dayFrom&&JSON.stringify(dayPack(c).f)===c.dayFromSig?c.dayFrom:null;
     out.push(`<div class="banner warn"><span><b>Viewing ${esc(dmy(S.date))}:</b> the sheet as it was that day${fr==="none"?" – nothing was saved for this baby before this date":fr&&fr.startsWith("later:")?` – <b>no sheet was saved for this date</b> (daily sheets started later), so it shows the sheet of ${esc(dmy(fr.slice(6)))} as a starting point; check and correct it`:fr?` – nothing changed that day, so it shows the sheet from ${esc(dmy(fr))}`:""}. Changes you make now are saved to ${esc(dmy(S.date))} only (later days are not changed); logs and day counts use this date.</span><button class="btn ghost sm" data-act="today">Back to today</button></div>`)}
   const n=S.babies.length,d=S.lastBackup?Math.floor((Date.now()-S.lastBackup)/864e5):null;
-  {const sb=document.querySelector('header [data-act="backup"]'),due=!!n&&(d==null||d>=3);if(sb){sb.classList.toggle("bkdue",due);sb.title=due?(d==null?"No backup yet":"Last backup "+d+" days ago")+" – data lives only on this device. Tap to send a backup.":"Share all babies to your other device (AirDrop)"}}
+  {const sb=document.querySelector('header [data-act="backup"]'),due=!!n&&(d==null||d>=1);if(sb){sb.classList.toggle("bkdue",due);sb.title=due?(d==null?"No backup yet":"Last backup "+d+" days ago")+" – data lives only on this device. Tap to send a backup.":"Share all babies to your other device (AirDrop)"}}
   el.innerHTML=out.join("")}
 /* ---------- render: shared ---------- */
 // bed tab: "B/O" + first name + first letter of the second name (e.g. Baby of Sara Ahmed → B/O Sara A.)
@@ -3229,10 +3286,9 @@ function renderBeds(){
     const open=b.todos.filter(t=>!t.x&&t.b).length;
     return `<button class="bed sev-${esc(b.f.status||"")}${b.f.station?" st-"+esc(b.f.station):""}" role="tab" aria-current="${!!(c&&b.id===c.id)}" data-pick="${b.id}">
       <i class="loc">${esc(locLine(b)||"—")}</i><b${b.f.bedno?' class="loc"':""}>${esc(bedShort(b.f.bedno)||"New baby")}</b><span class="bnm" title="${esc(b.f.name||"")}">${esc(boName(b.f.name)||"no name")}</span></button>`}).join("")
-    +`<button class="bed add" data-act="addbaby">+ Baby</button>`
-    +(v.length?`<div class="sep"></div><button class="bed wp attnb" role="tab" data-attn="1" aria-current="${S.view==="attn"}"><i>Unit</i><b>Today ⚑</b><span>${v.reduce((n,b)=>n+attnFlags(b).filter(x=>x.lv!=="info").length,0)} to review</span></button>`:"")
-    +(stations().length?`<div class="sep"></div>`:"")
-    +stations().map(([k,n])=>`<button class="bed wp" role="tab" data-wp="${k}" aria-current="${String(S.view||"").replace(/^round:/,"")===k}"><i>Work plan</i><b>${k.replace("|"," ")}</b><span>${n} ${n>1?"babies":"baby"}</span></button>`).join("");
+    +`<button class="bed add" data-act="addbaby">+ Baby</button>`;
+  /* v191: Unit "needs attention" page removed; v192: work plans in the top row */
+  $("#wps").innerHTML=stations().map(([k,n])=>`<button class="bed wp" role="tab" data-wp="${k}" aria-current="${String(S.view||"").replace(/^round:/,"")===k}"><i>Work plan</i><b>${k.replace("|"," ")}</b><span>${n} ${n>1?"babies":"baby"}</span></button>`).join("");
 }
 const CAFFK=["caff","caffd","caffun","caffu","caffi","caffr","caffs"];
 function caffMove(b){const f=b.f;if(!b||!f)return;b.meds=b.meds||[];
@@ -3265,14 +3321,36 @@ const DCHK=["meds","cvmeds","abx"];
 function wchkInit(b){const w=Math.round((calc(b).wt||0)*1000);if(!w)return;DCHK.forEach(k=>(b[k]||[]).forEach(it=>{if((it.a||"").trim()&&!it.wchk)it.wchk=w}))}
 function invDates(b){(b.inv||[]).forEach(c=>{if(c.d||!c.t)return;const m=/^\s*(\d{1,2}\/\d{1,2})(?:\/\d{2,4})?(?:\s+(\d{1,2}):(\d{2})\s*([AP]M)?)?/i.exec(String(c.t));if(!m)return;const d=dm2iso(m[1]);if(!d)return;c.d=d;
   if(m[2]){let h=+m[2];if(m[4])h=h%12+(/PM/i.test(m[4])?12:0);c.tm=pad(h)+":"+m[3]}})}
-function render(){S.babies&&S.babies.forEach(caffMove);S.babies&&S.babies.forEach(invDates);S.babies&&S.babies.forEach(wchkInit);S.babies&&S.babies.forEach(gasGluSync);S.babies&&S.babies.forEach(labGluSync);S.babies&&S.babies.forEach(rfMedSync);
-  if(S.view&&S.view!=="attn"&&!stations().some(([k])=>k===String(S.view).replace(/^round:/,"")))S.view=null;
+function render(){queueAlign();S.babies&&S.babies.forEach(caffMove);S.babies&&S.babies.forEach(invDates);S.babies&&S.babies.forEach(wchkInit);S.babies&&S.babies.forEach(gasGluSync);S.babies&&S.babies.forEach(labGluSync);S.babies&&S.babies.forEach(rfMedSync);
+  if(S.view==="attn")S.view=null;if(S.view&&!stations().some(([k])=>k===String(S.view).replace(/^round:/,"")))S.view=null;
   renderBeds();
-  if(S.view==="attn")return renderAttn();
   if(S.view&&String(S.view).startsWith("round:"))return renderRound();
   if(S.view)return renderWP();
   renderBaby();
 }
+
+/* ---------- v188: line up titles and boxes that sit on the same line ---------- */
+let alignQ=0;
+function queueAlign(){if(alignQ)return;alignQ=requestAnimationFrame(()=>{alignQ=0;try{alignRows()}catch(e){}})}
+function alignRows(){const m=document.getElementById("main");if(!m)return;
+  const items=[];
+  m.querySelectorAll(".frow,.grid").forEach(r=>{for(const c of r.children){if(!c.classList.contains("fld"))continue;c.removeAttribute("data-al");c.removeAttribute("data-ac");c.removeAttribute("data-solo");c.style.removeProperty("--solo");c.style.removeProperty("--alh");c.style.removeProperty("--alp");c.style.removeProperty("--ach");items.push([r,c])}});
+  const meas=[];
+  items.forEach(([r,c])=>{if(!c.offsetParent)return;const f=c.firstElementChild,l=f&&f.matches("label,.lbl")?f:null,ctl=l?l.nextElementSibling:f;
+    meas.push({r,c,l,ctl:ctl&&ctl.classList.contains("calc")?ctl:null,top:Math.round(c.getBoundingClientRect().top),h:l?l.getBoundingClientRect().height:0,ch:ctl&&ctl.classList.contains("calc")?ctl.getBoundingClientRect().height:0})});
+  const byRow=new Map();meas.forEach(x=>{if(!byRow.has(x.r))byRow.set(x.r,[]);byRow.get(x.r).push(x)});
+  byRow.forEach(list=>{const lines=[];
+    list.forEach(x=>{let L=lines.find(L=>Math.abs(L.top-x.top)<4);if(!L){L={top:x.top,a:[]};lines.push(L)}L.a.push(x)});
+    lines.forEach(L=>{if(L.a.length<2)return;const mx=Math.max(...L.a.map(x=>x.h));
+      if(mx>0)L.a.forEach(x=>{if(x.l){if(x.h<mx-1){x.c.setAttribute("data-al","1");x.c.style.setProperty("--alh",mx+"px")}}else{x.c.setAttribute("data-al","p");x.c.style.setProperty("--alp",(mx+6)+"px")}});
+      const cs=L.a.filter(x=>x.ctl);if(cs.length>1){const mc=Math.max(...cs.map(x=>x.ch));cs.forEach(x=>{if(x.ch<mc-1){x.c.setAttribute("data-ac","1");x.c.style.setProperty("--ach",mc+"px")}})}});
+    // v192: a drop-down / date / number box alone on its line keeps one column's width instead of running across the whole page
+    const rw=list[0].r.clientWidth-(parseFloat(getComputedStyle(list[0].r).paddingLeft)||0)-(parseFloat(getComputedStyle(list[0].r).paddingRight)||0);if(rw<600)return;
+    const n=rw>=960?3:2,gap=parseFloat(getComputedStyle(list[0].r).columnGap)||14,colW=Math.floor((rw-gap*(n-1))/n);
+    lines.forEach(L=>{if(L.a.length!==1)return;const c=L.a[0].c;if(c.matches(".wide")||c.closest(".inoch,.chgp,table"))return;const cw=c.matches(".span2")?Math.max(colW,416):colW;
+      if(!c.querySelector(":scope>select.inp,:scope>input.inp[type=date],:scope>input.inp[type=number],:scope>.nu")||c.querySelector(":scope>textarea,:scope>input.inp[type=text],:scope>input.inp:not([type]),:scope>.t24w,:scope>.calc"))return;
+      if(c.getBoundingClientRect().width>cw+4){c.setAttribute("data-solo","1");c.style.setProperty("--solo",cw+"px")}})})}
+addEventListener("resize",queueAlign);document.addEventListener("toggle",queueAlign,true);try{document.fonts&&document.fonts.ready.then(queueAlign)}catch(e){}
 
 /* ---------- render: baby file ---------- */
 function opts(d,b){const o=typeof d.o==="function"?d.o(b):d.o;return o.map(x=>Array.isArray(x)?x:[x,x||"—"])}
@@ -3443,7 +3521,7 @@ function listHTML(L,b,o){o=o||{};
       <textarea class="inp res" ${a} data-p="a" placeholder="Reason / their recommendations" aria-label="Consultation notes">${esc(it.a)}</textarea></div>`;
     if(L.kind==="sx")return `<div class="row sxr"><label class="mini nm">Operation / procedure<textarea class="inp grow" rows="1" ${a} data-p="a" placeholder="e.g. laparotomy – resection + ileostomy">${esc(it.a)}</textarea></label>
       <label class="mini">Date<input class="inp" type="date" ${a} data-p="d" value="${esc(String(it.d||"").slice(0,10))}"></label>
-      <label class="mini">Post-op day<div class="calc pod" data-day="${L.key}-${i}">${esc(podTxt(it))}</div></label>
+      <label class="mini" title="Post-op day">POD<div class="calc pod" data-day="${L.key}-${i}">${esc(podTxt(it))}</div></label>
       <label class="mini">Surgeon / team<input class="inp" ${a} data-p="s" value="${esc(it.s)}" placeholder="e.g. Paed surgery – Dr …"></label>${del}</div>`;
     if(L.kind==="img")return `<div class="row img"><select class="inp" ${a} data-p="t" aria-label="Imaging type">${(o.topts&&!o.topts.includes(it.t||"")?[...o.topts,it.t]:o.topts||IMG_TYPES).map(x=>`<option value="${esc(x)}"${it.t===x?" selected":""}>${esc(x||"Type…")}</option>`).join("")}</select>
       <label class="mini">Done<input class="inp" type="date" ${a} data-p="d" value="${esc(it.d)}"></label>
@@ -3628,7 +3706,9 @@ const STALE=["glu","uop","asp","aspc","girth","vom","stool","tsb","cxr","ctemp",
 const staleDays=(b,k)=>{const f=b.f;if(!String(f[k]??"").trim())return 0;const d=k==="tsb"&&f.tsbt?f.tsbt.slice(0,10):(b.fd||{})[k];if(!d)return 0;const n=daysBetween(d,today());return n>0?n:0};
 function renderBaby(){
   const b=cur();
-  if(!b){$("#main").innerHTML=`<div class="empty-state"><h1>No babies${S.floor?" on "+esc(S.floor):""}</h1><p>Add the first baby to start the duty sheet.</p><button class="btn" data-act="addbaby">+ Add baby</button></div>`;return}
+  if(!b){const past=today()<todayISO()&&S.babies.some(x=>!bornBy(x));
+    $("#main").innerHTML=past?`<div class="empty-state"><h1>No babies on ${esc(dmy(today()))}</h1><p>The babies in the list were born after this date.</p><button class="btn" data-act="today">Back to today</button></div>`
+      :`<div class="empty-state"><h1>No babies${S.floor?" on "+esc(S.floor):""}</h1><p>Add the first baby to start the duty sheet.</p><button class="btn" data-act="addbaby">+ Add baby</button></div>`;return}
   S.cur=b.id;const tab=tabOf();
   const fd=k=>S.fold[k]?" folded":"", fb=(k,t)=>`<h2><button type="button" class="fold" data-fold="${k}" aria-expanded="${!S.fold[k]}">${t}</button></h2>`;
   const off=t=>t===tab?"":" offtab";
@@ -3692,9 +3772,9 @@ function renderBaby(){
     <button class="btn ghost" data-dcsum="1">Discharge summary</button><button class="btn ghost" data-act="discharge">Discharge &amp; save file</button><button class="btn danger" data-act="delbaby">Delete this baby</button></div></div></section>
   <section class="card sec-backup${fd("backup")}${off("handover")}" id="sec-backup">${fb("backup","Sync & settings")}<div class="ho">
     <div class="grid" style="padding:0"><div class="fld"><label for="gasUnit">Blood gas pCO₂ / pO₂ unit</label><select class="inp" id="gasUnit"><option${gasU()==="mmHg"?" selected":""}>mmHg</option><option${gasU()==="kPa"?" selected":""}>kPa</option></select></div>
-    <div class="fld"><span class="lbl">Last backup / send</span><div class="calc${lb==null||lb>=3?" warnc":""}">${lb==null?"Never":lb===0?"Today":lb+" day"+(lb>1?"s":"")+" ago"}</div></div>
+    <div class="fld"><span class="lbl">Last backup / send</span><div class="calc${lb==null||lb>=1?" warnc":""}">${lb==null?"Never":lb===0?"Today":lb+" day"+(lb>1?"s":"")+" ago"}</div></div>
     <div class="fld"><span class="lbl">Storage on this device</span><div class="calc">${S.persist?"Protected (persistent)":"Normal – may be cleared by the browser"}</div></div></div>
-    <p class="hint" style="padding:0">Data is saved on each device separately. To move changes: on the device you worked on tap <b>⇪ Send</b> (top bar) and AirDrop the file to the other device; there tap <b>⇩ Receive</b> and pick the file (on Mac you can also drag it onto this page). Changes are merged: each baby keeps its most recent version and deleted babies are removed. If the same baby was changed on both devices since the last sync, the older version is kept as a separate <b>conflict copy</b> so nothing is lost. The file is <b>locked with your sync password</b> (set the same password on both devices); without it the file cannot be read. It is also your backup – <b>send at least every 3 days</b>: Safari can delete website data after 7 days without use.</p>
+    <p class="hint" style="padding:0">Data is saved on each device separately. To move changes: on the device you worked on tap <b>⇪ Send</b> (top bar) and AirDrop the file to the other device; there tap <b>⇩ Receive</b> and pick the file (on Mac you can also drag it onto this page). Changes are merged: each baby keeps its most recent version and deleted babies are removed. If the same baby was changed on both devices since the last sync, the older version is kept as a separate <b>conflict copy</b> so nothing is lost. The file is <b>locked with your sync password</b> (set the same password on both devices); without it the file cannot be read. It is also your backup – <b>send every day</b>: Safari can delete website data after 7 days without use.</p>
     <div class="btns"><button class="btn ghost" data-act="backup">⇪ Send / save backup</button><label class="btn ghost" for="restoreIn">⇩ Receive / restore</label><button class="btn ghost" data-act="pwchange">Change sync password</button><button class="btn ghost" data-act="pwforget">Forget password on this device</button></div></div></section></div>
   `;
   $("#main").innerHTML=h;
@@ -3743,7 +3823,7 @@ const bulAll=()=>document.querySelectorAll("[data-bulv]").forEach(u=>{if(!u.pare
 document.addEventListener("click",e=>{const x=e.target.closest&&e.target.closest("#CALC_dxsum");if(!x||!x.closest(".fld")||x.closest(".printout,.pvwin"))return;S.tab="today";save();renderBaby();const sec=document.getElementById("sec-diagnosis");if(sec){if(S.fold.diagnosis){S.fold.diagnosis=false;sec.classList.remove("folded")}sec.scrollIntoView({behavior:"smooth",block:"start"})}});
 document.addEventListener("click",e=>{const u=e.target.closest&&e.target.closest("[data-bulv]");if(!u)return;const ta=document.getElementById(u.dataset.bulv);if(!ta)return;u.parentNode.classList.add("ed");ta.focus();if(typeof autoGrow==="function")autoGrow(ta)});
 document.addEventListener("focusout",e=>{const t=e.target;if(t&&t.tagName==="TEXTAREA"&&t.parentNode&&t.parentNode.classList.contains("bulw")){t.parentNode.classList.remove("ed");const u=t.parentNode.querySelector("[data-bulv]");if(u)bulUpd(u)}});
-function refresh(){
+function refresh(){queueAlign();
   if(S.view)return;
   const b=cur();if(!b)return;
   const c=calc(b), f=b.f;
@@ -3756,7 +3836,7 @@ function refresh(){
   {const m=$("#miniId");if(m)m.innerHTML=`<span class="mloc${f.station?" st-"+f.station:""}">${esc(f.floor||f.station||f.bedno?locFull(b):"No room set")}</span><b>${esc(miniName(f.name))}</b>${f.status?`<span class="pill sev-${esc(f.status)}">${esc(f.status)}</span>`:""}`}
   $("#hMeta").textContent=[f.mrn&&"ID "+f.mrn,{M:"Male",F:"Female",DSD:"DSD"}[f.sex],f.bw&&"BW "+f.bw+" g"].filter(Boolean).join(" · ");
   {const sv=$("#hSev");sv.className="pill"+(f.status?" sev-"+f.status:"");sv.textContent=f.status||"No severity"}
-  $("#hTiles").innerHTML=[["GA",c.ga],["PND",c.age!=null?c.age+" d":""],["CGA / PMA",c.cga],["Weight",(f.cw||f.bw)?(f.cw||f.bw)+" g"+(f.cw&&f.cwd&&f.cwd<today()?" ("+dmy(f.cwd).slice(0,5)+")":""):""],["Support",f.resp]].map(([k,v])=>`<div class="tile"><span>${k}</span><b>${esc(v||"—")}</b></div>`).join("");
+  $("#hTiles").innerHTML=[["GA",c.ga],["PND",c.age!=null?c.age+" d":""],["CGA / PMA",c.cga],["Weight",(f.cw||f.bw)?(f.cw||f.bw)+" g":"",f.cw&&f.cwd&&f.cwd<today()?dmy(f.cwd).slice(0,5):""],["Support",f.resp]].map(([k,v,d])=>`<div class="tile"><span>${k}</span><b>${esc(v||"—")}${d?` <small class="tdt">${esc(d)}</small>`:""}</b></div>`).join("");
   {const m=missingReq(f),el=$("#hReq");el.innerHTML=m.length?`<button type="button" class="reqchip" data-gotab="background" data-jump="patient">${m.length} required box${m.length>1?"es":""} empty: ${esc(m.join(", "))}</button>`:""}
   {const on=rfOn(f)||readmOn(f,b),sc=document.getElementById("sec-referral"),jb=document.querySelector('.jump [data-jump="referral"]');if(sc)sc.hidden=!on;if(jb)jb.hidden=!on;
    const ah=admAgeH(f);setCalc("CALC_admage",ah!=null?(ah<72?Math.floor(ah)+" h of life":"day "+(Math.floor(ah/24)+1)+" ("+Math.floor(ah)+" h)"):null);
@@ -3764,7 +3844,7 @@ function refresh(){
    {const col=(id,c)=>{const el=document.getElementById(id);if(!el)return;el.classList.remove("selok","selwarn","selbad");if(c)el.classList.add("sel"+c)};
     [1,2].forEach(i=>{const c=sterCourse(f,i);col("f_sc"+i+"r",c&&c.st?(/^complete/i.test(c.st)?"ok":"warn"):"");const el=document.getElementById("f_sc"+i+"r");if(el)el.title=c&&c.st?c.st+(c.gap?" · "+c.gap:""):""});
     col("f_ster",f.ster==="None"?"bad":"");
-    const m=f.mgso4||"";col("f_mgso4",!m||m==="Unknown"?"":m==="No"?"bad":/complete/i.test(m)&&!/incomplete/i.test(m)?"ok":"warn")}setCalc("CALC_sc1",sterCalc(f,1));setCalc("CALC_sc2",sterCalc(f,2));
+    const m=f.mgso4||"";col("f_mgso4",!m||m==="Unknown"?"":m==="No"?"bad":/complete/i.test(m)&&!/incomplete/i.test(m)?"ok":"warn")}setCalc("CALC_sc1",sterCalc(f,1));setCalc("CALC_sc2",sterCalc(f,2));setCalc("CALC_sc2l","Repeat course");
    setCalc("CALC_pdadrug",pdaMed(f)?pdaDrug(f):null);setCalc("CALC_rf_fl",rfFlHTML(b));{const wt=calc(b).wt;[1,2,3].forEach(i=>setCalc("CALC_ach"+i,acHint(f,"ac"+i,"ac"+i+"l","ac"+i+"m",wt)));setCalc("CALC_rfach",acHint(f,"rf_ac","rf_acl","rf_acm",(num(f.bw)||0)/1000))}setCalc("CALC_rfc_resp",rfCarryHTML(b,["surf"]));setCalc("CALC_rfc_cvs",rfCarryHTML(b,["ino1","ino2","ino3"]));setCalc("CALC_rfc_inf",rfCarryHTML(b,["abx","cult"]));setCalc("CALC_rfc_lines",rfCarryHTML(b,["line1","line2"]));
    document.querySelectorAll("[data-rf]").forEach(el=>{const c=on?rfChips(b,el.dataset.rf):[];el.hidden=!c.length;if(c.length)el.innerHTML=`<b class="t">At ${esc(rfHosp(f))} (before transfer)</b><ul class="cbul">${c.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`})}
   setCalc("CALC_admtemp",num(f.admtemp)!=null?(num(f.admtemp)<32?"Severe hypothermia (< 32 °C)":num(f.admtemp)<36?"Moderate hypothermia (32–35.9 °C)":num(f.admtemp)<36.5?"Mild hypothermia (36–36.4 °C)":num(f.admtemp)<=37.5?"Normal (36.5–37.5 °C)":"Hyperthermia (> 37.5 °C)")+" <small>WHO thermal categories</small>":null);
@@ -3934,6 +4014,8 @@ const j0=a=>a.filter(Boolean).join(", ");
 const mxLines=b=>[...(b.f.ucx||b.f.ucx_d?[`urine culture${b.f.ucx_d?" "+dmy(b.f.ucx_d).slice(0,5):""}: ${b.f.ucx||"pending"}`]:[]),...(b.mx||[]).filter(x=>(x.n||"").trim()).map(x=>`${x.n}${x.d?" "+dmy(x.d).slice(0,5):""}: ${x.r||"pending"}`)];
 // last labs grouped: CBC together, RFT & electrolytes together, LFT together …
 const LABG={"Blood count & infection":"CBC & infection","Coagulation":"Coagulation","Renal & electrolytes":"RFT & electrolytes","Liver & bone":"LFT & bone","Cardiac":"Cardiac","CSF":"CSF","Special investigations":"Special"};
+// v192: inside a group the item name does not repeat the group title ("CSF  WBC 4", not "CSF  CSF WBC 4")
+const labNoG=(g,l)=>{const w=String(g||"").split(/[\s&]/)[0],t=String(l||"");return w&&t.toLowerCase().startsWith(w.toLowerCase()+" ")?t.slice(w.length+1):t};
 function labGroups(b,col,skip){const out=[];let g="Other";sheetRows("inv",b).forEach(r=>{if(r.g){g=LABG[r.g]||r.g;return}if(!r.k||!col[r.k]||(skip&&skip(r)))return;let o=out.find(x=>x[0]===g);if(!o)out.push(o=[g,[]]);o[1].push([r,col[r.k]])});return out}
 function wpRows(b){b=asOf(b);
   const f=b.f,c=calc(b),r=[],j=a=>a.filter(Boolean).join(" · "),E=esc;
@@ -4028,7 +4110,10 @@ const rdLabWhen=c=>{if(!c.d)return c.t||"";const T=today(),dd=c.d===T?"Today":c.
 // labs for the round: today and the previous 2 days, newest first (if none, the last result)
 const rdLabs3=b=>{const all=rdLabCols(b),from=addDays(today(),-2),win=all.filter(c=>c.d&&c.d>=from&&c.d<=today());return (win.length?win:all.slice(-1)).reverse().slice(0,4)};
 const rdLabs=b=>{const cols=rdLabs3(b);return cols.map(c=>{
-  const other=sheetRows("inv",b).filter(r=>r.k&&c[r.k]&&!["hb","tlc","plt","crp","na","k","ca","urea","cr","tsb"].includes(r.k)).map(r=>`${r.l} ${c[r.k]}`).join(", ");
+  // v190: blood glucose is already in the BS boxes; CSF results are grouped under one "CSF:" title
+  const oR=sheetRows("inv",b).filter(r=>r.k&&c[r.k]&&!["hb","tlc","plt","crp","na","k","ca","urea","cr","tsb","glu"].includes(r.k));
+  const csf=oR.filter(r=>/^csf/.test(r.k)).map(r=>`${String(r.l).replace(/^CSF\s*/i,"").replace(/^Paired blood glucose/i,"blood glucose")} ${c[r.k]}`);
+  const other=[...oR.filter(r=>!/^csf/.test(r.k)).map(r=>`${r.l} ${c[r.k]}`),...(csf.length?["CSF: "+csf.join(" · ")]:[])].join(", ");
   return{t:rdLabWhen(c),cbc:[c.hb&&"Hb "+c.hb,c.tlc&&"WBC "+c.tlc,c.plt&&"Plt "+c.plt].filter(Boolean).join(" / "),crp:c.crp,na:c.na,k:c.k,ca:c.ca,uc:[c.urea,c.cr].filter(Boolean).join(" / "),tsb:c.tsb,oth:other}})};
 const RGAS=[["pH","ph"],["pCO₂","pco2"],["pO₂","po2"],["HCO₃","hco3"],["BE","be"],["Lac","lac"]];
 const rdGasBlk=(g,n)=>g?`<div class="rgas"><div class="rgh">BGA ${n}${g.t?" · "+RD(g.t):""}</div><div class="rgg">${RGAS.map(([l,k])=>`<span><small>${l}</small><b>${RD(g[k]||"–")}</b></span>`).join("")}</div></div>`:"";
@@ -4075,7 +4160,7 @@ function rdCensusRow(b){const b0=b;b=asOf(b);const f=b.f,c=calc(b),T=today(),Y=a
   const meds=[...(b.abx||[]),...(b.meds||[])].filter(x=>(x.a||"").trim()&&!(String(x.d||"").slice(0,10)>T)).map(x=>medLabel(x)+(x.d?" – D"+dayN(String(x.d).slice(0,10)):""));
   // Investigations: results of the last 2 days, newest first
   const win=rdLabCols(b).filter(x=>x.d&&x.d>=addDays(T,-2)&&x.d<=T).reverse().slice(0,2);
-  const lab=win.map(lc=>`<div class="rlw">${RD(rdLabWhen(lc))}</div>`+labGroups(b,lc).map(([g,a])=>`<div class="rlg"><small>${RD(g)}</small>${a.map(([r,v])=>RD(r.l+" "+v)).join(" · ")}</div>`).join("")).join("");
+  const lab=win.map(lc=>`<div class="rlw">${RD(rdLabWhen(lc))}</div>`+labGroups(b,lc).map(([g,a])=>`<div class="rlg"><small>${RD(g)}</small>${a.map(([r,v])=>RD(labNoG(g,r.l)+" "+v)).join(" · ")}</div>`).join("")).join("");
   const plan=[...exPend(f).map(x=>"Pending: "+x),...b.todos.filter(t=>t.b&&!t.x).slice(0,5).map(t=>"☐ "+t.b)];
   return{dx:`<b class="rnm">${RD(f.name||"")}</b>${rdList(dxp)}`,cga:age,resp,cardio:rdList(cvs),abd:flu,meds:rdList(meds),inv:lab,
     plan:`<span class="rst ${RD(f.status||"")}">${RD({Stable:"STABLE",Watcher:"WATCH",Unstable:"CRITICAL"}[f.status]||"")}</span>${rdList(plan)}`}}
@@ -4083,8 +4168,8 @@ const rdR=b=>rdBed(b).replace(/^ROOM\s*/,"R");
 // v177: census – 2 babies per A4 page (each half a page): R, then 2 rows of 4 boxes with bigger text
 const RCROW=[[["dx","Diagnosis","w26"],["cga","CGA","w14 rag"],["resp","Resp","w35"],["cardio","Cardio","w25"]],[["abd","Abd-Renal","w26"],["meds","Medications","w25"],["inv","Investigations","w25"],["plan","Plan","w24"]]];
 function rdCensusBlk(b){const c=b?rdCensusRow(b):{};
-  return `<div class="rcb"><div class="rcbR">${b?`<span class="rbed">${RD(rdR(b))}</span>`:""}</div><div class="rcbG">${RCROW.map(r=>`<div class="rcbr">${r.map(([k,l,w])=>`<div class="rcx ${w}"><span class="rcxl">${l}</span><div class="rcl">${c[k]||""}</div></div>`).join("")}</div>`).join("")}</div></div>`}
-function rdCensus(st,babies,pg,total){const blks=babies.map(rdCensusBlk);while(blks.length<2)blks.push(rdCensusBlk(null));
+  return `<div class="rcb"${b?` data-bid="${RD(b.id)}"`:""}><div class="rcbR">${b?`<span class="rbed">${RD(rdR(b))}</span>`:""}</div><div class="rcbG">${RCROW.map(r=>`<div class="rcbr">${r.map(([k,l,w])=>`<div class="rcx ${w}"><span class="rcxl">${l}</span><div class="rcl">${c[k]||""}</div></div>`).join("")}</div>`).join("")}</div></div>`}
+function rdCensus(st,babies,pg,total){const blks=babies.map(rdCensusBlk);const one=babies.length===1&&RD_BIG.has(babies[0].id);while(!one&&blks.length<2)blks.push(rdCensusBlk(null));
   return `<section class="rp rpc rpc2"><header class="rph"><span class="rbig">UNIT CENSUS</span><span class="rst2">${RD(rdStation(st))}</span><span class="rdate"><small>DATE</small>${RD(rdDate())}</span></header>
   <div class="rcbs">${blks.join("")}</div>
   <footer class="rpf"><span>${RD(rdStation(st))} · Census ${RD(babies.length?rdR(babies[0])+(babies.length>1?" – "+rdR(babies[babies.length-1]):""):"")} · Confidential patient information</span><span>Page ${pg} of ${total}</span></footer></section>`}
@@ -4094,9 +4179,12 @@ function rdPatient(b,st,pg,total){const f=b.f,c=calc(b),ch=wtChg(b),G=lastGasN(b
   const glus=(b.glus||[]).filter(x=>num(x.v)!=null&&x.d).sort((a,z)=>a.d<z.d?-1:1).slice(-3).reverse();
   const gasRow=(g,n)=>`<div class="rr h20"><div class="rbx w22"><span class="rl">BGA ${n}</span><div class="rv">${g?RD(g.t):""}</div></div>${["pH","pCO₂","pO₂","HCO₃","BE","LAC"].map((l,i)=>rbx(l,g?RD(g[["ph","pco2","po2","hco3","be","lac"][i]]||""):"","w13")).join("")}</div>`;
   // v180: lab titles once on top, then one line of values per date
-  const LABC=[["DATE","t","w15"],["Hb / WBC / Plt","cbc","w15"],["CRP","crp","w8"],["Na","na","w8"],["K","k","w8"],["Ca","ca","w8"],["Urea / Cr","uc","w12"],["BILI","tsb","w9"],["OTHER","oth","w17"]];
+  const LABC=[["DATE","t","w15"],["Hb / WBC / Plt","cbc","w20"],["CRP","crp","w7"],["Na","na","w7"],["K","k","w7"],["Ca","ca","w7"],["Urea / Cr","uc","w12"],["BILI","tsb","w8"],["OTHER","oth","w17"]];
   const labHead=`<div class="rr rlh">${LABC.map(([l,,w])=>`<div class="rbx ${w}"><span class="rl">${l}</span></div>`).join("")}</div>`;
-  const labRow=(x)=>`<div class="rr h20">${LABC.map(([,k,w])=>`<div class="rbx ${w}"><div class="rv">${x?RD(x[k]||""):""}</div></div>`).join("")}</div>`;
+  // v190: a long "Other" list moves to its own full-width line under that date, so it stays readable
+  const labRow=(x)=>{const long=x&&String(x.oth||"").length>40;
+    return `<div class="rr h20">${LABC.map(([,k,w])=>`<div class="rbx ${w}"><div class="rv">${x?(k==="oth"&&long?"↓ below":RD(x[k]||"")):""}</div></div>`).join("")}</div>`+
+      (long?`<div class="rr rlo"><div class="rbx w100"><div class="rv"><b>Other (${RD(x.t)}):</b> ${RD(x.oth)}</div></div></div>`:"")};
   const inf=[f.sep&&f.sep!=="No concern"?"Sepsis: "+f.sep:"",...(b.cults||[]).filter(x=>x.s||x.sw).map(x=>`${cultSite(x)||"Culture"}${x.d?" "+dmy(String(x.d).slice(0,10)).slice(0,5):""}: ${x.o||x.st||""}`),...(b.abx||[]).filter(x=>(x.a||"").trim()).map(x=>`${x.a}${x.d?" – D"+dayN(String(x.d).slice(0,10)):""}`)];
   const lines=(b.lines||[]).filter(x=>x.a&&!x.e).map(x=>`${x.a}${x.sz?" ("+x.sz+")":""} – ${lineDayTxt(x)}`);
   const ac=[1,2,3].map(i=>f["ac"+i]).filter(Boolean);
@@ -4136,7 +4224,14 @@ function rdPatient(b,st,pg,total){const f=b.f,c=calc(b),ch=wtChg(b),G=lastGasN(b
   const two=(h,k)=>{const i=h.search(new RegExp('<div class="rblk [^"]*'+k));return `<div class="rcol">${h.slice(0,i)}</div><div class="rcol">${h.slice(i)}</div>`};
   return [`<section class="rp rpp rph2">${hdr(1,true)}<div class="rcols">${two(left,"k-cvs")}</div>${ftr(pg)}</section>`,
           `<section class="rp rpp rph2">${hdr(2,false)}<div class="rcols">${two(right,"k-inv")}</div>${ftr(pg+1)}</section>`]}
-function roundHTML(babies,st){babies=[...babies].sort(byLoc);const cp=[];for(let i=0;i<babies.length;i+=2)cp.push(babies.slice(i,i+2));if(!cp.length)cp.push([]);
+// v190: a baby whose census half page would need text smaller than about 9 pt gets the whole census page
+const RD_BIG=new Set();const RD_BIG_MIN=17.5;
+function rdBigCheck(){const w=$("#rwrap");if(!w||!S.view||!String(S.view).startsWith("round:"))return;let add=false;
+  w.querySelectorAll(".rpc2 .rcb[data-bid]").forEach(cb=>{const bid=cb.dataset.bid;if(RD_BIG.has(bid))return;
+    const fs=[...cb.querySelectorAll(".rcl")].filter(c=>c.textContent.trim()).map(c=>parseFloat(getComputedStyle(c).fontSize));
+    if(fs.length&&Math.min(...fs)<RD_BIG_MIN){RD_BIG.add(bid);add=true}});
+  if(add){const [fl,st]=S.view.slice(6).split("|"),babies=visible().filter(b=>b.f.floor===fl&&b.f.station===st);w.innerHTML=roundHTML(babies,st);rdScale();rdFit(w)}}
+function roundHTML(babies,st){babies=[...babies].sort(byLoc);const cp=[];let pair=[];babies.forEach(b=>{if(RD_BIG.has(b.id)){if(pair.length){cp.push(pair);pair=[]}cp.push([b]);return}pair.push(b);if(pair.length===2){cp.push(pair);pair=[]}});if(pair.length)cp.push(pair);if(!cp.length)cp.push([]);
   const total=cp.length+2*babies.length;let n=0;
   return cp.map(g=>`<div class="rpg rpgL">${rdCensus(st,g,++n,total)}</div>`).join("")+babies.map(b=>{const P=rdPatient(b,st,n+1,total);n+=2;return P.map(h=>`<div class="rpg rpgL rpgB">${h}</div>`).join("")}).join("")}
 // shrink text that does not fit its box (keeps the sheet layout fixed)
@@ -4146,26 +4241,38 @@ function rdFit(root){
     const nh=c=>{const f=c.style.flex,h=c.style.height;c.style.flex="none";c.style.height="auto";const v=c.scrollHeight;c.style.flex=f;c.style.height=h;return v};
     const need=rows.map(r=>Math.max(20,...[...r.querySelectorAll(".rcx")].map(x=>{const l=x.querySelector(".rcxl"),c=x.querySelector(".rcl");return (l?l.offsetHeight:0)+(c?nh(c):0)})));
     const tot=need.reduce((a,b)=>a+b,0);rows.forEach((r,i)=>{r.style.flex=`${Math.max(.3,need[i]/tot)} 1 0`})});
+  // v190 baby pages: only when a section's text does not fit, lend it height from its own near-empty rows (each row keeps at least 45 % of its writing space)
+  (root||document).querySelectorAll(".rph2 .rblk").forEach(bk=>{const rows=[...bk.children].filter(r=>r.classList.contains("rr")&&!r.classList.contains("rlh")&&!r.classList.contains("rlo"));if(rows.length<2)return;
+    rows.forEach(r=>{r.style.flex="";r.querySelectorAll(".rv").forEach(v=>{v.style.fontSize=""})});
+    const des=rows.map(r=>parseFloat(getComputedStyle(r).flexGrow)||1),have=rows.map(r=>r.offsetHeight);
+    const need=rows.map(r=>Math.max(0,...[...r.querySelectorAll(".rbx")].map(bx=>{const l=bx.querySelector(".rl"),v=bx.querySelector(".rv");if(!v)return l?l.offsetHeight:0;
+      const f0=v.style.flex,h0=v.style.height;v.style.flex="none";v.style.height="auto";const n=v.scrollHeight;v.style.flex=f0;v.style.height=h0;return (l?l.offsetHeight:0)+n+6})));
+    if(need.every((n,i)=>n<=have[i]+1))return;
+    const H=have.reduce((a,b)=>a+b,0),ds=des.reduce((a,b)=>a+b,0),want=rows.map((r,i)=>Math.max(need[i],.45*H*des[i]/ds)),ws=want.reduce((a,b)=>a+b,0);
+    rows.forEach((r,i)=>{r.style.flex=`${want[i]/ws} 1 0`})});
   (root||document).querySelectorAll(".rp .rv, .rp .rcl, .rp .rnmb").forEach(el=>{let s=parseFloat(getComputedStyle(el).fontSize);let k=0;const bx=el.closest(".rbx"),over=()=>el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1||(!!bx&&bx.scrollHeight>bx.clientHeight+1);while(over()&&s>6.5&&k<30){s-=.5;el.style.fontSize=s+"px";k++}})}
-function renderRound(){const [fl,st]=S.view.slice(6).split("|"),babies=visible().filter(b=>b.f.floor===fl&&b.f.station===st);
+function renderRound(){const [fl,st]=S.view.slice(6).split("|"),babies=visible().filter(b=>b.f.floor===fl&&b.f.station===st);RD_BIG.clear();
   $("#main").innerHTML=`<div class="babyhead"><h1>Daily round · ${RD(fl)} ${RD(st)}</h1><span class="meta">${RD(rdDate())}</span><div class="tools"><button class="btn sm" data-act="printround">Print A4</button><button class="btn ghost sm" data-act="saveround">Save file</button><button class="btn ghost sm" data-wp="${RD(fl+"|"+st)}">Back to work plan</button></div></div>
   <div class="rwrap" id="rwrap">${roundHTML(babies,st)}</div>`;
-  requestAnimationFrame(()=>{rdScale();rdFit($("#rwrap"))});try{document.fonts.ready.then(()=>rdFit($("#rwrap")))}catch(e){}setTimeout(()=>rdFit($("#rwrap")),400)}
+  requestAnimationFrame(()=>{rdScale();rdFit($("#rwrap"));rdBigCheck()});try{document.fonts.ready.then(()=>{rdFit($("#rwrap"));rdBigCheck()})}catch(e){}setTimeout(()=>{rdFit($("#rwrap"));rdBigCheck()},400)}
 // v186: every page is shown at the same size it prints (A4 landscape): the census (drawn at A3) is shrunk like when printing
 const RD_A4=288*96/25.4;
 function rdScale(){const w=$("#rwrap");if(!w)return;const avail=w.clientWidth||1000,k=Math.min(1,avail/RD_A4);w.querySelectorAll(".rp").forEach(p=>{const pw=p.offsetWidth;const s=Math.min(1,RD_A4/pw)*k;p.style.setProperty("--rs",s);p.parentElement&&(p.style.marginBottom=(-(1-s)*p.offsetHeight+16)+"px")})}
 addEventListener("resize",()=>{if(String(S.view||"").startsWith("round:"))rdScale()});
 const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
-const rdNamedPages=()=>!isIOS()&&!!(window.CSS&&CSS.supports&&CSS.supports("page","rland"));
-function printRound(){const w=$("#rwrap");if(!w)return;const rot=!rdNamedPages();const st=document.createElement("style");st.id="pgA3";st.textContent=rot?"@media print{@page{size:A4 portrait;margin:4mm}}":"@media print{@page{size:A4 portrait;margin:4mm}@page rland{size:A4 landscape;margin:4mm}body.pround .rpgL{page:rland}}";document.head.appendChild(st);document.body.classList.add("pround");document.body.classList.toggle("rrot",rot);
+// v187: Safari (Mac, iPad, iPhone) prints every page portrait with the sheet turned sideways; other browsers print landscape.
+// Every printed sheet is 279 x 192 mm, so it fits A4 even when the browser adds up to 9 mm margins (8 mm asked for).
+const isSafari=()=>/Safari\//.test(navigator.userAgent)&&!/Chrome|Chromium|CriOS|FxiOS|EdgiOS|Edg\/|OPR|Android/.test(navigator.userAgent);
+const rdNamedPages=()=>!isIOS()&&!isSafari();
+function printRound(){const w=$("#rwrap");if(!w)return;const rot=!rdNamedPages();const st=document.createElement("style");st.id="pgA3";st.textContent=rot?"@media print{@page{size:A4 portrait;margin:8mm}}":"@media print{@page{size:A4 landscape;margin:8mm}}";document.head.appendChild(st);document.body.classList.add("pround");document.body.classList.toggle("rrot",rot);
   w.querySelectorAll(".rp").forEach(p=>p.style.removeProperty("--rs"));rdFit(w);
   const done=()=>{document.body.classList.remove("pround","rrot");$("#pgA3")?.remove();rdScale()};window.addEventListener("afterprint",done,{once:true});
   let fired=false;const bp=()=>{fired=true};window.addEventListener("beforeprint",bp,{once:true});window.addEventListener("beforeprint",()=>rdFit(w),{once:true});
   try{window.print()}catch(e){}setTimeout(()=>{if(!fired){done();toast("Print did not open here – press Save file, open it in Safari / Chrome and print (A4)",6000)}},1200)}
 function roundFile(){const css=[...document.querySelectorAll("style")].filter(x=>x.id!=="pgA3").map(x=>x.textContent).join("\n").replace(/@media\s+screen/g,"@media speech");
   const body=$("#rwrap").innerHTML;return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Daily round</title><style>${css}
-@page{size:A4 portrait;margin:4mm} body{background:#fff;margin:0} .rp{--rs:1}
-@media screen{body{background:#eef2f3}#rwrap{overflow:hidden;padding:8px}body.roundfile .rp{margin:0 0 16px}}</style></head><body class="pround roundfile"><div id="rwrap">${body}</div><script>if(/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)||!(window.CSS&&CSS.supports&&CSS.supports("page","rland"))){document.body.classList.add("rrot")}else{const s=document.createElement("style");s.textContent="@page rland{size:A4 landscape;margin:4mm} body.pround .rpgL{page:rland}";document.head.appendChild(s)};${rdFit.toString()};addEventListener("load",()=>rdFit(document));addEventListener("beforeprint",()=>rdFit(document));
+@page{size:A4 landscape;margin:8mm} body{background:#fff;margin:0} .rp{--rs:1}
+@media screen{body{background:#eef2f3}#rwrap{overflow:hidden;padding:8px}body.roundfile .rp{margin:0 0 16px}}</style></head><body class="pround roundfile"><div id="rwrap">${body}</div><script>{const u=navigator.userAgent;if(/iPad|iPhone|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)||(/Safari\\//.test(u)&&!/Chrome|Chromium|CriOS|FxiOS|EdgiOS|Edg\\/|OPR|Android/.test(u))){document.body.classList.add("rrot");const s=document.createElement("style");s.textContent="@media print{@page{size:A4 portrait;margin:8mm}}";document.head.appendChild(s)}};${rdFit.toString()};addEventListener("load",()=>rdFit(document));addEventListener("beforeprint",()=>rdFit(document));
 const A4=${RD_A4},sc=()=>{const k=Math.min(1,(document.documentElement.clientWidth-16)/A4);document.querySelectorAll(".rp").forEach(p=>{const s=Math.min(1,A4/p.offsetWidth)*k;p.style.setProperty("--rs",s);p.style.marginBottom=(-(1-s)*p.offsetHeight+16)+"px"})};addEventListener("load",sc);addEventListener("resize",sc)<\/script></body></html>`}
 async function saveRound(){const [fl,st]=S.view.slice(6).split("|");const name=`Daily-round-${fl}-${st}-${today()}.html`,file=new File([roundFile()],name,{type:"text/html"});
   if(isTouch()&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return}catch(e){if(e&&e.name==="AbortError")return}}
@@ -4461,7 +4568,7 @@ document.addEventListener("toggle",e=>{const d=e.target;if(!d.matches||!d.matche
   S.tinv=S.tinv||{};const k=b.id+"|"+d.dataset.tfold,was=tfOpen(b,d.dataset.tfold,d.dataset.def==="1");if(d.open===was)return;S.tinv[k]=d.open?today():"C:"+today();
   Object.keys(S.tinv).forEach(x=>{if(String(S.tinv[x]).replace(/^C:/,"")<addDays(todayISO(),-3))delete S.tinv[x]});save()},true);
 document.addEventListener("toggle",e=>{const d=e.target;if(!d.matches||!d.matches("details[data-echofold]"))return;S.echoOpen=S.echoOpen||{};S.echoOpen[d.dataset.echofold]=d.open},true);
-window.addEventListener("afterprint",()=>{$("#printout")?.remove();document.body.classList.remove("pwp")});
+window.addEventListener("afterprint",()=>{$("#printout")?.remove();if(document.body.classList.contains("pwp"))$("#pgA3")?.remove();document.body.classList.remove("pwp")});
 // ---- print fallback: some phones (e.g. app installed on the iPhone home screen) ignore window.print().
 // If no print screen opens, offer the same print layout as a file to share / save, then print or save as PDF from there.
 let printFired=false;window.addEventListener("beforeprint",()=>{printFired=true});
@@ -4561,9 +4668,9 @@ function prFallback(wp){$("#prfb")?.remove();const el=document.createElement("di
     const k=t.dataset.prf;if(k==="close")el.remove();else if(k==="pdf"){el.remove();makePDF()}else if(k==="share")prShare(wp);else{el.remove();doPrint(wp,true)}});
   document.body.appendChild(el)}
 function doPrint(wp,again){if(inFrame&&!wp)return makePDF();printFired=false;document.getElementById("pgA3")?.remove();document.body.classList.remove("pround","rrot");
-  if(wp)document.body.classList.add("pwp");else printPrep();
+  if(wp){document.body.classList.add("pwp");const st=document.createElement("style");st.id="pgA3";st.textContent="@media print{@page{size:A4 portrait;margin:10mm}}";document.head.appendChild(st)}else printPrep();
   try{window.print()}catch(e){}
-  setTimeout(()=>{if(!printFired){$("#printout")?.remove();document.body.classList.remove("pwp");prFallback(wp)}},again?1500:1000)}
+  setTimeout(()=>{if(!printFired){$("#printout")?.remove();if(wp)$("#pgA3")?.remove();document.body.classList.remove("pwp");prFallback(wp)}},again?1500:1000)}
 
 /* ---------- events ---------- */
 let tt;

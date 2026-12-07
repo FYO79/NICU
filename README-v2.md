@@ -1470,3 +1470,63 @@ index.html · sw.js (nicu-duty-v185) · manifest.webmanifest · README-v2.md
 
 ### Files in this version
 index.html · sw.js (nicu-duty-v186) · manifest.webmanifest · README-v2.md
+
+## Update 161 (sw v187) – Daily round: nothing spills onto the next page
+- Each printed sheet is now a little smaller (279 × 192 mm) and the page margin is 8 mm, so every sheet fits on one A4 page even when the browser adds its own margins. Before, the bottom of a sheet could run onto the next page.
+- Safari (Mac Dock app, iPad, iPhone) now always prints the safe way: A4 portrait paper with each sheet turned sideways. Chrome / Edge print A4 landscape.
+- The saved file (Save file) uses the same sizes.
+- Text on the baby pages prints at about 10.5 pt (was 11 pt) because of the safety margin.
+- When printing from Safari, choose A4 paper, Scale 100 %, and switch off "Print headers and footers".
+
+### Files in this version
+index.html · sw.js (nicu-duty-v187) · manifest.webmanifest · README-v2.md
+
+## Update 162 (sw v188) – Boxes and lines lined up across the whole app
+- On every line of boxes, the titles now start at the same height and the boxes start at the same height, even when one title is longer, one box is a calculated box or a bigger note box. Checked on Background, Today, History, Diagnostics and Handover at Mac and iPad sizes (portrait and landscape): 23 uneven lines before, 0 after.
+  - Examples: Maternal illnesses, Fluids totals (GIR, glucose, calories), Urine output / Fluid balance, Abdomen examination, Admission, Maternal investigations.
+  - Calculated boxes on the same line now have the same height.
+- Newborn examination: the items are 3 per line (2 on a small screen) instead of one long column. An item marked Abnormal takes its own full line with its Findings box beside it.
+- Inotropes: the Change and DC buttons are the same height as the boxes and line up with them.
+- Operations list: the Post-op day title is now "POD", so it no longer breaks onto 2 lines.
+- Current medications: the dose box for an inotrope listed there is no longer stretched across the whole line.
+- Printing and the Daily round are unchanged.
+
+### Files in this version
+index.html · sw.js (nicu-duty-v188) · manifest.webmanifest · README-v2.md
+
+## Update 163 (sw v189) – Discharge summary full width
+- Found while testing a full demo case (every button pressed, all worked): the Discharge summary window was squeezed to a narrow 440 px box. It now uses the full width (up to 980 px), so the summary is easier to read and check.
+
+### Files in this version
+index.html · sw.js (nicu-duty-v189) · manifest.webmanifest · README-v2.md
+
+## Update 164 (sw v190) – Final check: every button and page tested
+- Tested with a full demo case and 3 babies: 494 buttons pressed one by one in every view (Background, Today, History, Diagnostics, Handover, work plan, Daily round, unit list, dialogs) – no errors; 42 end-to-end checks pass (handover copy, Daily round print and saved file in Chrome and Safari mode, work plan, baby file print and PDF, discharge summary, Send / Receive, add / delete baby, floor filter, back-dating, outcome, 4 screen sizes).
+- Fixed – viewing an earlier date: a baby whose details were typed on a later day showed as "New baby / Location not set". Now the name, room and birth details stay on every date from the date of birth; only later events (outcome, readmission, transfer) are hidden on earlier dates.
+- Daily round census: a baby with so much information that the census text would drop below about 9 pt now gets a whole census page (other babies stay 2 per page, in room order).
+- Daily round baby page 2/2 – Investigations: a long "Other" list now goes on its own full-width line under that date ("↓ below"), blood glucose is not repeated there (it is in the BS boxes), CSF results are grouped under "CSF:", and the Hb / WBC / Plt column is wider. The "Action taken" box keeps room to write.
+- Daily round baby pages: when a section's text does not fit (for example a long Diagnosis & problems list), that section borrows height from its own nearly empty rows, so the text stays readable; every row keeps at least about half of its writing space. Babies whose text already fits look exactly as before.
+
+### Files in this version
+index.html · sw.js (nicu-duty-v190) · manifest.webmanifest · README-v2.md
+
+## Update 165 (sw v191) – "Needs attention" page removed
+- The **Unit · Today ⚑ … to review** button and its "Unit today – needs attention" page are removed from the top bar. Nothing else changes: all data, work plans, Daily round, handover and prints stay the same.
+- If the app was left open on that page, it now opens on the baby file instead.
+
+### Files in this version
+index.html · sw.js (nicu-duty-v191) · manifest.webmanifest · README-v2.md
+
+## Update 166 (sw v192) – final review fixes and iPad / Mac polish
+- **Work plan print** is now readable: A4 portrait, 10 mm margins, about 10.5 pt text, one card per baby with the severity colour on top, GA / PND / CGA / Weight tiles and a clear label column.
+- **Daily round census**: lab names are no longer repeated inside their group (e.g. "CSF: protein … glucose …" instead of "CSF CSF …").
+- **Send reminder** now asks for a backup every day (red after 1 day without Send).
+- **Back-dating**: a baby born after the chosen date is hidden from the baby list on that date. If no baby was born yet, the page says so and offers "Back to today".
+- **Top bar**: the work plan buttons sit in the top row next to the date, so they are always in view; the babies have the whole second row ("+ Baby" stays visible at the right). On iPad portrait the work plans have their own slim row.
+- **Boxes**: a drop-down, date or number box that ends up alone on its line keeps one column's width instead of running across the whole page (e.g. PROM, Intrapartum antibiotics, NEC stage, CCHD result).
+- The repeat steroid course row shows "Repeat course" in its first box (it was an empty grey box).
+- The weight tile shows the weight date in small grey text so the tile stays one line on iPad.
+- **Empty form PDF** regenerated on the final layout.
+
+### Files in this version
+index.html · sw.js (nicu-duty-v192) · manifest.webmanifest · README-v2.md
