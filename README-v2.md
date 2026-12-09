@@ -1656,3 +1656,12 @@ index.html · sw.js (nicu-duty-v202) · manifest.webmanifest · README-v2.md
 
 ### Files in this version
 index.html · sw.js (nicu-duty-v203) · manifest.webmanifest · README-v2.md
+
+## Update 178 (sw v204) – Printing / Save as PDF fixed on the Mac (Safari) for every page
+- **Problem:** Safari on the Mac reports "print finished" as soon as its print window opens and draws the pages afterwards. The app undid its print layout at that moment, so Safari printed the screen layout: the Daily round page came out enlarged, cut on the right, with "Plan" pushed to a 2nd page (same risk for the SBAR page and the baby file).
+- **Fix:** the print layout of a page is always on while that page is open (Daily round: A4 portrait, no margin; SBAR page: A4 portrait, 10 mm), and the little that must be undone afterwards (e.g. other babies hidden by *Print this baby*, opened SBAR cards, the print copy of the baby file) waits for your next click or key press.
+- **Cmd + P / File ▸ Print** now gives the same result as the app's Print buttons on the Daily round, the SBAR page and the baby file.
+- Older day sheets: "OG / NG" feed route and "PO / NG / OG" medicine route are cleaned up there too.
+
+### Files in this version
+index.html · sw.js (nicu-duty-v204) · manifest.webmanifest · README-v2.md

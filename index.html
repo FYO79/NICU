@@ -1463,7 +1463,7 @@ body.pround.rrot .rpg .rp.rph2{transform:translate(192mm,2.2mm) rotate(90deg) sc
 .ps .pplan .pc{flex:1 1 auto;border:0}
 @media print{
   body.pround .pspg>.ps{transform:none!important}
-  body.pround .pspg{display:block!important;box-shadow:none!important;margin:0!important;width:200mm;height:287mm;padding:5mm 0 0 5mm!important;box-sizing:content-box;overflow:hidden;break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid}
+  body.pround .pspg{display:block!important;box-shadow:none!important;margin:0!important;width:200mm!important;height:287mm!important;padding:5mm 0 0 5mm!important;zoom:1!important;box-sizing:content-box;overflow:hidden;break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid}
   body.pround .pspg:last-child{break-after:auto;page-break-after:auto}
   body.pround .pswrap{padding:0!important}
   body.pround .psbar,body.pround .pspg.psoff{display:none!important}
@@ -3075,7 +3075,8 @@ function fix(b){
   // v203: NG is not used – older entries read "Oral / OG", feed route "OG", loss "OG losses"
   LISTS.forEach(k=>(b[k]||[]).forEach(it=>{if(it&&it.rt==="PO / NG / OG")it.rt="Oral / OG"}));
   if(b.f&&typeof b.f.rop==="string"&&!/\n/.test(b.f.rop)&&/;\s+/.test(b.f.rop))b.f.rop=b.f.rop.split(/;\s+/).join("\n");
-  if(b.f){["route","rf_route"].forEach(k=>{if(b.f[k]==="OG / NG")b.f[k]="OG"});["l1t","l2t"].forEach(k=>{if(b.f[k]==="NG/OG losses")b.f[k]="OG losses"})}
+  [b.f,...Object.values(b.days||{}).map(d=>d&&d.f)].forEach(F_=>{if(!F_)return;["route","rf_route"].forEach(k=>{if(F_[k]==="OG / NG")F_[k]="OG"});["l1t","l2t"].forEach(k=>{if(F_[k]==="NG/OG losses")F_[k]="OG losses"})});
+  Object.values(b.days||{}).forEach(d=>d&&LISTS.forEach(k=>(d[k]||[]).forEach(it=>{if(it&&it.rt==="PO / NG / OG")it.rt="Oral / OG"})));
   // v173: the single operation boxes (on any daily sheet) become rows of the operations list; newest sheet first, one row per date
   {const SX=["sx_proc","sx_date","sx_surg"],src=[b.f,...Object.keys(b.days||{}).sort().reverse().map(d=>b.days[d]&&b.days[d].f).filter(Boolean)];
    let m=0;src.forEach(F_=>{const a=String(F_.sx_proc||"").trim(),d=String(F_.sx_date||"").slice(0,10),s=String(F_.sx_surg||"").trim();
@@ -3504,7 +3505,7 @@ function invDates(b){(b.inv||[]).forEach(c=>{if(c.d||!c.t)return;const m=/^\s*(\
   if(m[2]){let h=+m[2];if(m[4])h=h%12+(/PM/i.test(m[4])?12:0);c.tm=pad(h)+":"+m[3]}})}
 function render(){queueAlign();S.babies&&S.babies.forEach(caffMove);S.babies&&S.babies.forEach(invDates);S.babies&&S.babies.forEach(wchkInit);S.babies&&S.babies.forEach(gasGluSync);S.babies&&S.babies.forEach(labGluSync);S.babies&&S.babies.forEach(rfMedSync);
   if(S.view==="attn")S.view=null;if(S.view&&String(S.view).startsWith("sheet:")){const id=S.view.slice(6);S.view=null;if(S.babies.some(x=>x.id===id))S.cur=id}else if(S.view&&!stations().some(([k])=>k===String(S.view).replace(/^round:/,"")))S.view=null;
-  renderBeds();
+  renderBeds();printMode();
   if(S.view&&String(S.view).startsWith("round:"))return renderRound();
   if(S.view)return renderWP();
   renderBaby();
@@ -4596,12 +4597,24 @@ const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Macintosh/.test(
 // came in the same release) prints landscape like Chrome. iPad / iPhone and older Safari print portrait with the sheet turned sideways.
 const isSafari=()=>/Safari\//.test(navigator.userAgent)&&!/Chrome|Chromium|CriOS|FxiOS|EdgiOS|Edg\/|OPR|Android/.test(navigator.userAgent);
 const rdNamedPages=()=>!isIOS()&&(!isSafari()||typeof Uint8Array.fromBase64==="function");
-function printRound(only){const w=$("#rwrap");if(!w)return;w.querySelectorAll(".pspg").forEach(p=>p.classList.toggle("psoff",!!only&&p.dataset.bid!==only));const st=document.createElement("style");st.id="pgA3";st.textContent="@media print{@page{size:A4 portrait;margin:0}}";document.head.appendChild(st);document.body.classList.add("pround");document.body.classList.remove("rrot");
-  psFit(w);
-  const done=()=>{document.body.classList.remove("pround","rrot");$("#pgA3")?.remove();w.querySelectorAll(".pspg.psoff").forEach(p=>p.classList.remove("psoff"));psScale()};window.addEventListener("afterprint",done,{once:true});
+// v204: Safari on the Mac sends "afterprint" as soon as its print window opens and draws the pages afterwards.
+// Anything undone on "afterprint" was therefore missing from the paper / PDF (page too big, cut on the right, a 2nd page with "Plan").
+// Now: the print layout of a view is always on while that view is open, and the little that must be undone waits for the next click or key.
+const tidyQ=[];let tidyOn=false;
+function tidyAfterPrint(fn){tidyQ.push(fn);if(tidyOn)return;tidyOn=true;
+  const ev=["pointerdown","keydown","touchstart"],go=()=>{ev.forEach(e=>removeEventListener(e,go,true));setTimeout(()=>{tidyOn=false;tidyQ.splice(0).forEach(f=>{try{f()}catch(e){}})},400)};
+  setTimeout(()=>ev.forEach(e=>addEventListener(e,go,true)),800)}
+// page set-up of the open view: Daily round = A4 portrait, no margin (the sheet has its own); SBAR page = A4 portrait, 10 mm
+function printMode(){const v=String(S.view||""),rd=v.startsWith("round:"),wp=!!v&&!rd;
+  document.body.classList.toggle("pround",rd);document.body.classList.toggle("pwp",wp);document.body.classList.remove("rrot");
+  let st=$("#pgView");if(!st){st=document.createElement("style");st.id="pgView";document.head.appendChild(st)}
+  const t=rd?"@media print{@page{size:A4 portrait;margin:0}}":wp?"@media print{@page{size:A4 portrait;margin:10mm}}":"";if(st.textContent!==t)st.textContent=t}
+function printRound(only){const w=$("#rwrap");if(!w)return;printMode();
+  w.querySelectorAll(".pspg").forEach(p=>p.classList.toggle("psoff",!!only&&p.dataset.bid!==only));psFit(w);
+  const show=()=>w.querySelectorAll(".pspg.psoff").forEach(p=>p.classList.remove("psoff"));tidyAfterPrint(show);
   let fired=false;const bp=()=>{fired=true};window.addEventListener("beforeprint",bp,{once:true});
-  try{window.print()}catch(e){}setTimeout(()=>{if(!fired){done();roundNoPrint()}},1200)}
-function roundFile(){const css=[...document.querySelectorAll("style")].filter(x=>x.id!=="pgA3").map(x=>x.textContent).join("\n").replace(/@media\s+screen/g,"@media speech");
+  try{window.print()}catch(e){}setTimeout(()=>{if(!fired){show();roundNoPrint()}},1200)}
+function roundFile(){const css=[...document.querySelectorAll("style")].filter(x=>x.id!=="pgA3"&&x.id!=="pgView").map(x=>x.textContent).join("\n").replace(/@media\s+screen/g,"@media speech");
   const body=$("#rwrap").innerHTML;return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Daily round</title><style>${css}
 @page{size:A4 portrait;margin:0} body{background:#eef2f3;margin:0} #rwrap{--pz:1;padding:12px 0} @media print{body{background:#fff}}</style></head><body class="pround roundfile"><div id="rwrap" class="pswrap">${body}</div></body></html>`}
 // v193: Save PDF – the print window makes the PDF (same pages as Print A4). A short guide first, because the PDF button is easy to miss.
@@ -4931,7 +4944,10 @@ document.addEventListener("toggle",e=>{const d=e.target;if(!d.matches||!d.matche
   S.tinv=S.tinv||{};const k=b.id+"|"+d.dataset.tfold,was=tfOpen(b,d.dataset.tfold,d.dataset.def==="1");if(d.open===was)return;S.tinv[k]=d.open?today():"C:"+today();
   Object.keys(S.tinv).forEach(x=>{if(String(S.tinv[x]).replace(/^C:/,"")<addDays(todayISO(),-3))delete S.tinv[x]});save()},true);
 document.addEventListener("toggle",e=>{const d=e.target;if(!d.matches||!d.matches("details[data-echofold]"))return;S.echoOpen=S.echoOpen||{};S.echoOpen[d.dataset.echofold]=d.open},true);
-window.addEventListener("afterprint",()=>{$("#printout")?.remove();if(document.body.classList.contains("pwp"))$("#pgA3")?.remove();document.body.classList.remove("pwp")});
+// Cmd+P / File ▸ Print without the app's buttons gets the same layout: SBAR cards opened, the whole baby file copied for print
+window.addEventListener("beforeprint",()=>{const B=document.body.classList;
+  if(B.contains("pwp")){const shut=[...document.querySelectorAll(".wpc details.sb:not([open])")];if(shut.length){shut.forEach(d=>d.open=true);tidyAfterPrint(()=>shut.forEach(d=>d.open=false))}}
+  else if(!B.contains("pround")&&!S.view&&!$("#printout")){try{printPrep()}catch(e){}tidyAfterPrint(()=>$("#printout")?.remove())}});
 // ---- print fallback: some phones (e.g. app installed on the iPhone home screen) ignore window.print().
 // If no print screen opens, offer the same print layout as a file to share / save, then print or save as PDF from there.
 let printFired=false;window.addEventListener("beforeprint",()=>{printFired=true});
@@ -5034,10 +5050,11 @@ function prFallback(wp){$("#prfb")?.remove();const el=document.createElement("di
   el.addEventListener("click",e=>{const t=e.target.closest("[data-prf]");if(!t){if(e.target===el)el.remove();return}
     const k=t.dataset.prf;if(k==="close")el.remove();else if(k==="pdf"){el.remove();makePDF()}else if(k==="share")prShare(wp);else{el.remove();doPrint(wp,true)}});
   document.body.appendChild(el)}
-function doPrint(wp,again){if(inFrame&&!wp)return makePDF();printFired=false;document.getElementById("pgA3")?.remove();document.body.classList.remove("pround","rrot");
-  if(wp){document.body.classList.add("pwp");const shut=[...document.querySelectorAll(".wpc details.sb:not([open])")];shut.forEach(d=>d.open=true);addEventListener("afterprint",()=>shut.forEach(d=>d.open=false),{once:true});const st=document.createElement("style");st.id="pgA3";st.textContent="@media print{@page{size:A4 portrait;margin:10mm}}";document.head.appendChild(st)}else printPrep();
+function doPrint(wp,again){if(inFrame&&!wp)return makePDF();printFired=false;document.getElementById("pgA3")?.remove();printMode();
+  if(wp){const shut=[...document.querySelectorAll(".wpc details.sb:not([open])")];shut.forEach(d=>d.open=true);if(shut.length)tidyAfterPrint(()=>shut.forEach(d=>d.open=false))}
+  else{printPrep();tidyAfterPrint(()=>$("#printout")?.remove())}
   try{window.print()}catch(e){}
-  setTimeout(()=>{if(!printFired){$("#printout")?.remove();if(wp)$("#pgA3")?.remove();document.body.classList.remove("pwp");prFallback(wp)}},again?1500:1000)}
+  setTimeout(()=>{if(!printFired){$("#printout")?.remove();prFallback(wp)}},again?1500:1000)}
 
 /* ---------- events ---------- */
 let tt;
@@ -5303,7 +5320,7 @@ async function discharge(b){flush();const r=await askDischarge(b);if(!r)return;
   ov.addEventListener("click",async e=>{const t=e.target.closest("[data-dcx]");if(!t)return;const k=t.dataset.dcx;
     if(k==="folder"){if(await saveToFolder(blob,name))ok()}
     else if(k==="share"){try{await navigator.share({files:[file],title:"NICU discharged baby"});ok()}catch(err){if(!(err&&err.name==="AbortError"))toast("Sharing failed – use Save to a folder")}}
-    else if(k==="print"){ov.hidden=true;let shown=false;const back=()=>{if(!shown){shown=true;ov.hidden=false}};window.addEventListener("afterprint",back,{once:true});setTimeout(back,2500);S.cur=b.id;S.view=null;render();doPrint(false)}
+    else if(k==="print"){ov.hidden=true;let shown=false;const back=()=>{if(!shown){shown=true;ov.hidden=false}};tidyAfterPrint(back);setTimeout(()=>{if(!printFired)back()},1800);S.cur=b.id;S.view=null;render();doPrint(false)}
     else if(k==="close"){ov.remove();toast(saved?"File saved – baby kept in the app":"Baby kept in the app")}
     else if(k==="remove"&&saved){if(!confirm(`Remove ${b.f.name||"this baby"} from this device?\n(Open the saved file with ⇩ Receive to see it again.)`))return;
       ov.remove();S.gone[b.id]=Date.now();S.babies=S.babies.filter(x=>x.id!==b.id);S.cur=visible()[0]?.id;save();flush();render();toast("Discharged and removed")}})}
