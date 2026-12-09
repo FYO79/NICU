@@ -333,6 +333,7 @@ textarea.inp{height:auto;min-height:var(--h);padding:11px 12px;line-height:1.4;r
 .row.line{grid-template-columns:minmax(130px,1fr) max-content max-content 110px 40px}
 .row.line .calc{white-space:nowrap}
 .row.tx{grid-template-columns:minmax(0,1.3fr) 64px max-content 90px 110px 40px}
+.row.eyep{grid-template-columns:160px 140px minmax(0,1fr) 40px}
 .calc.txn{justify-content:center;font-weight:800}
 .row.cult{grid-template-columns:minmax(110px,1fr) max-content minmax(150px,2fr) minmax(150px,1.2fr) 40px}
 .row.nbs{grid-template-columns:minmax(120px,1.3fr) max-content minmax(150px,1.4fr) 40px}
@@ -764,6 +765,7 @@ section.card .lastchg span{color:var(--sc)}
   .row.prev{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px}
   .row.img{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px}.row.img>select{grid-column:1/-1}
   .row.tx{grid-template-columns:minmax(0,1fr) 64px 40px}
+  .row.eyep{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px}.row.eyep>.nm{grid-column:1/3}
   .row.cult{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px}
   .row.metinv,.row.abc,.row.ctemp{grid-template-columns:minmax(0,1fr) 40px}
   .row.metinv>label:nth-of-type(2),.row.abc>textarea{grid-column:1/2}
@@ -999,12 +1001,12 @@ body.pwp{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 @media (max-width:820px){.frow>.fld:has(#f_name){flex-basis:100%!important}}
 th.xrow .colh{display:flex!important;align-items:center;gap:4px}th.xrow .colh .inp{flex:1 1 auto;width:120px!important;min-width:0}@media (max-width:620px){th.xrow .colh .inp{width:96px!important}}th.xrow .colh .x{flex:0 0 auto;position:static!important}
 @media (max-width:620px){
- .row.metinv.statr,.row.ctemp,.row.tx{display:flex!important;flex-wrap:wrap;gap:8px 10px;align-items:flex-end}
+ .row.metinv.statr,.row.ctemp,.row.tx,.row.eyep{display:flex!important;flex-wrap:wrap;gap:8px 10px;align-items:flex-end}
  .row.metinv.statr>label,.row.ctemp>label,.row.tx>label,.row.tx>.dtl,.row.tx>input{flex:1 1 130px;min-width:0}
  .row.metinv.statr>label:first-child,.row.tx>label:first-child{flex-basis:100%}
  .row.metinv.statr>label:has(.t24w),.row.ctemp>label:has(.t24w),.row.tx>label:has(.t24w),.row.tx>.dtl{flex-basis:100%!important}
  .row.metinv.statr>.x,.row.ctemp>.x,.row.tx>.x{flex:0 0 36px;margin-left:auto}
- .row.metinv.statr .inp,.row.ctemp .inp,.row.tx .inp{width:100%;min-width:0}
+ .row.metinv.statr .inp,.row.ctemp .inp,.row.tx .inp,.row.eyep .inp{width:100%;min-width:0}
  .row.metinv.statr .t24w,.row.ctemp .t24w,.row.tx .t24w{width:100%}
  .inoch{flex-wrap:wrap!important;border-left:0;padding-left:0}.inoch>.fld{flex:1 1 120px!important;min-width:0}.inoch>.fld:has(.t24w){flex-basis:100%!important}.inoch .inonew{width:100%}
 }
@@ -1368,20 +1370,21 @@ body.pround.rrot .rpg .rp.rph2{transform:translate(192mm,2.2mm) rotate(90deg) sc
 /* ===== v194: Patient sheet – the unit's paper form, filled from the app (A4 portrait, one page per baby) ===== */
 .pswrap{padding:6px 0 20px}
 .psbar{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:calc(210mm * var(--pz,1));margin:0 auto 6px;font-weight:800;color:var(--muted)}
-.pspg{width:200mm;height:287mm;padding:5mm;box-sizing:content-box;background:#fff;margin:0 auto 18px;box-shadow:0 1px 8px rgba(0,0,0,.18);overflow:hidden;zoom:var(--pz,1);color:#111}
+.pspg{width:calc(200mm * var(--pz,1));height:calc(287mm * var(--pz,1));padding:calc(5mm * var(--pz,1));box-sizing:content-box;background:#fff;margin:0 auto 18px;box-shadow:0 1px 8px rgba(0,0,0,.18);overflow:hidden;color:#111}
+.pspg>.ps{transform:scale(var(--pz,1));transform-origin:0 0}
 .ps{width:200mm;height:287mm;display:flex;flex-direction:column;border:.4mm solid #3f7fbf;font:10pt/1.2 -apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact;box-sizing:border-box}
 .ps *{box-sizing:border-box}
 .ps .prow{display:flex;min-height:0}
 .ps .pcol{display:flex;flex-direction:column;min-width:0}
 .ps .pc{position:relative;overflow:hidden;contain:paint;padding:.5mm 1mm;border-right:.2mm solid #b9c3cc;border-bottom:.2mm solid #b9c3cc;min-width:0;min-height:0}
 .ps .ln{margin:0 0 .45mm}.ps .ln .sp{display:inline-block;width:3mm}.ps small{font-size:.85em;color:#444}
-.ps .pv{overflow-wrap:anywhere}
+.ps .pv{overflow-wrap:normal;word-break:normal;-webkit-hyphens:none;hyphens:none}
+.ps .nw{white-space:nowrap}
 .ps .pk{font-weight:800;color:#0b2540}
 .ps .pc.ctr .pv{text-align:center}
 .ps ul.pl{margin:0;padding:0 0 0 3mm}.ps ul.pl li{margin:0 0 .3mm}
 .ps .cols2 ul.pl{columns:2;column-gap:4mm}.ps .cols2 ul.pl li{break-inside:avoid}
-.ps .plab .pover::after,.ps .pgas .pover::after,.ps .pbga .pover::after,.ps .ptpn .pover::after{content:"…";font-size:8pt;right:.4mm;bottom:0;padding:0 .3mm}
-.ps .pover::after{content:"… more in app";position:absolute;right:.6mm;bottom:.2mm;font-size:7pt;color:#a33;background:#fff;padding:0 .6mm}
+.ps .pover::after{content:none}
 /* top line */
 .ps .ptop{height:9mm;align-items:center;border-bottom:.4mm solid #3f7fbf;padding:0 2mm;gap:3mm;font-family:Georgia,"Times New Roman",serif}
 .ps .ptop .pt{font-size:13pt;font-weight:700;color:#0b2540;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1409,7 +1412,9 @@ body.pround.rrot .rpg .rp.rph2{transform:translate(192mm,2.2mm) rotate(90deg) sc
 .ps .pidr{height:12mm;font-size:10pt;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;border-bottom:.45mm solid #b23a3a}
 .ps .pidr .pc{padding:.4mm 1mm;display:flex;align-items:center}
 /* main */
-.ps .pmain{flex:1 1 auto;min-height:0}
+/* v203: every block keeps its fixed height whatever its text; only the main area takes the space left (so fitting one box never moves another) */
+.ps>*{flex-shrink:0}
+.ps .pmain{flex:1 1 0;min-height:0}
 .ps .pleft{width:62mm;flex:0 0 auto;border-right:.45mm solid #3f7fbf}
 .ps .pleft .pbx{border-bottom:.45mm solid #f0a541;display:flex;flex-direction:column;min-height:0}
 .ps .ph{font:700 12pt/1 Georgia,"Times New Roman",serif;color:#2e8b3e;padding:1.2mm 1.2mm .6mm}
@@ -1457,7 +1462,8 @@ body.pround.rrot .rpg .rp.rph2{transform:translate(192mm,2.2mm) rotate(90deg) sc
 .ps .pplan .h{font:800 9.5pt/1 -apple-system,Arial,sans-serif;color:#0b2540;padding:1mm 1.2mm .4mm}
 .ps .pplan .pc{flex:1 1 auto;border:0}
 @media print{
-  body.pround .pspg{display:block!important;zoom:1!important;box-shadow:none!important;margin:0!important;width:200mm;height:287mm;padding:5mm 0 0 5mm!important;box-sizing:content-box;overflow:hidden;break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid}
+  body.pround .pspg>.ps{transform:none!important}
+  body.pround .pspg{display:block!important;box-shadow:none!important;margin:0!important;width:200mm;height:287mm;padding:5mm 0 0 5mm!important;box-sizing:content-box;overflow:hidden;break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid}
   body.pround .pspg:last-child{break-after:auto;page-break-after:auto}
   body.pround .pswrap{padding:0!important}
   body.pround .psbar,body.pround .pspg.psoff{display:none!important}
@@ -1499,7 +1505,7 @@ body.pround.rrot .rpg .rp.rph2{transform:translate(192mm,2.2mm) rotate(90deg) sc
 <datalist id="orgs"><option>Awaiting result</option><option>No growth</option><option>Contaminant (likely)</option><option>Group B Streptococcus (GBS)</option><option>Escherichia coli</option><option>E. coli – ESBL</option><option>Klebsiella pneumoniae</option><option>Klebsiella pneumoniae – ESBL</option><option>Klebsiella – carbapenem-resistant (CRE)</option><option>Enterobacter spp.</option><option>Serratia marcescens</option><option>Citrobacter spp.</option><option>Pseudomonas aeruginosa</option><option>Acinetobacter baumannii</option><option>Staphylococcus aureus (MSSA)</option><option>MRSA</option><option>Coagulase-negative Staphylococcus (CoNS)</option><option>Enterococcus faecalis</option><option>Enterococcus – VRE</option><option>Listeria monocytogenes</option><option>Streptococcus pneumoniae</option><option>Haemophilus influenzae</option><option>Candida albicans</option><option>Candida parapsilosis</option><option>Candida auris</option><option>Other fungi</option></datalist>
 <datalist id="feedopts"><option>NPO</option><option>Trophic</option></datalist>
 <datalist id="swabsites"><option>Stoma</option><option>Eye</option><option>Nose</option><option>Ear</option><option>Umbilical</option><option>Rectal</option><option>Throat</option><option>Axilla</option><option>Groin</option><option>Skin / wound</option><option>Line / catheter site</option><option>Surgical wound</option><option>ETT</option></datalist>
-<datalist id="repfl"><option>0.9% NaCl</option><option>0.9% NaCl + KCl 10 mmol/L</option><option>0.9% NaCl + KCl 20 mmol/L</option><option>0.45% NaCl + KCl 10 mmol/L</option><option>Ringer's lactate (Hartmann's)</option></datalist>
+<datalist id="repfl"><option>0.9% NaCl + KCl 1 ml per 100 ml</option><option>0.9% NaCl</option><option>0.9% NaCl + KCl 10 mmol/L</option><option>0.9% NaCl + KCl 20 mmol/L</option><option>0.45% NaCl + KCl 10 mmol/L</option><option>Ringer's lactate (Hartmann's)</option></datalist>
 <datalist id="tasktimes"></datalist>
 <datalist id="aspcols"><option>Clear</option><option>Milky / undigested milk</option><option>Yellow</option><option>Green (bilious)</option><option>Brown / coffee-ground</option><option>Blood-stained (fresh red)</option></datalist>
 <datalist id="ropfinds"><option>Immature retina, no ROP</option><option>Zone II stage 1</option><option>Zone II stage 2</option><option>Zone II stage 3</option><option>Zone II stage 2 + plus</option><option>Zone II stage 3 + plus</option><option>Zone I stage 1</option><option>Zone I stage 2</option><option>Zone III stage 1</option><option>Zone III stage 2</option><option>Aggressive ROP (A-ROP)</option><option>Regressing ROP</option><option>Regressed ROP</option><option>Fully vascularised</option></datalist>
@@ -1774,7 +1780,7 @@ const CHT={};const CHT_MS=15*60000;
 const chtKey=(b,key)=>b.id+"|"+key;
 function secWhen(b,key){const c=CHT[chtKey(b,key)];if(!c||!c.v)return null;if(Date.now()-c.at>CHT_MS){delete CHT[chtKey(b,key)];return null}c.at=Date.now();return c.v.length===16?c.v+":00":c.v}
 // medicine routes
-const ROUTES=["","IV","IV infusion","PO / NG / OG","IM","SC","Nebulised","Inhaled (MDI)","PR","Topical","Eye drops","Ear drops","Intranasal","ETT"];
+const ROUTES=["","IV","IV infusion","Oral","OG","IM","SC","Nebulised","Inhaled (MDI)","PR","Topical","Eye drops","Ear drops","Intranasal","ETT"];
 // ---- TPN: lipid products and Numeta three-chamber bags ----
 const LIPIDS=[["","—"],["SMOFlipid 20%","SMOFlipid 20%"],["Intralipid 20%","Intralipid 20%"],["ClinOleic 20%","ClinOleic 20%"],["Lipofundin MCT/LCT 20%","Lipofundin MCT/LCT 20%"],["Omegaven 10%","Omegaven 10% (fish oil)"],["Other 20%","Other 20%"],["Other 10%","Other 10%"]];
 const lipConc=f=>{const m=/(\d+)%/.exec(f.lipt||"");return m?+m[1]:20};
@@ -1787,8 +1793,9 @@ const gluStr=(b,f)=>{const g=gluLast(b);if(g)return{v:num(g.v),t:`${g.v} mmol/L 
 const isNum=f=>!!NUMETA[f.ftype];
 const numBag=f=>isNum(f)?NUMETA[f.ftype][f.numbag==="2-chamber (no lipid)"?"2":"3"]:null;
 const isTPN=f=>f.ftype==="TPN";
-// GI losses (stoma, NG / OG, gastric aspirate): replace when > 20 ml/kg/day
-const GILOSS=/Stoma|NG\/OG|Gastric/;
+// GI losses (stoma, OG, gastric aspirate): replace when > 20 ml/kg/day with 0.9% NaCl + KCl 1 ml per 100 ml (unit practice) unless another fluid is chosen
+const REPDEF="0.9% NaCl + KCl 1 ml per 100 ml",repF=f=>String(f.lrepf||"").trim()||REPDEF;
+const GILOSS=/Stoma|NG\/OG|OG losses|Gastric/;
 function giLoss(b){const f=b.f,wt=(num(f.cw)||num(f.bw)||0)/1000;let ml=0,parts=[];[1,2].forEach(i=>{const t=f["l"+i+"t"]||"",v=num(f["l"+i+"v"]);if(GILOSS.test(t)&&v!=null&&v>0){ml+=v;parts.push(`${t} ${v} ml`)}});
   return parts.length?{ml,parts,wt,kg:wt?ml/wt:null}:null}
 // ---- PRBC thresholds: TOP trial lower (restrictive) arm, Hb g/L (Kirpalani et al., NEJM 2020;383:2639-51) ----
@@ -2150,6 +2157,12 @@ const pdaTxStr=f=>[f.pdatx,pdaMed(f)&&[f.pdadose&&f.pdadose+" mg/kg/dose",f.pdai
 const ROPACT=["","No treatment – follow up","Treatment planned","Laser","Anti-VEGF injection","Laser + injection","Surgery (vitrectomy)","Discharge from screening","Other"];
 const ropTx=v=>!!v&&!/^(No treatment|Discharge)/.test(v);
 const ropActed=f=>[f.ropact,f.ropar,f.ropal].some(ropTx);
+// v203: eye (ROP) procedures – date, eye, procedure, notes
+const EYEPROC=["","Anti-VEGF injection","Laser","Laser + injection","Surgery (vitrectomy)","Other"],EYES=["","Right eye","Left eye","Both eyes"];
+const eyeProcs=b=>[...((b||{}).eyep||[])].filter(x=>x&&(x.a||"").trim()).sort((p,q)=>String(p.d||"").localeCompare(String(q.d||"")));
+const eyeAb=e=>({"Right eye":"RE","Left eye":"LE","Both eyes":"both eyes"})[e]||"";
+const eyeTxt=x=>[x.d&&dmy(String(x.d).slice(0,10)),[x.a,eyeAb(x.e)].filter(Boolean).join(" – "),].filter(Boolean).join(": ")+((x.n||"").trim()?` (${x.n.trim()})`:"");
+const eyeShort=x=>[x.d&&dmy(String(x.d).slice(0,10)).slice(0,5),eyeAb(x.e),String(x.a||"").replace(/ injection$/,"")].filter(Boolean).join(" ");
 const ropEyes=f=>f.ropr||f.ropl?`RE ${f.ropr||"—"}, LE ${f.ropl||"—"}`:f.ropfind||"";
 const ropActs=f=>{const r=f.ropar||"",l=f.ropal||"";if(!r&&!l)return f.ropact||"";return r&&r===l?`${r} (both eyes)`:[r&&"RE: "+r,l&&"LE: "+l].filter(Boolean).join("; ")};
 const lineDayTxt=it=>it.d?(it.e?(daysBetween(it.d,it.e)+1)+" days":"Day "+dayN(it.d)):"—";
@@ -2386,7 +2399,7 @@ function echoRef(){return `<details class="calcref"><summary>Echo forms – how 
 const SHEETS={echoh:{btn:"+ New exam",empty:"",newT:ddmm},echop:{btn:"+ New exam",empty:"",newT:ddmm},echoph:{btn:"+ New exam",empty:"",newT:ddmm},lus:{btn:"+ New score",empty:"No lung ultrasound scores yet. Tap + New score.",newT:ddmm},sarn:{btn:"+ New hourly exam",empty:"No Sarnat staging yet. Tap + New stage.",newT:ddmm},thomp:{btn:"+ New exam",empty:"No Thompson scores yet. Tap + New score.",newT:ddmm},gases:{btn:"+ New gas",empty:"No gases yet. Tap + New gas.",newT:stamp},inv:{btn:"+ New date",empty:"No results yet. Tap + New date.",newT:ddmm}};
 const sheetRows=(key,b)=>isEchoS(key)?ECHO_SHEETS[key][1]:key==="gases"?GAS_ROWS:key==="lus"?LUS_ROWS:key==="thomp"?THOMP_ROWS:key==="sarn"?SARN_ROWS:[...INV_ROWS,{g:"Special investigations"},{k:"tg",l:"TG",u:"mmol/L",r:[null,2.26],n:"< 2.26"},...b.invx.map(x=>({k:"x_"+x.id,l:x.name,x:x.id}))];
 const INVROW=(b,k)=>sheetRows("inv",b).find(r=>r.k===k);
-const LINE_TYPES=["","UVC","UAC","PICC","CVC","Peripheral IV (PIV)","Peripheral arterial line (PAL)","Central line (other)","ETT (oral)","ETT (nasal)","NIV prongs / mask","NG tube","OG tube","Chest drain","Urinary catheter","Surgical drain","Stoma","Other"];
+const LINE_TYPES=["","UVC","UAC","PICC","CVC","Peripheral IV (PIV)","Peripheral arterial line (PAL)","Central line (other)","ETT (oral)","ETT (nasal)","NIV prongs / mask","OG tube","Chest drain","Urinary catheter","Surgical drain","Stoma","Other"];
 const CONS_TYPES=["","Paediatric surgery","Neurology","Neurosurgery","Haematology","Cardiology","Nephrology","Ophthalmology (ROP)","ENT","Genetics","Metabolic","Endocrine","GI / hepatology","Orthopaedics","Plastic surgery","Urology","Dermatology","Physiotherapy","Nutrition / dietitian","Social work","Palliative care","Other"];
 const IMG_TYPES=["","Cranial US","Abdominal US","Renal US","Hip US","X-ray","CT","MRI","EEG","Nerve conduction / EMG","Echo","Other"];
 // v173: neuro investigations shown in Today → Neuro (last 2 of each type); the same list is Diagnostics → Imaging
@@ -2472,7 +2485,7 @@ function surfRef(f){const n=+f.surf||0,d=range(4).filter(i=>i<=n).map(i=>String(
   return d.length?d[d.length-1]:f.surfSet||String(f.admdt||"").slice(0,10)||f.dob||""}
 const surfPast=(f,b)=>{if(!(+f.surf>0))return false;const r=surfRef(f);return !!r&&r<today()&&!(b&&b.surfOpen===today())};
 const ABDO=["","Soft, non-tender","Mildly distended","Distended","Tender","Discoloured"],NECO=["","No NEC","Stage IA – suspected","Stage IB – suspected","Stage IIA – definite, mild","Stage IIB – definite, moderate","Stage IIIA – advanced, bowel intact","Stage IIIB – advanced, perforated"],VOMO=["","None","Occasional","Frequent","Bilious"];
-const FTYPES=["","TPN","Numeta G13%E","Numeta G16%E","Dextrose + electrolytes + Aminoplasmin","Dextrose + Aminoplasmin","Dextrose + electrolytes","Dextrose only","Normal saline","Other"],FEEDS=["","EBM","Donor milk","EBM + fortifier","Donor + fortifier","Preterm formula","Term formula","Mixed feeds","Other"],MIX1=["","EBM","EBM + fortifier","Donor milk","Donor + fortifier","Breastfeeding"],MIX2=["","Preterm formula","Term formula","Other formula"],MIXW=["","Alternate feeds","Mixed in each feed","Breastfeeding + formula top-up","Formula when EBM runs out"],FROUTES=["","OG / NG","Oral","Cup feeds","Teat feeds","Mixed","Continuous","Transpyloric","Gastrostomy (G-tube)"];
+const FTYPES=["","TPN","Numeta G13%E","Numeta G16%E","Dextrose + electrolytes + Aminoplasmin","Dextrose + Aminoplasmin","Dextrose + electrolytes","Dextrose only","Normal saline","Other"],FEEDS=["","EBM","Donor milk","EBM + fortifier","Donor + fortifier","Preterm formula","Term formula","Mixed feeds","Other"],MIX1=["","EBM","EBM + fortifier","Donor milk","Donor + fortifier","Breastfeeding"],MIX2=["","Preterm formula","Term formula","Other formula"],MIXW=["","Alternate feeds","Mixed in each feed","Breastfeeding + formula top-up","Formula when EBM runs out"],FROUTES=["","Oral","OG","Teat feeds","OG + teat feeds","Cup feeds","Mixed","Continuous","Transpyloric","Gastrostomy (G-tube)"];
 const SECTIONS=[
  {t:"Patient",tab:"background",f:[
   R(F("name","Na&#8203;me","text",{g:2,mw:120}),F("mrn","I&#8203;D","text",{g:1.3,mw:90}),F("sex","Sex","sel",{o:["","M","F","DSD"],mw:70})),
@@ -2809,12 +2822,12 @@ const SECTIONS=[
   R(F("uop","Urine output","num",{u:"ml/kg/h",g:.8,mw:110}),F("CALC_bal","Fluid balance (automatic)","calc",{empty:"needs intake + urine output + weight",g:2,mw:240})),
   F("REV_abd","","reveal",{items:[["loss","+ Losses"]]}),
   H("Losses",lossOn),
-  R(F("l1t","Loss 1","sel",{o:["","Drain","Chest drain","Stool","Gastric aspirate","NG/OG losses","Stoma","Other"],show:lossOn,g:1.2,mw:140}),F("l1v","Amount","num",{u:"ml/24h",show:lossOn,g:.8,mw:110})),
-  R(F("l2t","Loss 2","sel",{o:["","Drain","Chest drain","Stool","Gastric aspirate","NG/OG losses","Stoma","Other"],show:lossOn,g:1.2,mw:140}),F("l2v","Amount","num",{u:"ml/24h",show:lossOn,g:.8,mw:110})),
-  H("GI loss replacement (stoma / NG-OG / gastric aspirate)",(f,b)=>!!giLoss(b)),
+  R(F("l1t","Loss 1","sel",{o:["","Drain","Chest drain","Stool","Gastric aspirate","OG losses","Stoma","Other"],show:lossOn,g:1.2,mw:140}),F("l1v","Amount","num",{u:"ml/24h",show:lossOn,g:.8,mw:110})),
+  R(F("l2t","Loss 2","sel",{o:["","Drain","Chest drain","Stool","Gastric aspirate","OG losses","Stoma","Other"],show:lossOn,g:1.2,mw:140}),F("l2v","Amount","num",{u:"ml/24h",show:lossOn,g:.8,mw:110})),
+  H("GI loss replacement (stoma / OG / gastric aspirate)",(f,b)=>!!giLoss(b)),
   R(F("lrepi","Replace every","sel",{o:["","q6h","q8h","q12h"],show:(f,b)=>!!giLoss(b),g:.8,mw:110}),
     F("lrepp","Replace","sel",{o:[["","100 % (ml for ml)"],["50","50 %"],["75","75 %"]],show:(f,b)=>!!giLoss(b),g:.9,mw:140}),
-    F("lrepf","Replacement fluid","dl",{dl:"repfl",show:(f,b)=>!!giLoss(b),ph:"choose or type",g:2,mw:200})),
+    F("lrepf","Replacement fluid","dl",{dl:"repfl",show:(f,b)=>!!giLoss(b),ph:REPDEF,g:2,mw:200})),
   F("CALC_lrep","Replacement","calc",{empty:"needs loss amount + weight",show:(f,b)=>!!giLoss(b),wide:true}),
   H("Electrolytes, blood glucose &amp; renal function"),
   F("AUTO_lytes","Last 2 results (lab) and latest gas","autobox",{}),
@@ -2928,7 +2941,9 @@ const SECTIONS=[
   R(F("ropl","Left eye – finding","dl",{dl:"ropfinds",g:2,mw:220,ph:"zone / stage / plus"}),F("ropal","Left eye – action","sel",{o:b=>keepOld(ROPACT,b.f.ropal),g:1.4,mw:190})),
   R(F("ropfind","Finding – earlier entry (eye not stated)","dl",{dl:"ropfinds",show:f=>!!f.ropfind,g:2,mw:220}),F("ropact","Action – earlier entry","sel",{o:b=>keepOld(ROPACT,b.f.ropact),show:f=>!!f.ropact,g:1.4,mw:190})),
   R(F("ropactd","Action date","date",{show:ropActed,g:1,mw:150}),F("ropwk","Follow-up after","num",{u:"weeks",g:.8,mw:120}),F("CALC_rop","Next exam","calc",{empty:"needs last exam + weeks",g:1,mw:140})),
-  F("rop","ROP notes","text",{span2:true})]},
+  H("Eye procedures"),
+  F("eyepl","","list",{L:{key:"eyep",kind:"eyep",btn:"+ Eye procedure"}}),
+  F("rop","ROP notes","area",{bul:1,ph:"one note per line"})]},
  // v173: the lab results not shown inside a system above (CBC, CRP, coagulation, liver & bone, CSF, special tests) – last 2 dates
  {t:"Last labs",key:"lastlabs",tab:"today",f:[
   F("AUTO_tslabs","","tsheet",{key:"inv",lab:"rest",title:"Blood investigations – last 2",jump:"investigations"})]},
@@ -3048,7 +3063,7 @@ const BGCOLS=[["c1","Cord 1"],["c2","Cord 2"],["ad","Admission"]];
 const BGPAR=[["ph","pH"],["pco2","pCO₂"],["po2","pO₂"],["hco3","HCO₃"],["be","BE"],["lac","Lact."]];
 
 /* ---------- state ---------- */
-const LISTS=["sx","stat","rfinvx","rftx","rfcvmeds","rfmeds","glus","cvmeds","medlog","rfabx","lus","bps","abx","meds","prev","lines","todos","gases","inv","img","cons","rlog","ilog","thomp","sarn","abcl","gbsl","roplog","linelog","cults","tx","flog","abxlog","echoh","echop","echoph","nbs","metinv","ctemps","mx","alog","nlog","jlog"];
+const LISTS=["sx","stat","rfinvx","rftx","rfcvmeds","rfmeds","glus","cvmeds","medlog","rfabx","lus","bps","abx","meds","prev","lines","todos","gases","inv","img","cons","rlog","ilog","thomp","sarn","abcl","gbsl","roplog","linelog","cults","tx","flog","abxlog","echoh","echop","echoph","nbs","metinv","ctemps","mx","alog","nlog","jlog","eyep"];
 function snapR(f){const o={};["resp",...Object.keys(RP).map(k=>"rp_"+k)].forEach(k=>o[k]=f[k]??"");return o}
 function snapI(f,s){const o={};range(3).forEach(i=>o[i]={d:f["ino"+i]??"",x:f["ino"+i+"d"]??"",s:s||""});return o}
 const blankX=()=>range(3).map(()=>({id:uid(),name:""}));
@@ -3057,6 +3072,10 @@ function fix(b){
   if(b.f&&b.f.ftype==="Numeta G13%E (preterm)")b.f.ftype="Numeta G13%E";
   b.rlast=b.rlast||snapR(b.f);b.ilast=b.ilast||snapI(b.f);b.invx=b.invx||blankX();if(b.caffLast==null)b.caffLast=b.f.caff||"";
   LISTS.forEach(k=>b[k]=b[k]||[]);
+  // v203: NG is not used – older entries read "Oral / OG", feed route "OG", loss "OG losses"
+  LISTS.forEach(k=>(b[k]||[]).forEach(it=>{if(it&&it.rt==="PO / NG / OG")it.rt="Oral / OG"}));
+  if(b.f&&typeof b.f.rop==="string"&&!/\n/.test(b.f.rop)&&/;\s+/.test(b.f.rop))b.f.rop=b.f.rop.split(/;\s+/).join("\n");
+  if(b.f){["route","rf_route"].forEach(k=>{if(b.f[k]==="OG / NG")b.f[k]="OG"});["l1t","l2t"].forEach(k=>{if(b.f[k]==="NG/OG losses")b.f[k]="OG losses"})}
   // v173: the single operation boxes (on any daily sheet) become rows of the operations list; newest sheet first, one row per date
   {const SX=["sx_proc","sx_date","sx_surg"],src=[b.f,...Object.keys(b.days||{}).sort().reverse().map(d=>b.days[d]&&b.days[d].f).filter(Boolean)];
    let m=0;src.forEach(F_=>{const a=String(F_.sx_proc||"").trim(),d=String(F_.sx_date||"").slice(0,10),s=String(F_.sx_surg||"").trim();
@@ -3078,7 +3097,7 @@ function fix(b){
   (b.sarn||[]).forEach(c=>{const z=c.sz;if(z!=null){if(/^(Mod|S) –|^[23] /.test(z)&&!b.f.ce_sz)b.f.ce_sz="Yes";delete c.sz}});
   (b.sarn||[]).forEach(c=>{const old=["loc","tone","post","sm","aut","sz"].some(k=>/^[123] /.test(c[k]||""));if(!old)return;const O=k=>SARN_ROWS.find(r=>r.k===k).o,gr=(v,k)=>{const n=parseInt(v,10);if(!n)return null;if(k==="tone"&&n===1)return 0;if(k==="sz")return n===1?0:n;return n};
   ["loc","tone","post","aut"].forEach(k=>{const g=gr(c[k],k);c[k]=g==null?"":O(k)[g+1]});const g=gr(c.sm,"sm");if(g!=null){c.suck=O("suck")[g+1];c.moro=O("moro")[g+1]}delete c.sm});
-  {const F_=b.f,M={"Invasive ventilation":"SIMV"};if(F_.rf_abx&&!b.rfabx.length)rfAbxNames(F_).forEach(nm=>{const d=DRUGKEY[nm.toLowerCase()],it={a:nm,d:F_.rf_abxt||""};if(d){it.un=d[0];it.bs=d[1]}if(dRoute(nm))it.rt=dRoute(nm);b.rfabx.push(it)});delete F_.rf_abx;delete F_.rf_abxt;if(F_.rf_resp&&!F_.rf_mode)F_.rf_mode=M[F_.rf_resp]||F_.rf_resp;delete F_.rf_resp;if(F_.rf_fio2&&!F_.rf_rp_fio2)F_.rf_rp_fio2=F_.rf_fio2;delete F_.rf_fio2;}if(b.f.dcc==="No")b.f.dcc="Not done";["mgst","gbs_abt","hvs_abt"].forEach(k=>{if(b.f[k]&&String(b.f[k]).length>10)b.f[k]=String(b.f[k]).slice(0,10)});if(b.f.m_gbs==="Other growth"){if(!b.f.m_hvso)b.f.m_hvso="Organism grown";b.f.m_gbs=""}if(String(b.f.mother||"").trim())b.mx.push({n:"Other investigations (earlier notes)",r:String(b.f.mother).trim()});delete b.f.mother;["rlog","ilog","flog","abxlog","linelog","roplog"].forEach(k=>{if(b[k].some(e=>!e.m&&String(e.x||"").includes("; ")))b[k]=b[k].flatMap(e=>!e.m&&String(e.x||"").includes("; ")?e.x.split("; ").map(x=>Object.assign({},e,{x})):[e])});if(b.f.abc&&b.f.abc!=="None"&&!b.abcl.length)b.abcl.push({a:b.f.abc,e:b.f.abcd||""});delete b.f.abc;delete b.f.abcd;if(b.f.acon&&!b.f.ac1)b.f.ac1=b.f.acon;
+  {const F_=b.f,M={"Invasive ventilation":"SIMV"};if(F_.rf_abx&&!b.rfabx.length)rfAbxNames(F_).forEach(nm=>{const d=DRUGKEY[nm.toLowerCase()],it={a:nm,d:F_.rf_abxt||""};if(d){it.un=d[0];it.bs=d[1]}if(dRoute(nm,b))it.rt=dRoute(nm,b);b.rfabx.push(it)});delete F_.rf_abx;delete F_.rf_abxt;if(F_.rf_resp&&!F_.rf_mode)F_.rf_mode=M[F_.rf_resp]||F_.rf_resp;delete F_.rf_resp;if(F_.rf_fio2&&!F_.rf_rp_fio2)F_.rf_rp_fio2=F_.rf_fio2;delete F_.rf_fio2;}if(b.f.dcc==="No")b.f.dcc="Not done";["mgst","gbs_abt","hvs_abt"].forEach(k=>{if(b.f[k]&&String(b.f[k]).length>10)b.f[k]=String(b.f[k]).slice(0,10)});if(b.f.m_gbs==="Other growth"){if(!b.f.m_hvso)b.f.m_hvso="Organism grown";b.f.m_gbs=""}if(String(b.f.mother||"").trim())b.mx.push({n:"Other investigations (earlier notes)",r:String(b.f.mother).trim()});delete b.f.mother;["rlog","ilog","flog","abxlog","linelog","roplog"].forEach(k=>{if(b[k].some(e=>!e.m&&String(e.x||"").includes("; ")))b[k]=b[k].flatMap(e=>!e.m&&String(e.x||"").includes("; ")?e.x.split("; ").map(x=>Object.assign({},e,{x})):[e])});if(b.f.abc&&b.f.abc!=="None"&&!b.abcl.length)b.abcl.push({a:b.f.abc,e:b.f.abcd||""});delete b.f.abc;delete b.f.abcd;if(b.f.acon&&!b.f.ac1)b.f.ac1=b.f.acon;
   b.gases.forEach(g=>{if(!g.tm&&g.t){const m=String(g.t).match(/^(\d{2})\/(\d{2})\s+(\d{2}):(\d{2})/);if(m){g.d=g.d||`${todayISO().slice(0,4)}-${m[2]}-${m[1]}`;g.tm=`${m[3]}:${m[4]}`}}});
   if(!b.flast){b.flast={};Object.keys(FLOG).forEach(q=>b.flast[q]=b.f[q]??"")}
   {const dtz=v=>v&&/^\d{4}-\d{2}-\d{2}$/.test(v)?v+"T00:00":v;b.lines.forEach(x=>{x.d=dtz(x.d);x.e=dtz(x.e)});b.abx.forEach(x=>{x.d=dtz(x.d);if(x.lg==null)x.lg=x.a||""})}
@@ -3241,7 +3260,9 @@ const rr=n=>n>=100?String(Math.round(n)):n>=10?r1(n):String(Math.round(n*100)/10
 const hasLD=it=>!!it.ld||/caffeine|phenobarb|aminophylline|theophylline|levetiracetam|phenytoin|fosphenytoin|fluconazole|digoxin|metronidazole|teicoplanin/i.test(it.a||"");
 const ldDay=it=>!it.d||String(it.d).slice(0,10)===today();
 const medLabel=(it,keepLD)=>(it.a||"")+(it.ld&&(keepLD||ldDay(it))?` loading ${it.ld} ${it.un||"mg"}/kg${it.ldt?" ("+fmtDT(it.ldt)+")":""}, maintenance`:"")+(it.ds?` ${it.ds} ${it.un||""}${it.bs||""}`.replace(/\s+$/,""):"")+(it.un==="mL"&&num(it.cs)&&it.cu?` (${num(it.cs).toLocaleString("en")} ${it.cu}/mL)`:"")+(it.iv?` ${it.iv}`:"")+(it.rt?` ${it.rt}`:"");
-const dRoute=a=>DROUTE[(a||"").trim().toLowerCase()]||"";
+// v203: enteral medicines – Oral or OG (the unit does not use NG): OG unless the baby feeds by mouth
+const entRoute=b=>/^(Oral|Teat feeds|Cup feeds)$/.test(((b||{}).f||{}).route||"")?"Oral":"OG";
+const dRoute=(a,b)=>{const r=DROUTE[(a||"").trim().toLowerCase()]||"";return r==="PO / NG / OG"?entRoute(b||(typeof cur==="function"?cur():null)):r};
 const caffStr=f=>{if(!f.caffd&&!f.caffi&&!f.caffr)return"";const dd=String(f.caffd||"");return(dd?" "+dd+(/[a-z]/i.test(dd)?"":" "+(f.caffun||"mg")+(f.caffu||"")):"")+(f.caffi?" "+f.caffi:"")+(f.caffr?" "+f.caffr:"")};
 // per-dose / per-kg conversion shown under each medicine row
 function medCalc(it,wt){
@@ -3333,7 +3354,8 @@ function sarnHow(){return `<details class="calcref refx sarnhow"><summary>How to
 function sarnatRef(){const R=SARN_ROWS.filter(r=>!r.calc);return `<details class="calcref"><summary>Modified Sarnat – criteria</summary><div class="tblwrap"><table class="sheet ref"><thead><tr><th></th><th>Normal (N)</th><th>Mild</th><th>Moderate (Mod)</th><th>Severe (S)</th></tr></thead><tbody>
 ${R.map(r=>`<tr><th scope="row">${esc(r.l)}</th>${r.o.slice(1,5).map(o=>`<td>${esc(o.replace(/^\S+ – /,""))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
 <ul class="reful"><li>Record the <b>actual time</b> of each exam, hourly in the first 6 h; N/A if a sign cannot be assessed.</li><li>*Tone: assess limbs and trunk / neck – hypotonia in either meets the criterion.</li><li><b>Cooling count:</b> ≥ 3 of 6 domains moderate or severe (primitive reflexes = worse of suck and Moro).</li><li><b>Stage:</b> the level most domains fall in; a tie is decided by level of consciousness.</li><li><b>Seizures</b> are not part of the Sarnat – a separate route to criterion B.</li></ul><p class="refnote">Sources: NICHD NRN neurological exam (Shankaran, NEJM 2005) · COMET Expanded Modified Sarnat SOP v3.3 (Imperial College, 2026).</p></details>`}
-const ropStr=f=>ordj([ropEyes(f)&&`ROP ${ropEyes(f)}`,f.roplast?`last exam ${dmy(f.roplast)}`:f.ropfirst&&`first exam ${dmy(f.ropfirst)}`,ropActs(f)&&(ropActs(f)+(f.ropactd?" "+dmy(f.ropactd):"")),f.roplast&&num(f.ropwk)!=null&&`next ${dmy(addDays(f.roplast,Math.round(num(f.ropwk)*7)))}`,f.rop]);
+const ropParts=(f,b)=>[ropEyes(f)&&`ROP ${ropEyes(f)}`,f.roplast?`last exam ${dmy(f.roplast)}`:f.ropfirst&&`first exam ${dmy(f.ropfirst)}`,ropActs(f)&&(ropActs(f)+(f.ropactd?" "+dmy(f.ropactd):"")),f.roplast&&num(f.ropwk)!=null&&`next exam ${dmy(addDays(f.roplast,Math.round(num(f.ropwk)*7)))}`,...eyeProcs(b).map(x=>"procedure "+eyeTxt(x)),...items(f.rop)].filter(Boolean);
+const ropStr=(f,b)=>ordj(ropParts(f,b));
 const ROPLOG={roplast:f=>f.roplast&&`Exam ${dmy(f.roplast)}${ropEyes(f)?": "+ropEyes(f):""}`,ropfirst:f=>f.ropfirst&&`First exam ${dmy(f.ropfirst)}`,
   ropfind:f=>f.ropfind&&`Finding: ${f.ropfind}`,ropact:f=>f.ropact&&`Action: ${f.ropact}`,ropactd:f=>f.ropactd&&`${ropActs(f)||"Action"} done ${dmy(f.ropactd)}`,
   ropr:f=>f.ropr&&`Right eye: ${f.ropr}`,ropl:f=>f.ropl&&`Left eye: ${f.ropl}`,ropar:f=>f.ropar&&`Right eye action: ${f.ropar}`,ropal:f=>f.ropal&&`Left eye action: ${f.ropal}`,
@@ -3643,6 +3665,10 @@ function listHTML(L,b,o){o=o||{};
       <label class="mini">Dose<input class="inp" type="number" inputmode="decimal" step="any" ${a} data-p="ds" value="${esc(it.ds)}"></label>
       <label class="mini">Unit<select class="inp" ${a} data-p="u">${opt(TX_UNITS,it.u||"","—")}</select></label>${del}
       <input class="inp res" ${a} data-p="n" value="${esc(it.n)}" placeholder="Indication, Hb / platelets before, reaction" aria-label="Transfusion notes"></div>`;
+    if(L.kind==="eyep")return `<div class="row eyep"><label class="mini">Date<input class="inp" type="date" ${a} data-p="d" value="${esc(String(it.d||"").slice(0,10))}"></label>
+      <label class="mini">Eye<select class="inp" ${a} data-p="e">${opt(EYES,it.e||"","—")}</select></label>
+      <label class="mini nm">Procedure<select class="inp" ${a} data-p="a">${opt(EYEPROC,it.a||"","Procedure…")}</select></label>${del}
+      <input class="inp res" ${a} data-p="n" value="${esc(it.n)}" placeholder="Drug / dose, done by – e.g. bevacizumab 0.625 mg, Dr …" aria-label="Procedure notes"></div>`;
     if(L.kind==="ctemp")return `<div class="row ctemp"><label class="mini">Changed at<input class="inp" type="datetime-local" ${a} data-p="d" value="${esc(it.d)}"></label>
       <label class="mini">New temp °C<input class="inp" type="number" inputmode="decimal" step="0.1" ${a} data-p="t" value="${esc(it.t)}"></label>${del}
       <label class="mini res">Reason<textarea class="inp grow" rows="1" ${a} data-p="n" placeholder="e.g. bradycardia, coagulopathy, rewarming step">${esc(it.n)}</textarea></label></div>`;
@@ -4056,7 +4082,7 @@ function refresh(){queueAlign();
       `per 100 ml: glucose ${n.bag.g} g · amino acids ${n.bag.aa} g · lipid ${n.bag.l} g · ${n.bag.k} kcal (Baxter SmPC); bag ${n.bag.vol} ml`,n.l?"lipid is in the bag (olive + soya oil) – no separate lipid infusion":"2-chamber: no lipid in the bag","undiluted Numeta: central line only",num(f.numv)==null?"volume taken from IV fluids – type the Numeta volume if other infusions run as well":""]))}
   {const L=giLoss(b);setCalc("CALC_lrep",!L?null:!L.wt?null:(()=>{const p=num(f.lrepp)!=null?num(f.lrepp)/100:1,day=L.ml*p,per=[["q6h",4],["q8h",3],["q12h",2]],sel=f.lrepi;
     const head=L.kg>20?`<span class="oxchip hi">${r1(L.kg)} ml/kg/day – replace</span>`:`<span class="oxchip ok">${r1(L.kg)} ml/kg/day – ≤ 20, replacement not usually needed</span>`;
-    return head+` <small>${esc(L.parts.join(" + "))} in 24 h at ${Math.round(L.wt*1000)} g</small>`+(L.kg>20?`<div class="vchips">${per.filter(([k])=>!sel||k===sel).map(([k,n])=>vbox((p<1?Math.round(p*100)+" % · ":"")+k,r1(day/n),"ml"+(f.lrepf?" "+esc(f.lrepf):""))).join("")}</div>`+bullets([`${r1(day)} ml/day (${r1(day/L.wt)} ml/kg/day) split ${sel||"q6h / q8h / q12h"}`,"replace what was actually lost in the previous period; recheck electrolytes (stoma: Na, urine Na)"]):"")})())}
+    return head+` <small>${esc(L.parts.join(" + "))} in 24 h at ${Math.round(L.wt*1000)} g</small>`+(L.kg>20?`<div class="vchips">${per.filter(([k])=>!sel||k===sel).map(([k,n])=>vbox((p<1?Math.round(p*100)+" % · ":"")+k,r1(day/n),"ml "+esc(repF(f)))).join("")}</div>`+bullets([`${r1(day)} ml/day (${r1(day/L.wt)} ml/kg/day) split ${sel||"q6h / q8h / q12h"}`,/KCl 1 ml per 100 ml/.test(repF(f))&&`KCl ${(Math.round(day)/100).toFixed(2).replace(/\.?0+$/,"")} ml in the ${r1(day)} ml of 0.9% NaCl (1 ml per 100 ml)`,"replace what was actually lost in the previous period; recheck electrolytes (stoma: Na, urine Na)"]):"")})())}
   {const t=topThr(b),hb=latestHb(b);setCalc("CALC_top",!t?null:
     `<div class="vchips">${vbox("Restrictive – transfuse if Hb below",`${t.thr} g/L (${t.thr/10} g/dL)`,"","calc")}${vbox("Liberal – transfuse if Hb below",`${t.lib} g/L (${t.lib/10} g/dL)`,"","calc")}${hb?vbox("Latest Hb"+(hb.t?" · "+esc(hb.t):""),hb.raw,"",hb.v<t.thr?"hi":hb.v<t.lib?"warn":""):""}${hb?(d=>vbox("PRBC transfusion",d.l,"",d.c))(topDec(t,hb)):""}</div>`+
     bullets([`week ${t.wk===2?"≥ 3":t.wk+1} of life (day ${t.dol}) · ${t.resUnknown?"respiratory support not set – threshold shown is WITH support":t.rs?"on respiratory support":"no respiratory support"}`,!hb&&"no Hb in the lab table yet",t.pma>=36&&"PMA ≥ 36 wk – TOP thresholds were used until 36 wk PMA"].filter(Boolean)))}
@@ -4206,7 +4232,7 @@ function wpRows(b){b=asOf(b);
     f.ivf&&`IVF ${f.ivf} ml/kg/d${c.rate!=null?` (${r1(c.rate)} ml/h)`:""}${f.ftype&&!isNum(f)?" "+f.ftype:""}${f.dex&&!isNum(f)?` D${f.dex}%`:""}${isAmp(f)&&f.amino?` AA ${f.amino} g/kg`:""}${isTPN(f)&&f.aa?` AA ${f.aa} g/kg`:""}${isTPN(f)&&f.lip?` lipid ${f.lip} g/kg${f.lipt?" ("+f.lipt+")":""}`:""}`,
     c.num&&`${f.ftype} ${f.numbag?f.numbag.split(" ")[0]+" ":""}${r1(c.num.v)} ml/kg/d: GIR ${r1(c.gir)}, AA ${r1(c.num.aa)} g/kg${c.num.l?`, lipid ${r1(c.num.l)} g/kg`:""}`,
     !c.num&&num(f.girt)!=null&&`GIR ordered ${f.girt}${c.dexFor!=null?` → D${r1(c.dexFor)}%`:""}`,
-    (()=>{const L=giLoss(b);if(!L||L.kg==null||L.kg<=20)return"";const p=num(f.lrepp)!=null?num(f.lrepp)/100:1,n={q6h:4,q8h:3,q12h:2}[f.lrepi];return `GI losses ${r1(L.kg)} ml/kg/d → replace${n?` ${r1(L.ml*p/n)} ml ${f.lrepi}`:""}${f.lrepf?" "+f.lrepf:""}`})(),
+    (()=>{const L=giLoss(b);if(!L||L.kg==null||L.kg<=20)return"";const p=num(f.lrepp)!=null?num(f.lrepp)/100:1,n={q6h:4,q8h:3,q12h:2}[f.lrepi];return `GI losses ${r1(L.kg)} ml/kg/d → replace${n?` ${r1(L.ml*p/n)} ml ${f.lrepi}`:""} ${repF(f)}`})(),
     isNPO(f)?"Feeds: NPO"+(npoDays(b)?" (day "+npoDays(b)+")":""):isTroph(f)?"Feeds: "+feedTxt(f)+(feedName(f)?" "+feedName(f):""):f.fmlkg&&`Feeds ${f.fmlkg} ml/kg/d${feedName(f)?" "+feedName(f):""}${f.route?" "+f.route:""}${ffStr(f.ff)}`,
     f.uop&&`UOP ${f.uop} ml/kg/h`,c.bal!=null&&`Balance ${balStr(c)}`,
     gS&&`BS ${gS.t}${gl!=null&&(gl<2.6||gl>10)?" ⚠":""}`,...chg(lastLog(b,"flog"))],gl!=null&&(gl<2.6||gl>10)?"flag":"");
@@ -4220,7 +4246,7 @@ function wpRows(b){b=asOf(b);
     (()=>{const r=coolCheck(b,"unit"),q=coolCheck(b,"aap");return r.touched?`Cooling – unit: ${r.res}; AAP 2026: ${q.res}`:""})(),
     hieOn(f)&&f.cool&&f.cool!=="Not cooled"&&`Cooling ${f.cool}${coolTxt(f)?" ("+coolTxt(f)+")":""}${(b.ctemps||[]).filter(x=>x.t).length?" · temp changes: "+(b.ctemps||[]).filter(x=>x.t).map(x=>`${fmtDT(x.d)} → ${x.t} °C${x.n?" ("+x.n+")":""}`).join("; "):""}${f.cool==="Cooling"&&c.coolH!=null?` – hour ${Math.floor(c.coolH)}, rewarm ${c.rewarm}`:""}${f.ctemp?`, core ${f.ctemp}°C`:""}`,
     hieOn(f)&&j([f.cfm==="Yes"&&"CFM on",f.aeeg&&`aEEG ${f.aeeg}`,val(f.aeegsz)&&`aEEG seizures ${f.aeegsz}`,f.nirs==="Yes"&&`NIRS${f.nirsv?" rSO₂ "+f.nirsv+"%":""}`]),
-    hieOn(f)&&f.coolwhy&&`Cooling stopped early: ${f.coolwhy}`,ropStr(f),...chg(recentLog(b,"nlog",1))]);
+    hieOn(f)&&f.coolwhy&&`Cooling stopped early: ${f.coolwhy}`,ropStr(f,b),...chg(recentLog(b,"nlog",1))]);
   // infection: sepsis status, antibiotics with day, cultures, last change
   const pos=cultsPos(b);
   add("Infection",[f.sep&&`Sepsis: ${f.sep}`,(/Positive|bacteriuria|Previous/.test(f.m_gbs||"")||hvsGrown(f))&&gbsStr(f,b),...serPos(f),...b.abx.filter(x=>x.a).map(x=>medLabel(x)+(x.d?` D${dayN(x.d)}`:"")),
@@ -4425,11 +4451,11 @@ function psHTML(b0){const b=asOf(b0),f=b.f,c=calc(b),T=PS_T,j=(a,s)=>a.filter(Bo
     ${P(6,"1/4",`<b class="pk">CTG:</b> ${T(f.ctgd)}`)}${P(6,4,`<b class="pk">DCC:</b> ${T(dcc)}`)}
     ${P(7,"1/5",`<b class="pk">Others:</b> ${T(j([others,multStr(f)],"; "))}`,"border-bottom:0")}</div>`;
   const BG=[["ph","PH"],["pco2","PCO2"],["po2","PO2"],["hco3","HCO3"],["be","BE"],["lac","Lact."]];
-  const ap=[["1 min",f.ap1],["5 min",f.ap5],["10 min",f.ap10]].filter(x=>x[1]!=null&&x[1]!=="").map(x=>x[0]+" <b>"+T(x[1])+"</b>").join(" · ");
+  const ap=[["1 min",f.ap1],["5 min",f.ap5],["10 min",f.ap10]].filter(x=>x[1]!=null&&x[1]!=="").map(x=>`<span class="nw">${x[0]} <b>${T(x[1])}</b></span>`).join(" · ");
   const bga=`<div class="pbga">${psC("BGA","hbga hd")}${psC("Cord","hcord hd","grid-column:2/4")}${psC("Adm.","hadm hd")}
     ${BG.map(([k,l])=>psC(l,"pl1")+psC(T(f["bg_c1_"+k]),"ccord")+psC(T(f["bg_c2_"+k]),"ccord")+psC(T(f["bg_ad_"+k]),"cadm")).join("")}
     ${psC(`<b class="pk">Apgar score</b> ${ap}`,"papg")}</div>`;
-  const course=[f.admdt&&"Admitted "+psD5(f.admdt)+(f.admfrom?" from "+String(f.admfrom).replace(/\s*\(.*\)$/,""):""),+f.surf>0&&"Surfactant ×"+f.surf,...sxL(b).slice(-2).map(x=>j([psD5(x.d),(x.a||"").trim()]," ")),txSum(b).length&&"Transfused: "+txSum(b).map(x=>`${x.p} ×${x.n}`).join(", ")].filter(Boolean).slice(0,4);
+  const course=[f.admdt&&"Admitted "+psD5(f.admdt)+(f.admfrom?" from "+String(f.admfrom).replace(/\s*\(.*\)$/,""):""),+f.surf>0&&"Surfactant ×"+f.surf,...sxL(b).slice(-2).map(x=>j([psD5(x.d),(x.a||"").trim()]," ")),txSum(b).length&&"Transfused: "+txSum(b).map(x=>`${x.p} ×${x.n}`).join(", "),eyeProcs(b).length&&"ROP: "+eyeProcs(b).map(x=>eyeShort(x)).join("; ")].filter(Boolean).slice(0,5);
   // ---- baby identity
   const sex={M:"Male",F:"Female",DSD:"DSD"}[f.sex]||f.sex||"";
   const idr=`<div class="pidr">${psC(`<b class="pk">DOB:</b> ${f.dob?T(dmy(f.dob)+(tobStr(f)?" "+tobStr(f):"")):""}`)}${psC(`<b class="pk">Date:</b> ${T(dmy(today()))}`)}${psC(`<b class="pk">CGA:</b> ${T(c.cga||"")}`)}${psC(`<b class="pk">B. Wt:</b> ${f.bw?T(f.bw)+" g":""}`,"","border-right:0")}
@@ -4477,10 +4503,10 @@ function psHTML(b0){const b=asOf(b0),f=b.f,c=calc(b),T=PS_T,j=(a,s)=>a.filter(Bo
   const labT=(R,lw,rows)=>{const cols=psLabCols(b,R.map(r=>r[1]).filter(Boolean),3);while(cols.length<3)cols.push(null);
     return `<div class="plab" style="grid-template-columns:${lw}mm repeat(3,minmax(0,1fr));grid-template-rows:${rows}">${psC("Date","dh")}${cols.map(x=>psC(x?T(psColHd(x)):"","dd")).join("")}
       ${R.map(([l,k,cl,w])=>psC(l,"ll "+cl)+(w?psC(T(W[w]),"wide","grid-column:2/-1"):cols.map(x=>psC(x?T(x[k]??""):"")).join(""))).join("")}</div>`};
-  const mid=`<div class="plab" style="grid-template-columns:11mm 1fr;grid-template-rows:repeat(4,1fr) 8fr">${psC("Bl.gp","ll c-g")}${psC(T(j([f.bgp,f.m_bg&&"M: "+f.m_bg]," / ")))}${psC("DCT","ll c-g")}${psC(T(f.dct||""))}${psC("G6PD","ll c-g")}${psC(T(f.g6pd||""))}${psC("TG","ll c-g")}${psC(psLastT(b,"tg"))}${psC("","","grid-column:1/-1;border-bottom:0")}</div>`;
+  const mid=`<div class="plab" style="grid-template-columns:10.5mm 1fr;grid-template-rows:repeat(4,1fr) 8fr">${psC("Bl.gp","ll c-g")}${psC(T(f.bgp||""))}${psC("DCT","ll c-g")}${psC(T(f.dct||""))}${psC("G6PD","ll c-g")}${psC(T(f.g6pd||""))}${psC("TG","ll c-g")}${psC(psLastT(b,"tg"))}${psC("","","grid-column:1/-1;border-bottom:0")}</div>`;
   // ---- medications + plan
   const cur=(b.meds||[]).filter(x=>(x.a||"").trim()).map(x=>medLabel(x)+(x.d?" – D"+dayN(x.d):""));
-  const prev=(b.prev||[]).filter(x=>(x.a||"").trim()).slice(-8).map(x=>x.a.trim()+(x.d||x.e?` (${j([psD5(x.d),psD5(x.e)],"–")})`:""));
+  const prev=(b.prev||[]).filter(x=>(x.a||"").trim()).slice(-10).map(x=>{const n=x.a.trim(),nm=n.replace(/\s+\d[\s\S]*$/,"").trim()||n;return nm+(x.d||x.e?` (${j([psD5(x.d),psD5(x.e)],"–")})`:"")});
   const plan=[...(b.todos||[]).filter(t=>t.b&&!t.x).map(t=>"☐ "+t.b),...items(f.watch)];
   return `<section class="ps" data-bid="${T(b0.id)}">
     <div class="prow ptop"><span class="pt pnm">B/O: <b>${T(rdName(f))}</b></span>${stat?`<span class="pstat ${stat[0]}">${stat[1]}</span>`:""}<span class="pt pid">ID: <b>${T(f.mrn||"")}</b></span>
@@ -4492,29 +4518,38 @@ function psHTML(b0){const b=asOf(b0),f=b.f,c=calc(b),T=PS_T,j=(a,s)=>a.filter(Bo
       <div class="pr" style="height:26mm">${cvs}</div>
       <div class="pr" style="height:30mm">${abd}${ren}${tpnH}</div>
       <div class="pr" style="height:22mm">${cns}${sep}</div>
-      <div class="pr" style="height:52mm"><div class="pbx2" style="width:55mm">${labT(T1,12,"5.6mm repeat(6,minmax(0,1fr)) repeat(2,minmax(0,2fr)) repeat(4,minmax(0,1fr))")}</div><div class="pbx2" style="width:23mm">${mid}</div><div class="pbx2" style="flex:1 1 auto">${labT(T2,11,"5.6mm repeat(12,minmax(0,1fr))")}</div></div>
-      <div class="pr pmed" style="flex:1 1 auto;border-bottom:0"><div class="pbx2" style="width:62%"><span class="h">Current Med:</span>${psC(psL(cur),"cols2")}</div><div class="pbx2" style="flex:1 1 auto"><span class="h">Previous Med:</span>${psC(psL(prev))}</div></div>
+      <div class="pr" style="height:52mm"><div class="pbx2" style="width:55mm">${labT(T1,12,"5.6mm repeat(6,minmax(0,1fr)) repeat(2,minmax(0,2fr)) repeat(4,minmax(0,1fr))")}</div><div class="pbx2" style="width:26mm">${mid}</div><div class="pbx2" style="flex:1 1 auto">${labT(T2,11,"5.6mm repeat(12,minmax(0,1fr))")}</div></div>
+      <div class="pr pmed" style="flex:1 1 0;border-bottom:0"><div class="pbx2" style="width:62%"><span class="h">Current Med:</span>${psC(psL(cur),"cols2")}</div><div class="pbx2" style="flex:1 1 auto"><span class="h">Previous Med:</span>${psC(psL(prev))}</div></div>
     </div></div>
     <div class="pplan"><span class="h">Plan:</span>${psC(psL(plan),"cols2")}</div></section>`}
-// shrink text in a box until it fits (8 pt → about 6 pt); a box that still does not fit says "… more in app"
-function psFit(root){const w=$("#rwrap"),z=w&&w.style.getPropertyValue("--pz");if(w)w.style.setProperty("--pz","1"); // measure at real size
+// v203: shrink text in a box until it fits: first down to 8 pt, then (only if still needed) to 7 pt.
+// Words are never split. Free text that still does not fit at 7 pt is cut at a word with "…"; table cells are never cut.
+// The page is laid out at real A4 size (screen scaling is a transform), so what fits here fits on paper.
+function psFit(root){
   (root||document).querySelectorAll(".ps .pc").forEach(box=>{const v=box.firstElementChild;if(!v)return;
     if(v.dataset.full!=null)v.innerHTML=v.dataset.full;else v.dataset.full=v.innerHTML;   // start again from the full text
     v.style.fontSize="";box.classList.remove("pover");
     const cs=getComputedStyle(box),avH=box.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
-    if(avH<=0)return;let fs=parseFloat(getComputedStyle(v).fontSize),min=box.classList.contains("gt")?10:10.67,n=0;
-    const over=(room)=>v.scrollHeight>avH-(room||0)+1.5||v.scrollWidth>v.clientWidth+1;
-    while(n++<24&&over()&&fs>min){fs=Math.max(min,fs-.3);v.style.fontSize=fs+"px"}
-    if(!over())return;
-    // v201: still too long at the smallest size – cut the end (last list items, then last words) so nothing spills over the lines when printed
+    if(avH<=0||!v.textContent.trim())return;
+    const tbl=!!box.closest(".pgas,.pbga,.ptpn,.pidr")||(!!box.closest(".plab")&&!box.classList.contains("wide"));
+    const over=()=>v.scrollHeight>avH+(tbl?1.5:.5)||v.scrollWidth>v.clientWidth+1;
+    let fs=parseFloat(getComputedStyle(v).fontSize),n=0;
+    const shrink=min=>{while(n++<40&&over()&&fs>min){fs=Math.max(min,fs-.25);v.style.fontSize=fs+"px"}};
+    shrink(box.classList.contains("gt")?10:10.67);   // 8 pt
+    if(over())shrink(9.33);                           // 7 pt, only when needed
+    if(!over()||tbl)return;
     box.classList.add("pover");
-    // only free text is shortened; table cells (numbers, row names, gases, cord gas, TPN, identity) are never cut
-    if(box.closest(".pgas,.pbga,.ptpn,.pidr")||(box.closest(".plab")&&!box.classList.contains("wide")))return;
-    const tbl=box.classList.contains("wide"),room=tbl?0:11;
-    const lis=[...v.querySelectorAll("li")];while(lis.length>1&&over(room))lis.pop().remove();
+    const lis=[...v.querySelectorAll("li")];let cut=0;while(lis.length>1&&over()){lis.pop().remove();cut++}
+    if(cut&&lis.length){const l=lis[lis.length-1];l.appendChild(document.createTextNode(" …"))}   // a list that was shortened ends with "…"
     const lastText=()=>{const it=document.createTreeWalker(v,NodeFilter.SHOW_TEXT);let t=null,x;while((x=it.nextNode()))if(x.nodeValue.trim())t=x;return t};
-    let g=0;while(over(room)&&g++<300&&v.textContent.trim().length>24){const t=lastText();if(!t)break;const nv=t.nodeValue.replace(/…$/,"").replace(/\s*\S+\s*$/,"");if(nv.trim()){t.nodeValue=nv+"…"}else{const p=t.parentNode;t.nodeValue="";if(p&&p!==v&&!p.textContent.trim())p.remove()}}
-  });if(w&&z)w.style.setProperty("--pz",z)}
+    let g=0;while(over()&&g++<300&&v.textContent.trim().length>12){const t=lastText();if(!t)break;const nv=t.nodeValue.replace(/…$/,"").replace(/\s*\S+\s*$/,"");if(nv.trim()){t.nodeValue=nv+"…"}else{const p=t.parentNode;t.nodeValue="";if(p&&p!==v&&!p.textContent.trim())p.remove()}}
+  });
+  // the name line: a long name gets smaller (down to 9 pt) so it stays whole on its line
+  (root||document).querySelectorAll(".ps .ptop").forEach(top=>{const nm=top.querySelector(".pnm"),id=top.querySelector(".pid");if(!nm)return;
+    [nm,id].forEach(x=>x&&(x.style.fontSize=""));
+    const fit=(el,min)=>{if(!el)return;let fs=parseFloat(getComputedStyle(el).fontSize),k=0;while(k++<40&&el.scrollWidth>el.clientWidth+.5&&fs>min){fs=Math.max(min,fs-.25);el.style.fontSize=fs+"px"}};
+    fit(nm,12);if(nm.scrollWidth>nm.clientWidth+.5&&id){let fs=parseFloat(getComputedStyle(id).fontSize),k=0;while(k++<30&&nm.scrollWidth>nm.clientWidth+.5&&fs>13.33){fs=Math.max(13.33,fs-.25);id.style.fontSize=fs+"px"}fit(nm,10.67)}});
+}
 // on screen each page is shown as large as the window allows (up to 135 %)
 function psScale(){const w=$("#rwrap");if(!w)return;const avail=(w.clientWidth||900)-8,k=Math.max(.45,Math.min(1.35,avail/(210*96/25.4)));w.style.setProperty("--pz",k.toFixed(3))}
 const psAfter=()=>{const go=()=>{psFit($("#rwrap"));psScale()};requestAnimationFrame(go);try{document.fonts.ready.then(go)}catch(e){}setTimeout(go,400)};
@@ -4649,7 +4684,7 @@ function dcSumText(b){const f=b.f,c=calc(b),L=[],H=t=>{L.push("");L.push("## "+t
   H("Lines");(b.lines||[]).filter(x=>x.a).forEach(x=>B(`${x.a}${x.d?" "+dmy(String(x.d).slice(0,10)).slice(0,5):""}${x.e?" → "+dmy(String(x.e).slice(0,10)).slice(0,5):" (in place)"}${x.sz?" – "+x.sz:""}`));
   if((b.tx||[]).some(x=>x.p)){H("Transfusions");(b.tx||[]).filter(x=>x.p).forEach(x=>B(`${x.p}${x.d?" "+dmy(String(x.d).slice(0,10)).slice(0,5):""}${x.ds?" "+x.ds+(x.u?" "+x.u:""):""}${x.n?" – "+x.n:""}`))}
   H("Screening & eyes");B(j([f.hear&&"Hearing: "+f.hear+(f.hearm?" ("+f.hearm+")":""),(b.nbs||[]).length&&"Newborn screening: "+(b.nbs||[]).map(x=>(x.k||"sample")+" "+(x.r||x.st||"")).join("; "),f.cchdpre&&"CCHD pre/post "+f.cchdpre+"/"+f.cchdpost]));
-  B(j([f.roplast&&"ROP last exam "+dmy(f.roplast),ropEyes(f),ropActs(f),f.roplast&&num(f.ropwk)!=null&&"next "+dmy(addDays(f.roplast,Math.round(num(f.ropwk)*7)))]));
+  B(j([f.roplast&&"ROP last exam "+dmy(f.roplast),ropEyes(f),ropActs(f),f.roplast&&num(f.ropwk)!=null&&"next "+dmy(addDays(f.roplast,Math.round(num(f.ropwk)*7)))]));eyeProcs(b).forEach(x=>B("ROP procedure: "+eyeTxt(x)));items(f.rop).forEach(x=>B("ROP: "+x));
   H("Medications at discharge");allMeds(b).forEach(m=>B(medStr(m)));
   H("Pending / follow-up");exPend(f).forEach(x=>B("Pending: "+x));(b.todos||[]).filter(t=>t.b&&!t.x).forEach(t=>B(t.b));items(f.family).forEach(x=>B("Family: "+x));
   // drop empty headings
@@ -4705,15 +4740,17 @@ function sbarLine(l){const sub=/^ {2,}/.test(l),t0=l.trim().replace(/^[•–]\s
 // v195: ONE form for the work plan and the SBAR handover – the same S / B / A / R card on the station page and in each baby's Handover tab.
 // R holds the live task list (tick / add), the pending items, if / then and parents. Copy gives the same text.
 // compact rows: label on the left, the values after each other (· between), sub-points and changes on their own lines
-const sbarRows=ls=>{const R=[];ls.forEach(l=>{const t=l.trim().replace(/^[•–]\s*/,"");if(/^ {2,}/.test(l)&&R.length){R[R.length-1].sub.push(t);return}
+const sbarRows=(ls,md)=>{const R=[];ls.forEach(l=>{const t=l.trim().replace(/^[•–]\s*/,"");if(/^ {2,}/.test(l)&&R.length){R[R.length-1].sub.push(t);return}
     const m=t.match(/^((?:[^:]|:(?=\d)){1,40}):(?!\d)\s*(.*)$/);R.push(m?{k:m[1],h:m[2],sub:[]}:{k:"",h:t,sub:[]})});
-  return R.length?`<div class="sbg">${R.map(r=>`<div class="sk">${esc(r.k)}</div><div class="sv">${r.h?`<span class="hv1">${nb(esc(splitTop(r.h).join(" · ").replace(/\u2063/g,"")))}</span>`:""}${r.sub.map(x=>{const ch=/^Change:/.test(x),tx=x.replace(/^Change:\s*/,"").replace(/\u2063/g,"");return `<span class="ssub${ch?" schg":""}">${ch?"↻ ":""}${nb(esc(tx))}</span>`}).join("")}</div>`).join("")}</div>`:""};
+  // v203: a value made of several items is shown as bullet points (one item per line); a short one stays on one line
+  const val=h=>{const P=splitTop(h).map(x=>x.replace(/\u2063/g,"")).filter(Boolean),one=P.join(" · ");return P.length>1&&md!=="S"&&(md==="A"||one.length>55)?P.map(x=>`<span class="ssub">${nb(esc(x))}</span>`).join(""):`<span class="hv1">${nb(esc(one))}</span>`};
+  return R.length?`<div class="sbg">${R.map(r=>`<div class="sk">${esc(r.k)}</div><div class="sv">${r.h?val(r.h):""}${r.sub.map(x=>{const ch=/^Change:/.test(x),tx=x.replace(/^Change:\s*/,"").replace(/\u2063/g,"");return `<span class="ssub${ch?" schg":""}">${ch?"↻ ":""}${nb(esc(tx))}</span>`}).join("")}</div>`).join("")}</div>`:""};
 function sbarCard(b,opt){opt=opt||{};const o=sbarParse(handover(b)),T=b.todos.map((t,i)=>({t,i})).filter(x=>x.t.b);
   const S_=(()=>{if(!opt.wp)return o.S;const L=[];let skip=false;for(const l of o.S){if(/^• (Baby|Severity):/.test(l)){skip=true;continue}if(skip&&/^ {2,}/.test(l))continue;skip=false;L.push(l)}return L})();
   const R=()=>{const L=[];let skip=false;for(const l of o.R){if(/^• To do:/.test(l)){skip=true;continue}if(skip&&/^\s+☐/.test(l))continue;skip=false;L.push(l)}
     return `<div class="sbtodo"><div class="sbtt">To do${T.length?"":" – nothing yet"}</div>${T.map(({t,i})=>`<label class="${t.x?"done":""}"><input type="checkbox" data-wl="${b.id}" data-i="${i}" ${t.x?"checked":""}><span>${esc(t.b)}</span></label>`).join("")}
       <div class="wpadd"><input class="inp" id="wpb_${b.id}" data-wadd="${b.id}" placeholder="Add task" aria-label="New task"><button class="btn ghost sm" data-waddb="${b.id}">Add</button></div></div>`+sbarRows(L)+`<div class="wpfam"><button class="btn ghost sm" data-fam="${b.id}">✓ Parents updated now</button></div>`};
-  const sec=(k,n)=>{const ls=k==="S"?S_:o[k],body=k==="R"?R():(ls.length?sbarRows(ls):`<div class="hl empty">Nothing entered.</div>`);
+  const sec=(k,n)=>{const ls=k==="S"?S_:o[k],body=k==="R"?R():(ls.length?sbarRows(ls,k):`<div class="hl empty">Nothing entered.</div>`);
     const hd=`<span class="sbl">${k}</span><b>${n}</b>${opt.copy?`<button type="button" class="btn ghost sm" data-act="copysec" data-sec="${k}">Copy</button>`:""}`;
     return k==="B"&&opt.foldB?`<details class="sb sb-B"><summary><header>${hd}<span class="sbmore">show</span></header></summary>${body}</details>`:`<section class="sb sb-${k}"><header>${hd}</header>${body}</section>`};
   const head=opt.head?`<div class="sbhead">${(()=>{const h=o.head,i=h.indexOf(" – ");return i>0?`<span class="loc">${esc(h.slice(0,i))}</span> – ${esc(h.slice(i+3))}`:esc(h)})()}</div>`:"";
@@ -4761,7 +4798,7 @@ function handover(b){b=asOf(b);
   pt("CVS",j([bpStr(b),ino.length&&"inotropes: "+ino.join(", "),pda,...(b.cvmeds||[]).filter(x=>x.a).map(x=>medLabel(x)),f.inoo]),[...bpActs(b),...echoLines(b),...chg(lastLog(b,"ilog"))]);
   pt("Fluids & nutrition",j([c.tot!=null&&`total ${Math.round(c.tot)} ml/kg/d`,f.ivf&&`IVF ${f.ivf} ml/kg/d${f.ftype&&!isNum(f)?" "+f.ftype:""}${f.dex&&!isNum(f)?` D${f.dex}%`:""}${isTPN(f)&&f.lip?` lipid ${f.lip} g/kg${f.lipt?" "+f.lipt:""}`:""}`,
     c.num&&`${f.ftype} ${r1(c.num.v)} ml/kg/d (AA ${r1(c.num.aa)} g/kg${c.num.l?", lipid "+r1(c.num.l)+" g/kg":""})`,!c.num&&num(f.girt)!=null&&`GIR ordered ${f.girt}`,
-    (()=>{const L=giLoss(b);return L&&L.kg!=null&&L.kg>20?`GI losses ${r1(L.kg)} ml/kg/d – replacing${f.lrepi?" "+f.lrepi:""}${f.lrepf?" with "+f.lrepf:""}`:""})(),
+    (()=>{const L=giLoss(b);return L&&L.kg!=null&&L.kg>20?`GI losses ${r1(L.kg)} ml/kg/d – replacing${f.lrepi?" "+f.lrepi:""} with ${repF(f)}`:""})(),
     isNPO(f)?"NPO"+(npoDays(b)?" (day "+npoDays(b)+")":""):isTroph(f)?"feeds "+feedTxt(f).toLowerCase()+(feedName(f)?" "+feedName(f):""):f.fmlkg&&`feeds ${f.fmlkg} ml/kg/d${feedName(f)?" "+feedName(f):""}${f.route?" "+f.route:""}${ffStr(f.ff)}`,
     c.tgir!=null&&`GIR ${r1(c.tgir)}`,c.kcal!=null&&`${Math.round(c.kcal)} kcal/kg/d`,gluStr(b,f)&&`BG ${gluStr(b,f).t}`]),chg(lastLog(b,"flog")));
   pt("Renal / abdomen",j([necStr(f),f.uop&&`UOP ${f.uop} ml/kg/h`,c.bal!=null&&`balance ${balStr(c)}`,f.abd&&f.abd!=="Soft, non-tender"&&f.abd,
@@ -4772,12 +4809,12 @@ function handover(b){b=asOf(b);
   pt("Neuro",j([f.seiz&&f.seiz!=="None"&&`seizures ${f.seiz}`,nAbn(f),f.hus&&`CrUS: ${nl(f.hus)}`]),[...acStr(f).map(x=>"AED "+x),...chg(recentLog(b,"nlog",1))]);
   {const r=coolCheck(b,"unit");if(r.touched&&!hieOn(f))pt("Cooling check",`unit: ${r.res}; AAP 2026: ${coolCheck(b,"aap").res}`)}
   if(hieOn(f))pt("HIE",j([(()=>{const r=coolCheck(b,"unit");return r.touched?`cooling – unit: ${r.res}; AAP 2026: ${coolCheck(b,"aap").res}`+(r.risk?` · ${r.risk}`:""):""})(),sarnatTxt(b,f),thompTxt(b,f),f.cool&&`cooling ${f.cool}`,f.coolwhy&&`stopped early: ${f.coolwhy}`,f.cool==="Cooling"&&c.coolH!=null&&`hour ${Math.floor(c.coolH)}, rewarm ${c.rewarm}`,f.ctemp&&`core ${f.ctemp}°C`,f.aeeg&&`aEEG ${f.aeeg}`]));
-  pt("ROP",ropStr(f));
+  pt("ROP",j(ropParts(f,b)));
   pt("Screening",nbsLine(b),[f.hear&&`hearing ${f.hear}${f.hearm?" ("+f.hearm+")":""}`,f.cchd&&`CCHD ${f.cchd}${f.cchdv?" "+f.cchdv:""}`,(()=>{const r=cchdCalc(f);return r?`CCHD algorithm ${r.t} (${r.why})`:""})()]);
   pt("Metabolic",metLine(f),[...metInvLines(b),...(metOn(f)?items(f.metmx):[])]);
-  pt("Lines",b.lines.filter(x=>x.a&&!x.e).map(x=>`${lineTxt(x)}${x.d?" D"+dayN(x.d):""}`).join(", "));
-  pt("Other meds",[...autoMeds(b).filter(m=>!m.k),...b.meds.filter(x=>x.a).map(x=>({a:medLabel(x),day:dayN(x.d)}))].map(medStr).join(", "));
-  {const st=(b.stat||[]).filter(x=>(x.a||"").trim()&&(!x.d||String(x.d).slice(0,10)===today()));if(st.length)pt("Stat today",st.map(x=>`${x.a.trim()}${x.ds?" "+x.ds:""}${x.un?" "+x.un:""}${x.rt?" "+x.rt:""}${x.d?" at "+fmtDT(x.d).replace(/^\S+ /,""):""}`).join(", "))}
+  pt("Lines",j(b.lines.filter(x=>x.a&&!x.e).map(x=>`${lineTxt(x)}${x.d?" D"+dayN(x.d):""}`)));
+  pt("Other meds",j([...autoMeds(b).filter(m=>!m.k),...b.meds.filter(x=>x.a).map(x=>({a:medLabel(x),day:dayN(x.d)}))].map(medStr)));
+  {const st=(b.stat||[]).filter(x=>(x.a||"").trim()&&(!x.d||String(x.d).slice(0,10)===today()));if(st.length)pt("Stat today",j(st.map(x=>`${x.a.trim()}${x.ds?" "+x.ds:""}${x.un?" "+x.un:""}${x.rt?" "+x.rt:""}${x.d?" at "+fmtDT(x.d).replace(/^\S+ /,""):""}`)))}
   pt("Transfusions",txTxt(b));
   const hbLine=!!(topThr(b)&&latestHb(b));
   {const t=topThr(b),hb=latestHb(b);if(t&&hb)pt("Hb",`${hb.raw}${hb.t?" ("+hb.t+")":""} – TOP thresholds: restrictive ${t.thr} g/L, liberal ${t.lib} g/L (${hb.v<t.thr?"below restrictive – PRBC transfusion indicated":hb.v<t.lib?"below liberal only":"above both"})`)}

@@ -1639,3 +1639,20 @@ index.html · sw.js (nicu-duty-v201) · manifest.webmanifest · README-v2.md
 
 ### Files in this version
 index.html · sw.js (nicu-duty-v202) · manifest.webmanifest · README-v2.md
+
+## Update 177 (sw v203) – Routes, stoma replacement, ROP procedures, Daily round fitting, SBAR bullets
+- **Routes (NG not used):** medicine route list has **Oral** and **OG** as separate choices (no "PO / NG / OG"). A new enteral medicine gets OG, or Oral when the baby feeds by mouth. Older entries now read "Oral / OG" until you pick one.
+  Feed route list: Oral · OG · Teat feeds · **OG + teat feeds** · Cup feeds … (old "OG / NG" becomes "OG"). Loss type "NG/OG losses" is now "OG losses"; "NG tube" removed from new lines.
+- **Stoma / GI loss replacement:** replace when losses > 20 ml/kg/day; default fluid **0.9% NaCl + KCl 1 ml per 100 ml** (used when no other fluid is chosen); the calculation also shows the KCl volume for the day.
+- **ROP:** new **Eye procedures** list (date, eye, procedure, notes – e.g. drug and dose). ROP notes are a left-aligned bullet list (old one-line notes split at ";"). Procedures show in the SBAR, the discharge summary and the Daily round NICU course.
+- **Daily round form:**
+  - text that does not fit gets smaller (8 pt, then 7 pt only if needed); the "… more in app" label is gone – a shortened list ends with "…".
+  - words are never split over two lines (DCT "Negative" on one line); middle lab table a little wider.
+  - Bl. gp shows the **baby's** blood group only.
+  - a long name gets smaller so the whole name stays on its line.
+  - Previous Med shows drug name + dates so the list fits.
+  - every block keeps a fixed height, and the screen preview is the same layout as the paper (Safari included), so what fits on screen fits when printed.
+- **SBAR:** in Assessment each system is shown as bullet points, one item per line (meds, lines, ROP, fluids …).
+
+### Files in this version
+index.html · sw.js (nicu-duty-v203) · manifest.webmanifest · README-v2.md
