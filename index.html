@@ -603,6 +603,27 @@ details.calcref .reful{margin:10px 16px 6px;padding-left:22px;font-size:var(--fs
 .wptodo label .tm{font-weight:800;color:var(--accent-ink)}
 .wptodo label.done{opacity:.6}.wptodo label.done span:last-child{text-decoration:line-through}
 .wpadd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+/* v195: work plan + SBAR in one card */
+.wpc .wsb{padding:12px 18px 18px}
+.sbtodo{display:flex;flex-direction:column;gap:6px;margin:0 0 6px}
+.sbtodo label{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:18px;line-height:1.4}
+.sbtodo label input{width:24px;height:24px;accent-color:var(--accent);margin:0}
+.sbtodo label.done{opacity:.6}.sbtodo label.done span{text-decoration:line-through}
+.sb .wpfam{display:flex;justify-content:flex-end;padding:8px 0 0}
+.sbg{display:grid;grid-template-columns:minmax(110px,170px) minmax(0,1fr);column-gap:14px;margin:0}
+.sbg>.sk,.sbg>.sv{padding:6px 0;border-bottom:1px dashed var(--line)}
+.sbg>.sk:nth-last-child(2),.sbg>.sv:last-child{border-bottom:0}
+.sbg>.sk{font-weight:800;color:var(--accent-ink);font-size:16px;line-height:1.5;overflow-wrap:anywhere}
+.sbg>.sv{min-width:0;font-size:18px;line-height:1.45;overflow-wrap:anywhere}
+.sbg .ssub{display:block;font-size:16.5px;padding-left:14px;position:relative}.sbg .ssub::before{content:"◦";position:absolute;left:1px;color:var(--accent);font-weight:800}
+.sbg .ssub.schg{color:var(--muted)}.sbg .ssub.schg::before{content:""}
+.sbg .hv1+.ssub{margin-top:2px}
+.sbtt{font-weight:800;color:var(--accent-ink);font-size:16px}
+@media (max-width:900px){.sbg{grid-template-columns:110px minmax(0,1fr)}.sbg>.sv{font-size:17px}}
+details.sb>summary{list-style:none;cursor:pointer}details.sb>summary::-webkit-details-marker{display:none}
+details.sb>summary header{margin-bottom:0}details.sb[open]>summary header{margin-bottom:6px}
+.sbmore{font-size:var(--fs-s);font-weight:800;color:var(--accent-ink);border:1px solid var(--line);border-radius:999px;padding:3px 12px;background:var(--panel)}
+details.sb[open] .sbmore{font-size:0;padding:3px 12px}details.sb[open] .sbmore::after{content:"hide";font-size:var(--fs-s)}
 
 /* overlays */
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 20px;border-radius:99px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:calc(100vw - 32px)}
@@ -766,77 +787,78 @@ section.card .lastchg span{color:var(--sc)}
 @media (prefers-reduced-motion:reduce){.toast,.undo,section.card>h2 .fold::after{transition:none}}
 }
 
+/* v200: every font size of the whole-file print × 1.4 (body ≈ 9.5 pt, smallest ≈ 7 pt) */
 /* ---------- 4. print (A4, the whole baby file in two columns; work plan prints as cards) ---------- */
 @media print{
   @page{size:A4;margin:8mm}
   :root{--bg:#fff;--panel:#fff;--sunk:#fff;--ink:#000;--muted:#555;--line:#bbb;--accent:#0B6A75;--accent-ink:#0B6A75;--accent-soft:#fff;--calc:#fff;color-scheme:light}
-  body{background:#fff;color:#000;font:9px/1.3 var(--f-body)}
+  body{background:#fff;color:#000;font:12.5px/1.3 var(--f-body)}
   header.top,#main,.toast,.undo,#prfb,nav.jump,.stick,.linkbtn{display:none!important}
   #printout{display:block}
   #printout .ph{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px solid #000;padding-bottom:2px;margin-bottom:3px}
-  #printout .ph b{font-size:12px}#printout .ph span{font-size:8px;color:#444}
+  #printout .ph b{font-size:17px}#printout .ph span{font-size:11px;color:#444}
   #printout .cols{columns:2;column-gap:5mm;column-rule:.5px solid #ddd}
   #printout section.card{display:block;break-inside:avoid;page-break-inside:avoid;border:0;border-top:.75px solid #888;border-radius:0;margin:0 0 3px;padding:1px 0 0;background:none;width:auto}
-  #printout section.card>h2{font:700 8px var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--sc0,var(--accent));margin:0 0 1px}
+  #printout section.card>h2{font:700 11px var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--sc0,var(--accent));margin:0 0 1px}
   #printout .grid,#printout .frow,#printout .list,#printout .ho{display:block;padding:0;margin:0;gap:0;overflow:visible}
-  #printout .sub{display:block;border:0;padding:0;margin:2px 0 0;font:700 7.5px var(--f-body);letter-spacing:.05em;color:#333;text-transform:uppercase;text-decoration:underline}#printout .sub::before{display:none}
+  #printout .sub{display:block;border:0;padding:0;margin:2px 0 0;font:700 10.5px var(--f-body);letter-spacing:.05em;color:#333;text-transform:uppercase;text-decoration:underline}#printout .sub::before{display:none}
   #printout .fld{display:block;margin:0;padding-left:8px;position:relative}
   #printout .fld::before{content:"•";position:absolute;left:1px;color:var(--sc0,var(--accent))}
   #printout .pdata{border:1px solid #888;border-radius:4px;padding:2px 6px 3px;margin:0 0 4px;break-inside:avoid}
-  #printout .pdata h2,#printout section.card>h2{font:800 9px var(--f-body)!important;letter-spacing:.06em;text-transform:uppercase;color:var(--sc0,var(--accent));margin:0 0 1px;padding:1px 0;border-bottom:.5px solid #ccc}
+  #printout .pdata h2,#printout section.card>h2{font:800 12.5px var(--f-body)!important;letter-spacing:.06em;text-transform:uppercase;color:var(--sc0,var(--accent));margin:0 0 1px;padding:1px 0;border-bottom:.5px solid #ccc}
   #printout .pdcols{display:grid;grid-template-columns:1fr 1.3fr 1.5fr;gap:6px}
-  #printout .pdata ul{list-style:none;margin:0;padding:0}#printout .pdata li{padding-left:8px;position:relative;font-size:8.5px}
+  #printout .pdata ul{list-style:none;margin:0;padding:0}#printout .pdata li{padding-left:8px;position:relative;font-size:12px}
   #printout .pdata li::before{content:"•";position:absolute;left:1px;color:var(--accent)}
-  #printout .pdata li.h{padding:0;font:700 7.5px var(--f-body);text-transform:uppercase;letter-spacing:.05em;color:#555}#printout .pdata li.h::before{content:""}
+  #printout .pdata li.h{padding:0;font:700 10.5px var(--f-body);text-transform:uppercase;letter-spacing:.05em;color:#555}#printout .pdata li.h::before{content:""}
   #printout .pdata .k{color:#555}#printout .pdx{margin-top:2px!important;border-top:.5px solid #ddd}
   #printout .frow .fld,#printout .grid .fld{width:auto}
-  #printout .fld label,#printout .fld .lbl{display:inline;font-size:8px;color:#555}
+  #printout .fld label,#printout .fld .lbl{display:inline;font-size:11px;color:#555}
   #printout .fld label::after,#printout .fld>.lbl::after{content:": "}
   #printout .req,#printout .fmsg{display:none}
-  #printout .unit{font-size:7px;color:#888}
+  #printout .unit{font-size:10px;color:#888}
   #printout .v{font-weight:700;white-space:pre-wrap}
   #printout .para{display:inline;font:inherit;gap:0}
-  #printout .calc{display:inline;background:none;border:0;padding:0;min-height:0;font:700 9px var(--f-body);color:#000}
-  #printout .calc small{font-size:7px;font-weight:400}
+  #printout .calc{display:inline;background:none;border:0;padding:0;min-height:0;font:700 12.5px var(--f-body);color:#000}
+  #printout .calc small{font-size:10px;font-weight:400}
   #printout .wide .v{display:inline}
   #printout .row{display:block;margin:0;border:0;padding:0;background:none}#printout .row>*{display:inline;margin-right:5px}
-  #printout .row .day{font:600 8px var(--f-body);background:none;padding:0}
-  #printout .mini{display:inline;font-size:8px}
+  #printout .row .day{font:600 11px var(--f-body);background:none;padding:0}
+  #printout .mini{display:inline;font-size:11px}
   #printout .tblbar{display:block;padding:0}#printout .tblbar .sub{margin-top:1px}
   #printout .tblwrap{overflow:visible;margin:0;border:0}
-  #printout table.sheet{font-size:8px;border-collapse:collapse}
+  #printout table.sheet{font-size:11px;border-collapse:collapse}
   #printout table.sheet th,#printout table.sheet td{padding:0 3px;border:.5px solid #ccc;min-width:0;position:static;background:none;white-space:nowrap}
-  #printout table.sheet tr.grp>*{font-size:6.5px;color:#666;padding:0 3px}
+  #printout table.sheet tr.grp>*{font-size:9px;color:#666;padding:0 3px}
   #printout [data-sheet] table.sheet tr>:nth-child(n+2):nth-last-child(n+5){display:none}
-  #printout table.sheet th small.nr{display:inline;font-size:6.5px!important;font-weight:400;margin-left:3px;color:#555}
+  #printout table.sheet th small.nr{display:inline;font-size:9px!important;font-weight:400;margin-left:3px;color:#555}
   #printout table.sheet.echo th:first-child{width:auto}
-  #printout td.tt,#printout td.tt *{font:700 8px var(--f-body)!important;color:#000}
-  #printout .oxchip{font:700 8px var(--f-body)!important;padding:0!important;border:0!important;background:none!important;color:#000}
+  #printout td.tt,#printout td.tt *{font:700 11px var(--f-body)!important;color:#000}
+  #printout .oxchip{font:700 11px var(--f-body)!important;padding:0!important;border:0!important;background:none!important;color:#000}
   #printout .oxchip.hi,#printout .oxband{color:#B3261E!important}
-  #printout .oxband{font-size:7px!important}
+  #printout .oxband{font-size:10px!important}
   #printout .autob{padding:0!important;margin:1px 0}
-  #printout .autob .calc{display:block;font:700 8px var(--f-body)!important;border-left:2px solid #999!important;padding:1px 4px!important}
-  #printout .autob .calc small{font-size:7px!important}
+  #printout .autob .calc{display:block;font:700 11px var(--f-body)!important;border-left:2px solid #999!important;padding:1px 4px!important}
+  #printout .autob .calc small{font-size:10px!important}
   #printout .vchips{display:inline}#printout .vchip{display:inline;border:0;padding:0;margin-right:6px;background:none}
-  #printout .vchip small{font-size:7px;margin-right:2px}#printout .vchip b{font-size:8px}#printout .vchip.hi b{color:#B3261E}
-  #printout .vhead{display:inline;font-size:7px;margin:0 4px 0 0}#printout .cbul{display:inline;padding:0;margin:0;font-size:8px}#printout .cbul li{display:inline;margin-right:6px}
+  #printout .vchip small{font-size:10px;margin-right:2px}#printout .vchip b{font-size:11px}#printout .vchip.hi b{color:#B3261E}
+  #printout .vhead{display:inline;font-size:10px;margin:0 4px 0 0}#printout .cbul{display:inline;padding:0;margin:0;font-size:11px}#printout .cbul li{display:inline;margin-right:6px}
   #printout .cbul li::before{content:"• "}
   #printout .bpref,#printout .bplab,#printout .bplim{display:none!important}
   #printout .bpnow{display:none!important}
   #printout .log,#printout .auto{display:block;padding:0;margin:0;list-style:none}
   #printout .log li{display:block;border:0;padding:0;background:none}
-  #printout .log li,#printout .log li *{font-size:8px!important;line-height:1.3!important;min-height:0!important}
+  #printout .log li,#printout .log li *{font-size:11px!important;line-height:1.3!important;min-height:0!important}
   #printout .log li:nth-last-child(n+5){display:none}
   #printout .auto li{display:inline;background:none;border:0;padding:0;margin-right:6px}
   #printout .auto li small{display:none}
-  #printout .auto li b em{font-size:7.5px;margin-left:2px}
-  #printout .row.med,#printout .row.med *{font-size:8px!important;line-height:1.3!important;min-height:0!important}
+  #printout .auto li b em{font-size:10.5px;margin-left:2px}
+  #printout .row.med,#printout .row.med *{font-size:11px!important;line-height:1.3!important;min-height:0!important}
   #printout .row.med .mhint{display:none!important}#printout .row.med .mcalc{font-weight:700;background:none;padding:0}
   #printout .seg{display:inline}
-  #printout .wptodo,#printout .row.todo{font-size:8.5px}
+  #printout .wptodo,#printout .row.todo{font-size:12px}
   #printout details.echofold>summary,#printout details.bpold>summary{display:none}
   body.pwp #main{display:block!important}body.pwp #printout{display:none!important}
-  .pwp .wpadd,.pwp .wpfam,.pwp .btns,.pwp .foot,.pwp .babyhead .tools{display:none!important}
+  .pwp .wpadd,.pwp .wpfam,.pwp .btns,.pwp .foot,.pwp .babyhead .tools,.pwp .sbmore,.pwp .sb .btn{display:none!important}
   .pwp .babyhead{margin:0 0 4px}.pwp .babyhead h1{font-size:14px;margin:0}
   .pwp .wpgrid{display:block}
   .pwp .wpc{break-inside:avoid;border:1px solid #999;border-top-width:4px;border-radius:6px;margin-bottom:4px;overflow:visible}
@@ -877,6 +899,34 @@ body.pwp{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pwp .wptodo .ttl{font-size:9pt}
 .pwp .wptodo label{font-size:10.5pt;padding:1mm 2mm;grid-template-columns:5mm minmax(0,1fr);border-radius:1.5mm}
 .pwp .wptodo label input{width:3.6mm;height:3.6mm}
+.pwp .wpc .wsb{padding:1.5mm 3.5mm 2.5mm;gap:2mm}
+.pwp .sb{padding:1.5mm 3mm 2mm;border-radius:2mm;border-left-width:1.4mm;break-inside:auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pwp .sb header{margin-bottom:1mm;break-after:avoid}.pwp .sb header b{font-size:10pt}
+.pwp .sbl{width:5.5mm;height:5.5mm;font-size:8.5pt}
+.pwp .sb .hl{font-size:10.5pt;line-height:1.3;padding:.4mm 0 .4mm 4mm;break-inside:avoid}
+.pwp .sb .hl::before{left:.5mm}
+.pwp .sb .hl.ind{padding-left:8mm;font-size:10pt}.pwp .sb .hl.ind::before{left:4mm}
+.pwp .sb .hl.chg{font-size:9.5pt}
+.pwp .sbtodo{gap:1mm;margin:0 0 1mm}
+.pwp .sbg{grid-template-columns:30mm minmax(0,1fr);column-gap:3mm}
+.pwp .sbg>.sk,.pwp .sbg>.sv{padding:.8mm 0;border-bottom:.2mm solid #DCE7E9;break-inside:avoid}
+.pwp .sbg>.sk{font-size:8.5pt}.pwp .sbg>.sv{font-size:10.5pt;line-height:1.3}.pwp .sbg .ssub{font-size:9.8pt;padding-left:3.5mm}
+.pwp .sbtt{font-size:9pt}
+.pwp .sbar{display:flex!important;flex-direction:column;gap:2mm}
+.pwp .sb{display:block!important;border:.25mm solid #C8DADD;border-left:1.4mm solid var(--accent,#0B6F7A)}
+.pwp .sb-S{border-left-color:#B7791F}.pwp .sb-B{border-left-color:#2B6CB0}.pwp .sb-A{border-left-color:#0B6F7A}.pwp .sb-R{border-left-color:#B42318}
+.pwp .sb header{display:flex!important;align-items:center;gap:2mm}
+.pwp .sbl{display:inline-grid!important;place-items:center;border-radius:50%;background:#0d1b20;color:#fff;font-weight:800}
+.pwp details.sb>summary{display:block!important;list-style:none}.pwp details.sb>summary::marker,.pwp details.sb>summary::-webkit-details-marker{content:"";display:none}
+.pwp .sbg{display:grid!important;grid-template-columns:30mm minmax(0,1fr)!important;column-gap:3mm}
+.pwp .sbg>.sk{font-weight:800;color:#0B5560}
+.pwp .sbg .ssub{display:block!important;position:relative}.pwp .sbg .ssub::before{content:"◦";position:absolute;left:0;color:#0B6F7A;font-weight:800}.pwp .sbg .ssub.schg{color:#555}.pwp .sbg .ssub.schg::before{content:""}
+.pwp .sbtodo{display:flex!important;flex-direction:column}
+.pwp .sbtodo label{display:grid!important;align-items:center;gap:2mm;border:.25mm solid #C8DADD;background:#fff}
+.pwp .sbtodo label.done span{text-decoration:line-through;opacity:.7}
+.pwp .sbtt{font-weight:800;color:#0B5560}
+.pwp .sbtodo label{font-size:10.5pt;padding:.8mm 2mm;grid-template-columns:5mm minmax(0,1fr);border-radius:1.5mm;break-inside:avoid}
+.pwp .sbtodo label input{width:3.6mm;height:3.6mm}
 }
 }
 /* v79 – calculated single-value boxes centred */
@@ -1176,13 +1226,13 @@ table.sheet tr.grp>*{letter-spacing:.08em}
   body.pround #main>*:not(#rwrap){display:none!important}
   body.pround #main,body.pround #rwrap{display:block!important;margin:0!important;padding:0!important;max-width:none!important}
   body.pround #printout{display:none!important}
-  body.pround .rpg{display:block!important;position:relative;width:279mm;height:192mm;overflow:hidden;break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid}
+  body.pround .rpg{display:block!important;position:relative;width:279mm;height:192mm;padding:9mm 0 0 9mm;box-sizing:content-box;overflow:hidden;break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid}
   body.pround .rpg:last-child{break-after:auto;page-break-after:auto}
   body.pround .rp{transform:translateX(1.8mm) scale(.675)!important;transform-origin:top left!important;box-shadow:none;margin:0!important;break-after:auto!important;page-break-after:auto!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 }
 body.roundfile .rp{margin:0 auto 10mm;box-shadow:none}
 .rpg{display:contents}
-/* iPhone / iPad print portrait only (no @page size): the sheet is turned sideways to fill a portrait A4 page */
+/* iPhone / iPad (and Safari before 18.2) print portrait: the sheet is turned sideways to fill a portrait A4 page */
 @media print{
   body.pround.rrot .rpg{width:192mm!important;height:279mm!important}
   body.pround.rrot .rp{transform:translate(192mm,1.8mm) rotate(90deg) scale(.675)!important}
@@ -1315,6 +1365,104 @@ body.pround.rrot .rpg .rp.rph2{transform:translate(192mm,2.2mm) rotate(90deg) sc
 .rct td>.rcl>.rst{display:block;margin-bottom:1mm}
 .rct td>.rcl>.rnm{display:block;margin-bottom:1mm}.rct td>.rcl>.rnm+ul{font-size:.9em}
 .rpp .rnmb{max-width:175mm}
+/* ===== v194: Patient sheet – the unit's paper form, filled from the app (A4 portrait, one page per baby) ===== */
+.pswrap{padding:6px 0 20px}
+.psbar{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:calc(210mm * var(--pz,1));margin:0 auto 6px;font-weight:800;color:var(--muted)}
+.pspg{width:200mm;height:287mm;padding:5mm;box-sizing:content-box;background:#fff;margin:0 auto 18px;box-shadow:0 1px 8px rgba(0,0,0,.18);overflow:hidden;zoom:var(--pz,1);color:#111}
+.ps{width:200mm;height:287mm;display:flex;flex-direction:column;border:.4mm solid #3f7fbf;font:10pt/1.2 -apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact;box-sizing:border-box}
+.ps *{box-sizing:border-box}
+.ps .prow{display:flex;min-height:0}
+.ps .pcol{display:flex;flex-direction:column;min-width:0}
+.ps .pc{position:relative;overflow:hidden;contain:paint;padding:.5mm 1mm;border-right:.2mm solid #b9c3cc;border-bottom:.2mm solid #b9c3cc;min-width:0;min-height:0}
+.ps .ln{margin:0 0 .45mm}.ps .ln .sp{display:inline-block;width:3mm}.ps small{font-size:.85em;color:#444}
+.ps .pv{overflow-wrap:anywhere}
+.ps .pk{font-weight:800;color:#0b2540}
+.ps .pc.ctr .pv{text-align:center}
+.ps ul.pl{margin:0;padding:0 0 0 3mm}.ps ul.pl li{margin:0 0 .3mm}
+.ps .cols2 ul.pl{columns:2;column-gap:4mm}.ps .cols2 ul.pl li{break-inside:avoid}
+.ps .plab .pover::after,.ps .pgas .pover::after,.ps .pbga .pover::after,.ps .ptpn .pover::after{content:"…";font-size:8pt;right:.4mm;bottom:0;padding:0 .3mm}
+.ps .pover::after{content:"… more in app";position:absolute;right:.6mm;bottom:.2mm;font-size:7pt;color:#a33;background:#fff;padding:0 .6mm}
+/* top line */
+.ps .ptop{height:9mm;align-items:center;border-bottom:.4mm solid #3f7fbf;padding:0 2mm;gap:3mm;font-family:Georgia,"Times New Roman",serif}
+.ps .ptop .pt{font-size:13pt;font-weight:700;color:#0b2540;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ps .ptop .pt b{font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;font-weight:700;color:#000}
+.ps .ptop .pnm{flex:1 1 auto;min-width:0}.ps .ptop .pid{flex:0 0 auto}.ps .ptop .pcsr{flex:0 0 auto;display:flex;gap:3.5mm}
+.ps .pstat{font:800 8pt/1 -apple-system,Arial,sans-serif;padding:1mm 1.6mm;border-radius:1mm;letter-spacing:.04em;border:.3mm solid}
+.ps .pstat.s1{color:#1f6b3a;border-color:#1f6b3a}.ps .pstat.s2{color:#8a5a00;border-color:#c98a00}.ps .pstat.s3{color:#fff;background:#b42318;border-color:#b42318}
+/* maternal block */
+.ps .pmat{height:51mm;border-bottom:.45mm solid #b23a3a}
+.ps .pmg{width:115mm;display:grid;grid-template-columns:28mm 31mm 17mm 39mm;grid-template-rows:repeat(4,minmax(0,7.2mm)) minmax(0,7.6mm) minmax(0,6.4mm) minmax(0,1fr);border-right:.3mm solid #b9c3cc;font-size:9pt}
+.ps .pmg .pc{padding:.2mm 1mm;line-height:1.08}
+.ps .pbga{width:44mm;display:grid;grid-template-columns:10.5mm 11.2mm 11.2mm 11.1mm;grid-template-rows:6mm repeat(6,minmax(0,5.1mm)) minmax(0,1fr);border-right:.3mm solid #b9c3cc;font-size:9pt}
+.ps .pbga .pc{padding:.3mm .5mm;display:flex;align-items:center;justify-content:center}.ps .pbga .pc .pv{text-align:center;width:100%}
+.ps .pbga .pl1{justify-content:flex-start;color:#a3261f;font:700 8.5pt/1 Georgia,serif;background:#fff}
+.ps .pbga .hd{font-weight:800;font-size:8.5pt}
+.ps .hbga{background:#e2382f;color:#fff;font:800 8.5pt/1 Georgia,serif}
+.ps .hcord{background:#f6e3da}.ps .hadm{background:#dde7f5}
+.ps .ccord{background:#fbf1ec}.ps .cadm{background:#e9f0fa}
+.ps .papg{grid-column:1/-1;border:.45mm solid #f0a541!important;justify-content:flex-start!important;padding:.4mm 1mm!important}
+.ps .papg .pv{text-align:left!important}.ps .papg .pk{color:#a3261f;font-family:Georgia,serif}
+.ps .pday1{flex:1 1 auto;display:flex;flex-direction:column}
+.ps .pday1 .h{align-self:flex-start;background:#7a2a8c;color:#fff;font:800 8.5pt/1 Georgia,serif;padding:1mm 1.6mm;margin:.6mm 1mm 0}
+.ps .pday1 .pc{flex:1 1 auto;border:0}
+/* baby id rows */
+.ps .pidr{height:12mm;font-size:10pt;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;border-bottom:.45mm solid #b23a3a}
+.ps .pidr .pc{padding:.4mm 1mm;display:flex;align-items:center}
+/* main */
+.ps .pmain{flex:1 1 auto;min-height:0}
+.ps .pleft{width:62mm;flex:0 0 auto;border-right:.45mm solid #3f7fbf}
+.ps .pleft .pbx{border-bottom:.45mm solid #f0a541;display:flex;flex-direction:column;min-height:0}
+.ps .ph{font:700 12pt/1 Georgia,"Times New Roman",serif;color:#2e8b3e;padding:1.2mm 1.2mm .6mm}
+.ps .pleft .pc{flex:1 1 auto;border:0;padding:.4mm 1.2mm 1mm}
+.ps .pright{flex:1 1 auto;min-width:0}
+.ps .pr{border-bottom:.45mm solid #f0a541;display:flex;min-height:0;overflow:hidden;flex:0 0 auto}
+.ps .pbx2{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;border-right:.3mm solid #b9c3cc}
+.ps .pbx2:last-child{border-right:0}
+.ps .pbx2[style*="width"]{flex:0 0 auto} /* v201: fixed boxes keep their width; the last box of a row takes the rest */
+.ps .pbx2>.pc{flex:1 1 auto;border:0}
+.ps .tag{align-self:flex-start;font:800 10pt/1 -apple-system,Arial,sans-serif;padding:.9mm 1.4mm;margin:.6mm 0 0 .6mm}
+.ps .t-resp{background:#0c22d6;color:#fff}.ps .t-cvs{background:#e2382f;color:#fff}.ps .t-abd{background:#7ee05a;color:#fff}.ps .t-ren{background:#fff35a;color:#111}.ps .t-tpn{background:#a8231d;color:#fff}.ps .t-cns{background:#0b2a66;color:#fff}.ps .t-sep{background:#5b2c83;color:#fff}
+.ps .lbl{font-weight:800;font-size:.9em;color:#2b5a8c;letter-spacing:.02em}
+.ps .lbl.r{color:#a3261f}
+.ps .kv{display:grid;grid-template-columns:auto 1fr;column-gap:1.4mm;row-gap:.5mm;align-items:baseline}
+.ps .kv>.lbl{white-space:nowrap}
+/* gas time table */
+.ps .pgas{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:13mm repeat(3,minmax(0,1fr));grid-template-rows:8mm repeat(6,minmax(0,1fr)) minmax(0,9.5mm);font-size:9.5pt}
+.ps .pgas .pc,.ps .plab .pc,.ps .pbga .pc,.ps .ptpn .pc{line-height:1.08}
+.ps .plab .pc:not(.wide) .pv,.ps .pbga .pc .pv,.ps .ptpn .pc .pv{line-height:1.02}
+.ps .plab .wide.pover::after{content:none}
+.ps .pgas .pc{padding:.2mm .4mm;display:flex;align-items:center;justify-content:center}.ps .pgas .pc .pv{text-align:center;width:100%}
+.ps .pgas .gl{justify-content:flex-start;background:#fff;color:#a3261f;font:700 8.5pt/1 Georgia,serif;border-right:.3mm solid #b23a3a}
+.ps .pgas .gh{background:#e2382f;color:#fff;font:700 8.5pt/1 Georgia,serif}
+.ps .pgas .gt{background:#fff;font-size:8.5pt;line-height:1.15;font-weight:700}.ps .pgas .gt .pv{white-space:nowrap}
+.ps .pgas .gv{background:#e6edf7}
+.ps .pgas .ga{background:#fff;font-size:8.5pt;line-height:1.1;align-items:flex-start}
+/* TPN */
+.ps .ptpn{display:grid;grid-template-columns:11mm minmax(0,1fr);grid-auto-rows:minmax(0,1fr);min-height:0;font-size:9pt}
+.ps .ptpn .pc{padding:0 .8mm;display:flex;align-items:center;line-height:1.1}
+.ps .tagrow{display:flex;align-items:flex-end;gap:1.2mm;min-width:0}.ps .tagrow .tsub{font-size:8pt;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-bottom:.3mm}
+.ps .ptpn .tl{background:#eef6e7;color:#1d5a2a;font-weight:800;font-size:8.5pt}
+/* labs */
+.ps .plab{flex:1 1 auto;min-height:0;display:grid;grid-auto-rows:minmax(0,1fr);font-size:9pt}
+.ps .plab .pc{padding:.1mm .4mm;display:flex;align-items:center;justify-content:center}.ps .plab .pc .pv{text-align:center;width:100%}
+.ps .plab .ll{justify-content:flex-start;font-weight:800;font-size:8pt}.ps .plab .ll .pv{text-align:left}
+.ps .plab .dh{background:#2f5a2a;color:#fff;font-weight:800;font-size:9pt;justify-content:flex-start}
+.ps .plab .dd{background:#e9f3e2;font-weight:700;font-size:9pt}
+.ps .plab .wide{justify-content:flex-start;align-items:flex-start}.ps .plab .wide .pv{text-align:left;font-size:8pt;line-height:1.1}
+.ps .c-b{background:#d7e8f8}.ps .c-r{background:#f6dcd1;color:#a3261f}.ps .c-p{background:#e6d7ef;color:#5b2c83}.ps .c-y{background:#fff8c6}.ps .c-c{background:#d4f1f3}.ps .c-g{background:#fff35a}
+.ps .phi{color:#b42318;font-weight:800}
+/* meds + plan */
+.ps .pmed .h{font:800 9.5pt/1 -apple-system,Arial,sans-serif;color:#0b2540;padding:1mm 1.2mm .4mm}
+.ps .pplan{height:21mm;border-top:.45mm solid #b23a3a;display:flex;flex-direction:column}
+.ps .pplan .h{font:800 9.5pt/1 -apple-system,Arial,sans-serif;color:#0b2540;padding:1mm 1.2mm .4mm}
+.ps .pplan .pc{flex:1 1 auto;border:0}
+@media print{
+  body.pround .pspg{display:block!important;zoom:1!important;box-shadow:none!important;margin:0!important;width:200mm;height:287mm;padding:5mm 0 0 5mm!important;box-sizing:content-box;overflow:hidden;break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid}
+  body.pround .pspg:last-child{break-after:auto;page-break-after:auto}
+  body.pround .pswrap{padding:0!important}
+  body.pround .psbar,body.pround .pspg.psoff{display:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -1781,8 +1929,13 @@ function nbsCalc(b){const f=b.f,s1=(b.nbs||[]).find(x=>x.d),d1=s1?s1.d:"",h=hrsF
   return{h,w}}
 const nh3Txt=v=>v==null?"":v>=200?"very high – urgent metabolic advice (dialysis may be needed)":v>100?"high (> 100)":"";
 const metLine=f=>metOn(f)?[f.iem,f.iemdx,num(f.nh3)!=null&&`NH3 ${f.nh3}${num(f.nh3)>100?" ⚠":""}`,num(f.lact)!=null&&`lactate ${f.lact}`,f.ket&&`ketones ${f.ket}`,f.metcrit&&`critical sample ${f.metcrit}`].filter(Boolean).join(", "):"";
-const milkOf=f=>MILK[f.feed]||(f.feed==="Other"&&num(f.feedk)!=null?{k:num(f.feedk),c:num(f.feedc)??0}:null);
-const feedName=f=>f.feed==="Other"&&(f.feedo||"").trim()?f.feedo.trim():f.feed||"";
+const isMix=f=>f.feed==="Mixed feeds";
+const otherMilk=f=>num(f.feedk)!=null?{k:num(f.feedk),c:num(f.feedc)??0}:null;
+const mixP=f=>{const p=num(f.mx1p);return p!=null&&p>=0&&p<=100?p:50};   // share of milk 1 (%), blank = half and half
+const mixMilk=f=>{const a=MILK[f.mx1==="Breastfeeding"?"EBM":f.mx1],b=f.mx2==="Other formula"?otherMilk(f):MILK[f.mx2];if(!a||!b)return null;const p=mixP(f)/100;return{k:Math.round(a.k*p+b.k*(1-p)),c:Math.round((a.c*p+b.c*(1-p))*10)/10}};
+const milkOf=f=>isMix(f)?mixMilk(f):MILK[f.feed]||(f.feed==="Other"?otherMilk(f):null);
+const feedName=f=>{if(isMix(f)){const p=mixP(f),m2=f.mx2==="Other formula"&&(f.feedo||"").trim()?f.feedo.trim():f.mx2||"formula";return `${f.mx1||"EBM"} ${p}% + ${m2} ${100-p}%`+(f.mxw?` (${f.mxw.toLowerCase()})`:"")}
+  return f.feed==="Other"&&(f.feedo||"").trim()?f.feedo.trim():f.feed||""};
 // ---- Cooling eligibility check (AAP clinical report 2026 – Zanelli et al., Pediatrics e2025073627; trial criteria NICHD, Shankaran 2005) ----
 const CE_CAT=[["ce_loc","Level of consciousness",["Normal / hyperalert","Moderate – lethargic","Severe – stupor / coma"]],
  ["ce_act","Spontaneous activity",["Normal","Moderate – decreased activity","Severe – no activity"]],
@@ -2319,7 +2472,7 @@ function surfRef(f){const n=+f.surf||0,d=range(4).filter(i=>i<=n).map(i=>String(
   return d.length?d[d.length-1]:f.surfSet||String(f.admdt||"").slice(0,10)||f.dob||""}
 const surfPast=(f,b)=>{if(!(+f.surf>0))return false;const r=surfRef(f);return !!r&&r<today()&&!(b&&b.surfOpen===today())};
 const ABDO=["","Soft, non-tender","Mildly distended","Distended","Tender","Discoloured"],NECO=["","No NEC","Stage IA – suspected","Stage IB – suspected","Stage IIA – definite, mild","Stage IIB – definite, moderate","Stage IIIA – advanced, bowel intact","Stage IIIB – advanced, perforated"],VOMO=["","None","Occasional","Frequent","Bilious"];
-const FTYPES=["","TPN","Numeta G13%E","Numeta G16%E","Dextrose + electrolytes + Aminoplasmin","Dextrose + Aminoplasmin","Dextrose + electrolytes","Dextrose only","Normal saline","Other"],FEEDS=["","EBM","Donor milk","EBM + fortifier","Donor + fortifier","Preterm formula","Term formula","Other"],FROUTES=["","OG / NG","Oral","Cup feeds","Teat feeds","Mixed","Continuous","Transpyloric","Gastrostomy (G-tube)"];
+const FTYPES=["","TPN","Numeta G13%E","Numeta G16%E","Dextrose + electrolytes + Aminoplasmin","Dextrose + Aminoplasmin","Dextrose + electrolytes","Dextrose only","Normal saline","Other"],FEEDS=["","EBM","Donor milk","EBM + fortifier","Donor + fortifier","Preterm formula","Term formula","Mixed feeds","Other"],MIX1=["","EBM","EBM + fortifier","Donor milk","Donor + fortifier","Breastfeeding"],MIX2=["","Preterm formula","Term formula","Other formula"],MIXW=["","Alternate feeds","Mixed in each feed","Breastfeeding + formula top-up","Formula when EBM runs out"],FROUTES=["","OG / NG","Oral","Cup feeds","Teat feeds","Mixed","Continuous","Transpyloric","Gastrostomy (G-tube)"];
 const SECTIONS=[
  {t:"Patient",tab:"background",f:[
   R(F("name","Na&#8203;me","text",{g:2,mw:120}),F("mrn","I&#8203;D","text",{g:1.3,mw:90}),F("sex","Sex","sel",{o:["","M","F","DSD"],mw:70})),
@@ -2643,9 +2796,13 @@ const SECTIONS=[
     F("ff","Frequency","sel",{o:b=>ffOpts(b.f.ff),show:f=>!isNPO(f),g:1.2,mw:130}),
     F("CALC_troph","Trophic","calc",{empty:"needs volume, frequency, weight",show:isTroph,g:.9,mw:120}),
     F("CALC_npo","NPO","calc",{empty:"",show:isNPO,g:.9,mw:120})),
-  F("CHG_f2","","chgp",{lc:"flog",keys:["fmlkg","feed","route","ff"]}),
-  F("feedo","Other feed / special formula","dl",{dl:"milks",show:f=>!isNPO(f)&&f.feed==="Other",ph:"choose or type",wide:true}),
-  R(F("feedk","kcal / 100 ml","num",{show:f=>!isNPO(f)&&f.feed==="Other",ph:"from the tin",mw:100}),F("feedc","Carbs g / 100 ml","num",{show:f=>!isNPO(f)&&f.feed==="Other",ph:"from the tin",mw:100})),
+  F("CHG_f2","","chgp",{lc:"flog",keys:["fmlkg","feed","route","ff","mx1","mx1p","mx2","mxw"]}),
+  // v198: mixed feeds – e.g. EBM + preterm formula; calories and carbs are mixed by the share of each milk
+  R(F("mx1","Milk 1","sel",{o:MIX1,show:f=>!isNPO(f)&&isMix(f),g:1.1,mw:130}),F("mx1p","Share of milk 1","num",{u:"%",ph:"50",show:f=>!isNPO(f)&&isMix(f),g:.7,mw:100}),
+    F("mx2","Milk 2","sel",{o:MIX2,show:f=>!isNPO(f)&&isMix(f),g:1.1,mw:130}),F("mxw","How given","sel",{o:MIXW,show:f=>!isNPO(f)&&isMix(f),g:1.3,mw:150})),
+  F("CALC_mix","Mixed feed","calc",{empty:"choose milk 1 and milk 2",show:f=>!isNPO(f)&&isMix(f),wide:true}),
+  F("feedo","Other feed / special formula","dl",{dl:"milks",show:f=>!isNPO(f)&&(f.feed==="Other"||isMix(f)&&f.mx2==="Other formula"),ph:"choose or type",wide:true}),
+  R(F("feedk","kcal / 100 ml","num",{show:f=>!isNPO(f)&&(f.feed==="Other"||isMix(f)&&f.mx2==="Other formula"),ph:"from the tin",mw:100}),F("feedc","Carbs g / 100 ml","num",{show:f=>!isNPO(f)&&(f.feed==="Other"||isMix(f)&&f.mx2==="Other formula"),ph:"from the tin",mw:100})),
   H("Totals"),
   F("CALC_gir","GIR from IVF","calc",{empty:"needs IVF + dextrose %"}),F("CALC_egir","Glucose from feeds","calc",{empty:"needs feeds + milk type"}),F("CALC_tgir","Total glucose","calc",{empty:"—"}),F("CALC_kiv","Calories from IVF","calc",{empty:"needs IVF"}),F("CALC_ken","Calories from feeds","calc",{empty:"needs feeds + milk type"}),F("CALC_kcal","Total calories","calc",{empty:"—"}),
   H("Urine output & fluid balance"),
@@ -3322,7 +3479,7 @@ function wchkInit(b){const w=Math.round((calc(b).wt||0)*1000);if(!w)return;DCHK.
 function invDates(b){(b.inv||[]).forEach(c=>{if(c.d||!c.t)return;const m=/^\s*(\d{1,2}\/\d{1,2})(?:\/\d{2,4})?(?:\s+(\d{1,2}):(\d{2})\s*([AP]M)?)?/i.exec(String(c.t));if(!m)return;const d=dm2iso(m[1]);if(!d)return;c.d=d;
   if(m[2]){let h=+m[2];if(m[4])h=h%12+(/PM/i.test(m[4])?12:0);c.tm=pad(h)+":"+m[3]}})}
 function render(){queueAlign();S.babies&&S.babies.forEach(caffMove);S.babies&&S.babies.forEach(invDates);S.babies&&S.babies.forEach(wchkInit);S.babies&&S.babies.forEach(gasGluSync);S.babies&&S.babies.forEach(labGluSync);S.babies&&S.babies.forEach(rfMedSync);
-  if(S.view==="attn")S.view=null;if(S.view&&!stations().some(([k])=>k===String(S.view).replace(/^round:/,"")))S.view=null;
+  if(S.view==="attn")S.view=null;if(S.view&&String(S.view).startsWith("sheet:")){const id=S.view.slice(6);S.view=null;if(S.babies.some(x=>x.id===id))S.cur=id}else if(S.view&&!stations().some(([k])=>k===String(S.view).replace(/^round:/,"")))S.view=null;
   renderBeds();
   if(S.view&&String(S.view).startsWith("round:"))return renderRound();
   if(S.view)return renderWP();
@@ -3901,12 +4058,13 @@ function refresh(){queueAlign();
   {const t=topThr(b),hb=latestHb(b);setCalc("CALC_top",!t?null:
     `<div class="vchips">${vbox("Restrictive – transfuse if Hb below",`${t.thr} g/L (${t.thr/10} g/dL)`,"","calc")}${vbox("Liberal – transfuse if Hb below",`${t.lib} g/L (${t.lib/10} g/dL)`,"","calc")}${hb?vbox("Latest Hb"+(hb.t?" · "+esc(hb.t):""),hb.raw,"",hb.v<t.thr?"hi":hb.v<t.lib?"warn":""):""}${hb?(d=>vbox("PRBC transfusion",d.l,"",d.c))(topDec(t,hb)):""}</div>`+
     bullets([`week ${t.wk===2?"≥ 3":t.wk+1} of life (day ${t.dol}) · ${t.resUnknown?"respiratory support not set – threshold shown is WITH support":t.rs?"on respiratory support":"no respiratory support"}`,!hb&&"no Hb in the lab table yet",t.pma>=36&&"PMA ≥ 36 wk – TOP thresholds were used until 36 wk PMA"].filter(Boolean)))}
-  setCalc("CALC_egir",c.egir!=null?r1(c.egir)+" mg/kg/min"+(mk&&c.egir?` <small>${esc(feedName(f))}: ${mk.c} g carbs/100 ml</small>`:isNPO(f)?" <small>NPO</small>":""):null);
+  setCalc("CALC_egir",c.egir!=null?r1(c.egir)+" mg/kg/min"+(mk&&c.egir?` <small>${esc(isMix(f)?"mixed feed":feedName(f))}: ${mk.c} g carbs/100 ml</small>`:isNPO(f)?" <small>NPO</small>":""):null);
   setCalc("CALC_tgir",c.tgir!=null?r1(c.tgir)+" mg/kg/min":null);
   setCalc("CALC_kiv",c.kIV!=null?Math.round(c.kIV)+` kcal/kg/d <small>dextrose ${Math.round((c.ivDex||0)*3.4)}${c.kAA?` · protein ${Math.round(c.kAA)}`:""}${c.kLip?` · lipid ${Math.round(c.kLip)}`:""}</small>`:null);
-  setCalc("CALC_ken",c.kEN!=null?Math.round(c.kEN)+" kcal/kg/d"+(mk&&c.kEN?` <small>${esc(feedName(f))}: ${mk.k} kcal/100 ml</small>`:isNPO(f)?" <small>NPO</small>":""):null);
+  setCalc("CALC_ken",c.kEN!=null?Math.round(c.kEN)+" kcal/kg/d"+(mk&&c.kEN?` <small>${esc(isMix(f)?"mixed feed":feedName(f))}: ${mk.k} kcal/100 ml</small>`:isNPO(f)?" <small>NPO</small>":""):null);
   setCalc("CALC_kcal",c.kcal!=null?Math.round(c.kcal)+" kcal/kg/d":null);
-  document.querySelectorAll("[data-milk]").forEach(r=>r.classList.toggle("on",r.dataset.milk===f.feed));
+  document.querySelectorAll("[data-milk]").forEach(r=>r.classList.toggle("on",r.dataset.milk===f.feed||isMix(f)&&(r.dataset.milk===(f.mx1==="Breastfeeding"?"EBM":f.mx1)||r.dataset.milk===f.mx2)));
+  if(isMix(f)){const mm=mixMilk(f),p=mixP(f),ml=num(f.fmlkg);setCalc("CALC_mix",mm?`${esc(feedName(f))} → <b>${mm.k} kcal</b> · ${mm.c} g carbs per 100 ml`+(ml!=null?` <small>≈ ${Math.round(ml*p/100)} ml/kg/d milk 1 + ${Math.round(ml*(100-p)/100)} ml/kg/d milk 2</small>`:""):null)}
   setCalc("CALC_cool",c.coolH!=null?(f.cool==="Cooling"?`Hour ${Math.max(0,Math.floor(c.coolH))} `:"")+`<small>rewarm due ${c.rewarm}</small>`:null);
   setCalc("CALC_bal",c.bal!=null?balStr(c)+` <small>in ${Math.round(c.bIn)} − out ${Math.round(c.bOut)} ml (urine ${Math.round(c.uopMl)}${c.loss?" + losses "+Math.round(c.loss):""}); insensible loss not counted</small>`:null);
   setCalc("CALC_pda",pdaMed(f)&&f.pdast?esc(pdaDay(f)):null);
@@ -3965,7 +4123,7 @@ function refresh(){queueAlign();
   document.querySelectorAll(".jump [data-jump]").forEach(x=>x.classList.toggle("chg",chgToday(b,x.dataset.jump)));
   STALE.forEach(k=>{const el=document.getElementById("f_"+k);if(!el)return;const fd=el.closest(".fld");if(!fd)return;const n=staleDays(b,k);fd.classList.toggle("stale",n>0);
     let t=fd.querySelector(".oldtag");if(n>0){if(!t){t=document.createElement("span");t.className="oldtag";(fd.querySelector("label,.lbl")||fd).appendChild(t)}t.textContent=n===1?"yesterday":n+" d old"}else if(t)t.remove()});
-  {const t=handover(b);$("#hoText").value=t.replace(/\u2063/g,"");renderSBAR(t)}
+  {const t=handover(b);$("#hoText").value=t.replace(/\u2063/g,"");const el=$("#hoSecs");if(el)el.innerHTML=sbarCard(b,{copy:true,head:true})}
   fitSel();
 }
 // v153: a drop-down box is never narrower than its chosen text (the row wraps instead of cutting the words)
@@ -4123,7 +4281,7 @@ const rdKS=(k,v,cls)=>v==null||v===""||v===false?"":`<div class="rks"><span clas
 // (a date with no sheet of its own shows the last earlier sheet: weight is then left out, fluids show the last entered day)
 const rdLastSheet=(b,T,k)=>{const D=b.days||{};const d=Object.keys(D).filter(x=>x<=T).sort().reverse().find(x=>String((D[x].f||{})[k]||"").trim());return d?{d,f:D[d].f}:null};
 const rdTfi=g=>{const t=num(g.tot);if(t!=null)return t;const i=num(g.ivf),fe=isNPO(g)?0:num(g.fmlkg);return i!=null||fe!=null?(i||0)+(fe||0):null};
-const rdFlu=(g,tfi,npo)=>{const ivfT=[g.ftype,g.dex&&!isNum(g)?"D"+g.dex+"%":""].filter(Boolean).join(" "),milk=isNPO(g)?"":(g.feed==="Other"?g.feedo:g.feed)||"";
+const rdFlu=(g,tfi,npo)=>{const ivfT=[g.ftype,g.dex&&!isNum(g)?"D"+g.dex+"%":""].filter(Boolean).join(" "),milk=isNPO(g)?"":feedName(g);
   const feedL=isNPO(g)?`<b class="dn">NPO${npo?" – day "+npo:""}</b>`:isTroph(g)?RD(feedTxt(g)+(milk?" · "+milk:"")+(g.route?" · "+g.route:"")):g.fmlkg?RD(`${g.fmlkg} ml/kg/d${g.ff?ffStr(g.ff):""}${milk?" · "+milk:""}${g.route?" · "+g.route:""}`):"";
   return rdKS("Total intake",tfi!=null?Math.round(tfi)+" ml/kg/d":"")+rdKS("IVF",g.ivf?RD(g.ivf+" ml/kg/d"+(ivfT?" · "+ivfT:"")):"")+rdKS("Feeds",feedL)+rdKS("UOP",num(g.uop)!=null?RD(g.uop)+" ml/kg/h":"")};
 // was anything entered for date T? (typed that day, or the sheet differs from the last earlier sheet – a copied / borrowed sheet does not)
@@ -4212,7 +4370,7 @@ function rdPatient(b,st,pg,total){const f=b.f,c=calc(b),ch=wtChg(b),G=lastGasN(b
     <div class="rblk h86 k-flu"><span class="rtag">FLUIDS · RENAL · FEEDS</span>
       <div class="rr h19">${rbx("TFI (ml/kg/d)",num(c.tot)!=null?RD(Math.round(c.tot)):RD(f.tot||""),"w25")}${rbx("IVF AMOUNT",f.ivf?RD(f.ivf+" ml/kg/d"+(c.rate!=null?" ("+r1(c.rate)+" ml/h)":"")):"","w75")}</div>
       <div class="rr h20">${rbx("IVF TYPE",RD(ivfType),"w100")}</div>
-      <div class="rr h19">${rbx("FEED TYPE",RD(isNPO(f)?"NPO":(f.feed==="Other"?f.feedo:f.feed)||""),"w40")}${rbx("ROUTE",RD(isNPO(f)?"":f.route||""),"w28")}${rbx("AMOUNT / FREQ.",RD(feedAmt),"w32")}</div>
+      <div class="rr h19">${rbx("FEED TYPE",RD(isNPO(f)?"NPO":feedName(f)),"w40")}${rbx("ROUTE",RD(isNPO(f)?"":f.route||""),"w28")}${rbx("AMOUNT / FREQ.",RD(feedAmt),"w32")}</div>
       <div class="rr h19">${[0,1,2].map(i=>rbx("BS "+(i+1),glus[i]?RD(glus[i].v+" ("+fmtDT(glus[i].d)+")"):"","w20")).join("")}${rbx("UOP (ml/kg/h)",RD(f.uop||""),"w40")}</div></div>
     <div class="rblk h44 k-abd"><span class="rtag">ABDOMEN</span>
       <div class="rr h19">${rbx("ASPIRATE / GIRTH",RD([f.aspy==="Yes"?[f.asp&&f.asp+" ml",f.aspc].filter(Boolean).join(" "):f.aspy==="No"?"No aspirate":"",f.girth&&"girth "+f.girth+" cm"].filter(Boolean).join(" · ")),"w50")}${rbx("VOMITING",RD(f.vom||""),"w50")}</div>
@@ -4224,6 +4382,141 @@ function rdPatient(b,st,pg,total){const f=b.f,c=calc(b),ch=wtChg(b),G=lastGasN(b
   const two=(h,k)=>{const i=h.search(new RegExp('<div class="rblk [^"]*'+k));return `<div class="rcol">${h.slice(0,i)}</div><div class="rcol">${h.slice(i)}</div>`};
   return [`<section class="rp rpp rph2">${hdr(1,true)}<div class="rcols">${two(left,"k-cvs")}</div>${ftr(pg)}</section>`,
           `<section class="rp rpp rph2">${hdr(2,false)}<div class="rcols">${two(right,"k-inv")}</div>${ftr(pg+1)}</section>`]}
+// ===== v194: Patient sheet – the unit's paper form, filled with the latest data from Background, Today and Results =====
+// One A4 portrait page per baby. Used by the Daily round (one page per baby of the station) and by "Patient sheet" on each baby.
+const PS_T=x=>esc(x==null?"":String(x));
+const psL=a=>{a=(a||[]).map(x=>String(x||"").trim()).filter(Boolean);return a.length?`<ul class="pl">${a.map(x=>`<li>${PS_T(x)}</li>`).join("")}</ul>`:""};
+const psC=(html,cls,st)=>`<div class="pc${cls?" "+cls:""}"${st?` style="${st}"`:""}><div class="pv">${html||""}</div></div>`;
+const psK=(l,v,red)=>`<div class="ln"><span class="lbl${red?" r":""}">${l}</span> ${v||""}</div>`;
+const psK2=(a,b)=>`<div class="ln">${[a,b].filter(x=>x&&x[1]).map(([l,v])=>`<span class="lbl">${l}</span> ${v}`).join(`<span class="sp"></span>`)||`<span class="lbl">${a[0]}</span>`}</div>`;
+const psD5=d=>d?dmy(String(d).slice(0,10)).slice(0,5):"";
+const psLabCols=(b,keys,n)=>{const C=(b.inv||[]).map((c,i)=>({c,i})).filter(({c})=>keys.some(k=>String(c[k]??"").trim()!==""));
+  C.sort((p,q)=>((p.c.d||"")+(p.c.tm||"")).localeCompare((q.c.d||"")+(q.c.tm||""))||p.i-q.i);return C.slice(-n).map(x=>x.c)};
+const psColHd=c=>c.d?psD5(c.d):String(c.t||"").slice(0,5);
+const psLast=(b,k)=>{const C=psLabCols(b,[k],1);return C.length?{v:String(C[0][k]).trim(),d:psColHd(C[0])}:null};
+const psPair=(b,[l1,k1],[l2,k2])=>{const x=psLast(b,k1),y=psLast(b,k2),same=x&&y&&x.d===y.d,v=(z,showD)=>z?PS_T(z.v)+(showD?` <small>${PS_T(z.d)}</small>`:""):"";
+  return `<div class="ln"><span class="lbl">${l1}</span> ${v(x,!same)}<span class="sp"></span><span class="lbl">${l2}</span> ${v(y,true)}</div>`};
+const psLastT=(b,k,u)=>{const x=psLast(b,k);return x?`${PS_T(x.v)}${u?" "+u:""} <small>${PS_T(x.d)}</small>`:""};
+const psSter=f=>{if(!f.ster)return"";if(f.ster!=="Given")return f.ster;
+  const C=[1,2].map(i=>{const c=sterCourse(f,i);if(!c)return"";const r=(String(c.r||"").match(/Dexamethasone|Betamethasone|Hydrocortisone|Prednisolone/i)||[String(c.r||"").split(" ")[0]])[0].replace(/Dexamethasone/i,"Dexa").replace(/Betamethasone/i,"Beta");
+    const gap=String(c.gap||"").replace(/^last dose\s*/,"").replace(/\s*\(> 7 days\)/,"");
+    return `${i===2?"repeat ":""}${r}${c.n!=null?" ×"+c.n:""}${c.st?" "+c.st.replace(/^incomplete \((\d+) of (\d+) doses\)/,"incomplete $1/$2"):""}${gap?" ("+gap.replace(/ before birth/,"").replace(/ days/," d")+")":""}`}).filter(Boolean);
+  return C.join("; ")||"Given"};
+function psHTML(b0){const b=asOf(b0),f=b.f,c=calc(b),T=PS_T,j=(a,s)=>a.filter(Boolean).join(s||" · ");
+  const rm=String(bedShort(f.bedno)||"").replace(/^room\s*/i,"");
+  const stat={Stable:["s1","STABLE"],Watcher:["s2","WATCH"],Unstable:["s3","CRITICAL"]}[f.status];
+  // ---- mother & birth
+  const no=v=>v&&!/^(No|None|Unknown)$/i.test(v)?v:"";
+  const prom=f.prom==="Yes"?"Yes"+(f.promh?" "+f.promh+(f.promu==="d"?" d":" h"):""):f.prom||"";
+  const hvs=j([f.m_gbs&&("GBS "+String(f.m_gbs).replace(/^GBS\s*/i,"").replace(/Unknown \/ not done/i,"not done").toLowerCase()),hvsGrown(f)&&(f.hvs||"other organism")],", ");
+  const abx=j([f.iab&&f.iab!=="None"?String(f.iab).replace(/^Yes, /,"")+(f.iabd?" – "+f.iabd:""):f.iab,...(b.abcl||[]).filter(x=>(x.a||"").trim()).map(x=>x.a.trim()+(x.d?" "+psD5(x.d):""))],"; ");
+  const others=j([no(f.m_dm),no(f.m_htn),no(f.m_pre),f.m_ill_o,...items(f.an_oth),/^Yes/.test(f.consang||"")&&"Consanguinity ("+String(f.consang).replace(/^Yes – /,"")+")",...serPos(f)],"; ");
+  const dcc=j([f.dcc,f.umc&&f.umc!=="Not done"&&f.umc]);
+  const P=(r,cc,html,ex)=>psC(html,"",`grid-row:${r};grid-column:${cc}`+(ex?";"+ex:""));
+  const mg=v=>String(v||"").replace("Loading + maintenance","Loading + maint.").replace("Started – still running at birth","running at birth");
+  const mat=`<div class="pmg">
+    ${P(1,1,`<b class="pk">Age:</b> ${f.m_age?T(f.m_age)+" y":""}`)}${P(1,2,`<b class="pk">PROM:</b> ${T(prom)}`)}${P(1,3,`<b class="pk">TLC:</b> ${T(f.m_tlc)}`)}${P("1/3",4,`<b class="pk">Antibiotics:</b> ${T(abx)}`)}
+    ${P(2,1,`<b class="pk">Nationality:</b> ${T(f.m_nat)}`)}${P(2,2,`<b class="pk">HVS:</b> ${T(hvs)}`)}${P(2,3,`<b class="pk">Hb:</b> ${T(f.m_hb)}`)}
+    ${P(3,1,`<b class="pk">Bl. gp:</b> ${T(j([f.m_bg,f.m_ab&&/Positive|given/i.test(f.m_ab)&&f.m_ab]))}`)}${P(3,2,`<b class="pk">Urine:</b> ${T(j([f.ua,f.ucx&&"C/S "+f.ucx]))}`)}${P(3,3,`<b class="pk">PLT:</b> ${T(f.m_plt)}`)}${P("3/5",4,`<b class="pk">Steroids:</b> ${T(psSter(f))}`)}
+    ${P(4,1,`<b class="pk">Para:</b> ${T(paraStr(f))}`)}${P(4,2,`<b class="pk">Temp:</b> ${f.mtemp?T(f.mtemp)+" °C":""}`)}${P(4,3,`<b class="pk">CRP:</b> ${T(f.m_crp)}`)}
+    ${P(5,"1/4",`<b class="pk">Delivery:</b> ${T(j([f.mod,f.modi]," – "))}`)}${P(5,4,`<b class="pk">MgSO₄:</b> ${T(mg(no(f.mgso4)))}`)}
+    ${P(6,"1/4",`<b class="pk">CTG:</b> ${T(f.ctgd)}`)}${P(6,4,`<b class="pk">DCC:</b> ${T(dcc)}`)}
+    ${P(7,"1/5",`<b class="pk">Others:</b> ${T(j([others,multStr(f)],"; "))}`,"border-bottom:0")}</div>`;
+  const BG=[["ph","PH"],["pco2","PCO2"],["po2","PO2"],["hco3","HCO3"],["be","BE"],["lac","Lact."]];
+  const ap=[["1 min",f.ap1],["5 min",f.ap5],["10 min",f.ap10]].filter(x=>x[1]!=null&&x[1]!=="").map(x=>x[0]+" <b>"+T(x[1])+"</b>").join(" · ");
+  const bga=`<div class="pbga">${psC("BGA","hbga hd")}${psC("Cord","hcord hd","grid-column:2/4")}${psC("Adm.","hadm hd")}
+    ${BG.map(([k,l])=>psC(l,"pl1")+psC(T(f["bg_c1_"+k]),"ccord")+psC(T(f["bg_c2_"+k]),"ccord")+psC(T(f["bg_ad_"+k]),"cadm")).join("")}
+    ${psC(`<b class="pk">Apgar score</b> ${ap}`,"papg")}</div>`;
+  const course=[f.admdt&&"Admitted "+psD5(f.admdt)+(f.admfrom?" from "+String(f.admfrom).replace(/\s*\(.*\)$/,""):""),+f.surf>0&&"Surfactant ×"+f.surf,...sxL(b).slice(-2).map(x=>j([psD5(x.d),(x.a||"").trim()]," ")),txSum(b).length&&"Transfused: "+txSum(b).map(x=>`${x.p} ×${x.n}`).join(", ")].filter(Boolean).slice(0,4);
+  // ---- baby identity
+  const sex={M:"Male",F:"Female",DSD:"DSD"}[f.sex]||f.sex||"";
+  const idr=`<div class="pidr">${psC(`<b class="pk">DOB:</b> ${f.dob?T(dmy(f.dob)+(tobStr(f)?" "+tobStr(f):"")):""}`)}${psC(`<b class="pk">Date:</b> ${T(dmy(today()))}`)}${psC(`<b class="pk">CGA:</b> ${T(c.cga||"")}`)}${psC(`<b class="pk">B. Wt:</b> ${f.bw?T(f.bw)+" g":""}`,"","border-right:0")}
+    ${psC(`<b class="pk">GA:</b> ${T(c.ga||"")}`)}${psC(`<b class="pk">PND:</b> ${c.age!=null?T(c.age):""}`)}${psC(`<b class="pk">Sex:</b> ${T(sex)}`)}${psC(`<b class="pk">C. Wt:</b> ${f.cw?T(f.cw)+" g"+(f.cwd?" <small>("+psD5(f.cwd)+")</small>":""):""}`,"","border-right:0")}</div>`;
+  // ---- left column
+  const img=[...(b.img||[])].filter(x=>x&&(x.t||x.a)).sort((p,q)=>String(q.d||"").localeCompare(String(p.d||""))).slice(0,3).map(x=>j([psD5(x.d),x.t]," ")+(items(x.a).length?": "+items(x.a).join("; "):""));
+  const left=`<div class="pcol pleft">
+    <div class="pbx" style="flex:.85 1 0"><div class="ph">Diagnosis:</div>${psC(psL(items(f.dx)))}</div>
+    <div class="pbx" style="flex:.85 1 0"><div class="ph">Current Problem</div>${psC(psL(items(f.cprob)))}</div>
+    <div class="pbx" style="flex:1.3 1 0;border-bottom:0"><div class="ph">Imaging:</div>${psC(psL(img))}</div></div>`;
+  // ---- respiratory + gases
+  const sets=modeParams(f).filter(k=>f["rp_"+k]).map(k=>`${RP[k][0]} ${f["rp_"+k]}${k==="fio2"?"%":""}`);
+  const resp=`<div class="pbx2" style="width:56mm"><span class="tag t-resp">Resp</span>${psC(`<div class="lns">${psK("Mode:",T(f.resp))}${psK("Setting:",T(j(sets)))}${noStr(f)?psK("iNO:",T(noStr(f))):""}${psK("CXR:",T(items(f.cxr).slice(-1).join("; ")))}</div>`)}</div>`;
+  const G=[...lastGasN(b,3)].reverse();while(G.length<3)G.push(null);
+  const GR=[["ph","PH"],["pco2","PCO2"],["po2","PO2"],["hco3","HCO3"],["be","BE"],["lac","Lact."]];
+  const gas=`<div class="pbx2" style="flex:1 1 auto"><div class="pgas">${psC("Time","gh")}${G.map(g=>psC(g?T(g.d?psD5(g.d):String(g.t||"").slice(0,5))+"<br>"+T(g.tm?to12(g.tm):""):"","gt")).join("")}
+    ${GR.map(([k,l])=>psC(l,"gl")+G.map(g=>psC(g?T(g[k]||""):"","gv")).join("")).join("")}
+    ${psC("Action","gl")}${G.map(g=>psC(g?T(g.act||""):"","ga")).join("")}</div></div>`;
+  // ---- cardiovascular
+  const bp=bpSorted(b).slice(-1)[0];
+  const ino=[1,2,3].map(i=>String(f["ino"+i]||"").trim()?`${f["ino"+i]}${f["ino"+i+"d"]?" "+f["ino"+i+"d"]+" mcg/kg/min":""}${f["ino"+i+"st"]?" – D"+dayN(String(f["ino"+i+"st"]).slice(0,10)):""}`:"").filter(Boolean)
+    .concat((b.cvmeds||[]).filter(x=>(x.a||"").trim()).map(x=>medLabel(x)+(x.d?" – D"+dayN(x.d):"")));
+  const echoImg=[...(b.img||[])].filter(x=>x&&x.t==="Echo"&&(x.a||"").trim()).sort((p,q)=>String(p.d||"").localeCompare(String(q.d||""))).slice(-1).map(x=>psD5(x.d)+": "+items(x.a).join("; "));
+  const lines=(b.lines||[]).filter(x=>x.a&&!x.e&&!/ETT|tube|\bOG\b|\bNG\b|urinary|drain|stoma|chest/i.test(x.a)).map(x=>`${x.a} – ${lineDayTxt(x)}`);
+  const cvs=`<div class="pbx2" style="width:57mm"><span class="tag t-cvs">CVS</span>${psC(`<div class="lns">${psK("Bl. Pr:",bp?T(bpOne(bp))+(bp.d?" <small>("+T(fmtDT(bp.d))+")</small>":""):"")}${psK("Inotropes:",T(ino.join("; ")))}</div>`)}</div>
+    <div class="pbx2" style="flex:1 1 auto">${psC(`<div class="lns">${psK("ECHO Finding:",T((echoImg.length?echoImg:items(f.echo).slice(-1)).join("; ")),1)}${psK("PDA Course:",T(j([f.pda,f.pdasz&&f.pdasz+" mm",f.pdatx&&pdaTxStr(f)])),1)}${psK("Vascular Access:",T(lines.join("; ")))}</div>`)}</div>`;
+  // ---- abdomen, renal, TPN
+  const feedAmt=isNPO(f)?"NPO"+(npoDays(b)?" day "+npoDays(b):""):isTroph(f)?feedTxt(f):j([f.fmlkg&&f.fmlkg+" ml/kg/d",f.ff&&ffStr(f.ff).trim()]," ");
+  const abd=`<div class="pbx2" style="width:43mm"><span class="tag t-abd">ABD</span>${psC(`<div class="lns">${psK("Feeds Amount:",T(feedAmt))}${isNPO(f)?"":psK("Type:",T(feedName(f)))+psK("Route:",T(f.route||""))}${necStr(f)?psK("NEC:",T(necStr(f).replace(/^NEC\s*/,""))):""}${psK("AXR:",T(items(f.axr).slice(-1).join("; ")))}</div>`)}</div>`;
+  const glu=(b.glus||[]).filter(x=>num(x.v)!=null&&x.d).sort((p,q)=>p.d<q.d?-1:1).slice(-1)[0];
+  const gir=c.gir!=null?r1(c.gir):num(f.girt)!=null?f.girt:null;
+  const ren=`<div class="pbx2" style="width:51mm"><span class="tag t-ren">Renal</span>${psC(`<div class="lns">${psK2(["IV intake:",f.ivf?T(f.ivf):""],["Total:",num(c.tot)!=null?T(Math.round(c.tot)+" ml/kg/d"):T(f.tot||"")])}${psK("Output:",f.uop?T(f.uop+" ml/kg/h"):"")}${psPair(b,["Urea:","urea"],["Cr:","cr"])}${psPair(b,["Na:","na"],["K:","k"])}${psK2(["Bs:",glu?T(glu.v)+" <small>("+T(psD5(glu.d))+")</small>":""],["GIR:",gir!=null?T(gir):""])}</div>`)}</div>`;
+  const tpn=isTPN(f),TP=[["Prot.",tpn&&f.aa&&f.aa+" g/kg"],["Lipid",tpn&&f.lip&&f.lip+" g/kg"],["GIR",gir!=null&&gir],["Na",tpn&&f.tna],["K",tpn&&f.tk],["Po4",tpn&&f.tpo4],["Vol.",f.ivf&&f.ivf+" ml/kg"]];
+  const tpnH=`<div class="pbx2" style="flex:1 1 auto"><div class="tagrow"><span class="tag t-tpn">TPN/Dex.</span><span class="tsub">${T(j([f.ftype,f.dex&&!isNum(f)&&"D"+f.dex+"%"]))}</span></div><div class="ptpn" style="flex:1 1 auto">${TP.map(([l,v])=>psC(l,"tl")+psC(T(v||""))).join("")}</div></div>`;
+  // ---- CNS + sepsis
+  const cus=[...(b.img||[])].filter(x=>x&&x.t==="Cranial US"&&(x.a||"").trim()).sort((p,q)=>String(p.d||"").localeCompare(String(q.d||""))).slice(-1).map(x=>psD5(x.d)+": "+items(x.a).join("; "));
+  const cns=`<div class="pbx2" style="width:64mm"><span class="tag t-cns">CNS</span>${psC(`<div class="lns">${psK("Head US:",T((cus.length?cus:items(f.hus).slice(-1)).join("; ")))}${psK("Med:",T(j([[1,2,3].map(i=>f["ac"+i]).filter(Boolean).join("; "),no(f.seiz)&&"Seizures: "+f.seiz],"; ")))}</div>`)}</div>`;
+  const abxL=(b.abx||[]).filter(x=>(x.a||"").trim()).map(x=>medLabel(x)+(x.d?" – D"+dayN(x.d):""));
+  const sep=`<div class="pbx2" style="flex:1 1 auto"><span class="tag t-sep">Sepsis · Antibiotics</span>${psC(`<div class="lns">${psK("Status:",T(f.sep||""))}${psK("Antibiotics:",T(abxL.join("; ")))}</div>`)}</div>`;
+  // ---- labs
+  const T1=[["Tlc","tlc","c-b"],["Hb","hb","c-b"],["Plt","plt","c-b"],["Retics","retic","c-b"],["CRP","crp","c-r"],["PCT","pct","c-r"],["C/S","","c-r","cs"],["Swabs","","c-r","sw"],["Pt","pt","c-p"],["APTT","aptt","c-p"],["INR","inr","c-p"],["Fib","fib","c-p"]];
+  const T2=[["TSB","tsb","c-y"],["DSB","dsb","c-y"],["Alb","alb","c-y"],["ALT","alt","c-y"],["AST","ast","c-y"],["GGT","ggt","c-y"],["Alp","alp","c-c"],["Ca","ca","c-c"],["Mg","mg","c-c"],["Po4","po4","c-c"],["Vit D","vitd","c-c"],["PTH","pth","c-c"]];
+  const cu=(b.cults||[]).filter(x=>x&&(x.s||x.sw||x.o||x.st)),cTxt=x=>`${cultSite(x)||"Culture"}${x.d?" "+psD5(x.d):""}: ${x.o||x.st||"pending"}`;
+  const W={cs:cu.filter(x=>!isSwab(x)).slice(-2).map(cTxt).join("; "),sw:cu.filter(x=>isSwab(x)).slice(-2).map(cTxt).join("; ")};
+  const labT=(R,lw,rows)=>{const cols=psLabCols(b,R.map(r=>r[1]).filter(Boolean),3);while(cols.length<3)cols.push(null);
+    return `<div class="plab" style="grid-template-columns:${lw}mm repeat(3,minmax(0,1fr));grid-template-rows:${rows}">${psC("Date","dh")}${cols.map(x=>psC(x?T(psColHd(x)):"","dd")).join("")}
+      ${R.map(([l,k,cl,w])=>psC(l,"ll "+cl)+(w?psC(T(W[w]),"wide","grid-column:2/-1"):cols.map(x=>psC(x?T(x[k]??""):"")).join(""))).join("")}</div>`};
+  const mid=`<div class="plab" style="grid-template-columns:11mm 1fr;grid-template-rows:repeat(4,1fr) 8fr">${psC("Bl.gp","ll c-g")}${psC(T(j([f.bgp,f.m_bg&&"M: "+f.m_bg]," / ")))}${psC("DCT","ll c-g")}${psC(T(f.dct||""))}${psC("G6PD","ll c-g")}${psC(T(f.g6pd||""))}${psC("TG","ll c-g")}${psC(psLastT(b,"tg"))}${psC("","","grid-column:1/-1;border-bottom:0")}</div>`;
+  // ---- medications + plan
+  const cur=(b.meds||[]).filter(x=>(x.a||"").trim()).map(x=>medLabel(x)+(x.d?" – D"+dayN(x.d):""));
+  const prev=(b.prev||[]).filter(x=>(x.a||"").trim()).slice(-8).map(x=>x.a.trim()+(x.d||x.e?` (${j([psD5(x.d),psD5(x.e)],"–")})`:""));
+  const plan=[...(b.todos||[]).filter(t=>t.b&&!t.x).map(t=>"☐ "+t.b),...items(f.watch)];
+  return `<section class="ps" data-bid="${T(b0.id)}">
+    <div class="prow ptop"><span class="pt pnm">B/O: <b>${T(rdName(f))}</b></span>${stat?`<span class="pstat ${stat[0]}">${stat[1]}</span>`:""}<span class="pt pid">ID: <b>${T(f.mrn||"")}</b></span>
+      <span class="pt pcsr"><span>C: <b>${T(f.floor||"")}</b></span><span>S: <b>${T(f.station||"")}</b></span><span>R: <b>${T(rm)}</b></span></span></div>
+    <div class="prow pmat">${mat}${bga}<div class="pday1"><span class="h">NICU course:</span>${psC(psL(course))}</div></div>
+    ${idr}
+    <div class="prow pmain">${left}<div class="pcol pright">
+      <div class="pr" style="height:40mm">${resp}${gas}</div>
+      <div class="pr" style="height:26mm">${cvs}</div>
+      <div class="pr" style="height:30mm">${abd}${ren}${tpnH}</div>
+      <div class="pr" style="height:22mm">${cns}${sep}</div>
+      <div class="pr" style="height:52mm"><div class="pbx2" style="width:55mm">${labT(T1,12,"5.6mm repeat(6,minmax(0,1fr)) repeat(2,minmax(0,2fr)) repeat(4,minmax(0,1fr))")}</div><div class="pbx2" style="width:23mm">${mid}</div><div class="pbx2" style="flex:1 1 auto">${labT(T2,11,"5.6mm repeat(12,minmax(0,1fr))")}</div></div>
+      <div class="pr pmed" style="flex:1 1 auto;border-bottom:0"><div class="pbx2" style="width:62%"><span class="h">Current Med:</span>${psC(psL(cur),"cols2")}</div><div class="pbx2" style="flex:1 1 auto"><span class="h">Previous Med:</span>${psC(psL(prev))}</div></div>
+    </div></div>
+    <div class="pplan"><span class="h">Plan:</span>${psC(psL(plan),"cols2")}</div></section>`}
+// shrink text in a box until it fits (8 pt → about 6 pt); a box that still does not fit says "… more in app"
+function psFit(root){const w=$("#rwrap"),z=w&&w.style.getPropertyValue("--pz");if(w)w.style.setProperty("--pz","1"); // measure at real size
+  (root||document).querySelectorAll(".ps .pc").forEach(box=>{const v=box.firstElementChild;if(!v)return;
+    if(v.dataset.full!=null)v.innerHTML=v.dataset.full;else v.dataset.full=v.innerHTML;   // start again from the full text
+    v.style.fontSize="";box.classList.remove("pover");
+    const cs=getComputedStyle(box),avH=box.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+    if(avH<=0)return;let fs=parseFloat(getComputedStyle(v).fontSize),min=box.classList.contains("gt")?10:10.67,n=0;
+    const over=(room)=>v.scrollHeight>avH-(room||0)+1.5||v.scrollWidth>v.clientWidth+1;
+    while(n++<24&&over()&&fs>min){fs=Math.max(min,fs-.3);v.style.fontSize=fs+"px"}
+    if(!over())return;
+    // v201: still too long at the smallest size – cut the end (last list items, then last words) so nothing spills over the lines when printed
+    box.classList.add("pover");
+    // only free text is shortened; table cells (numbers, row names, gases, cord gas, TPN, identity) are never cut
+    if(box.closest(".pgas,.pbga,.ptpn,.pidr")||(box.closest(".plab")&&!box.classList.contains("wide")))return;
+    const tbl=box.classList.contains("wide"),room=tbl?0:11;
+    const lis=[...v.querySelectorAll("li")];while(lis.length>1&&over(room))lis.pop().remove();
+    const lastText=()=>{const it=document.createTreeWalker(v,NodeFilter.SHOW_TEXT);let t=null,x;while((x=it.nextNode()))if(x.nodeValue.trim())t=x;return t};
+    let g=0;while(over(room)&&g++<300&&v.textContent.trim().length>24){const t=lastText();if(!t)break;const nv=t.nodeValue.replace(/…$/,"").replace(/\s*\S+\s*$/,"");if(nv.trim()){t.nodeValue=nv+"…"}else{const p=t.parentNode;t.nodeValue="";if(p&&p!==v&&!p.textContent.trim())p.remove()}}
+  });if(w&&z)w.style.setProperty("--pz",z)}
+// on screen each page is shown as large as the window allows (up to 135 %)
+function psScale(){const w=$("#rwrap");if(!w)return;const avail=(w.clientWidth||900)-8,k=Math.max(.45,Math.min(1.35,avail/(210*96/25.4)));w.style.setProperty("--pz",k.toFixed(3))}
+const psAfter=()=>{const go=()=>{psFit($("#rwrap"));psScale()};requestAnimationFrame(go);try{document.fonts.ready.then(go)}catch(e){}setTimeout(go,400)};
+
 // v190: a baby whose census half page would need text smaller than about 9 pt gets the whole census page
 const RD_BIG=new Set();const RD_BIG_MIN=17.5;
 function rdBigCheck(){const w=$("#rwrap");if(!w||!S.view||!String(S.view).startsWith("round:"))return;let add=false;
@@ -4251,32 +4544,47 @@ function rdFit(root){
     const H=have.reduce((a,b)=>a+b,0),ds=des.reduce((a,b)=>a+b,0),want=rows.map((r,i)=>Math.max(need[i],.45*H*des[i]/ds)),ws=want.reduce((a,b)=>a+b,0);
     rows.forEach((r,i)=>{r.style.flex=`${want[i]/ws} 1 0`})});
   (root||document).querySelectorAll(".rp .rv, .rp .rcl, .rp .rnmb").forEach(el=>{let s=parseFloat(getComputedStyle(el).fontSize);let k=0;const bx=el.closest(".rbx"),over=()=>el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1||(!!bx&&bx.scrollHeight>bx.clientHeight+1);while(over()&&s>6.5&&k<30){s-=.5;el.style.fontSize=s+"px";k++}})}
-function renderRound(){const [fl,st]=S.view.slice(6).split("|"),babies=visible().filter(b=>b.f.floor===fl&&b.f.station===st);RD_BIG.clear();
-  $("#main").innerHTML=`<div class="babyhead"><h1>Daily round · ${RD(fl)} ${RD(st)}</h1><span class="meta">${RD(rdDate())}</span><div class="tools"><button class="btn sm" data-act="printround">Print A4</button><button class="btn ghost sm" data-act="saveround">Save file</button><button class="btn ghost sm" data-wp="${RD(fl+"|"+st)}">Back to work plan</button></div></div>
-  <div class="rwrap" id="rwrap">${roundHTML(babies,st)}</div>`;
-  requestAnimationFrame(()=>{rdScale();rdFit($("#rwrap"));rdBigCheck()});try{document.fonts.ready.then(()=>{rdFit($("#rwrap"));rdBigCheck()})}catch(e){}setTimeout(()=>{rdFit($("#rwrap"));rdBigCheck()},400)}
+// v194: the Daily round = the unit's paper form, one A4 portrait page per baby of the station (no census page)
+function renderRound(){const [fl,st]=S.view.slice(6).split("|"),babies=visible().filter(b=>b.f.floor===fl&&b.f.station===st).sort(byLoc);
+  $("#main").innerHTML=`<div class="babyhead"><h1>Daily round · ${RD(fl)} ${RD(st)}</h1><span class="meta">${RD(rdDate())} · ${babies.length} ${babies.length===1?"baby":"babies"} · one A4 page each</span><div class="tools"><button class="btn sm" data-act="printround">Print A4</button><button class="btn ghost sm" data-act="saveround">Save PDF</button><button class="btn ghost sm" data-wp="${RD(fl+"|"+st)}">Back to work plan</button></div></div>
+  <div class="rwrap pswrap" id="rwrap">${babies.length?babies.map(b=>`<div class="psbar"><span>${RD(bedShort(b.f.bedno)||"")}${b.f.name?" · "+RD(b.f.name):""}</span><button class="btn ghost sm" data-psone="${RD(b.id)}">Print this baby</button></div><div class="pspg" data-bid="${RD(b.id)}">${psHTML(b)}</div>`).join(""):`<p class="empty">No babies in ${RD(fl)} ${RD(st)} on this date.</p>`}</div>`;
+  psAfter()}
 // v186: every page is shown at the same size it prints (A4 landscape): the census (drawn at A3) is shrunk like when printing
 const RD_A4=288*96/25.4;
 function rdScale(){const w=$("#rwrap");if(!w)return;const avail=w.clientWidth||1000,k=Math.min(1,avail/RD_A4);w.querySelectorAll(".rp").forEach(p=>{const pw=p.offsetWidth;const s=Math.min(1,RD_A4/pw)*k;p.style.setProperty("--rs",s);p.parentElement&&(p.style.marginBottom=(-(1-s)*p.offsetHeight+16)+"px")})}
-addEventListener("resize",()=>{if(String(S.view||"").startsWith("round:"))rdScale()});
+addEventListener("resize",()=>{if(/^(round|sheet):/.test(String(S.view||"")))psScale()});
 const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
-// v187: Safari (Mac, iPad, iPhone) prints every page portrait with the sheet turned sideways; other browsers print landscape.
-// Every printed sheet is 279 x 192 mm, so it fits A4 even when the browser adds up to 9 mm margins (8 mm asked for).
+// v193: the page has no margin (so Safari and Chrome print no header / footer lines, whatever the print dialog says);
+// every sheet is 279 x 192 mm with its own 9 mm white border. Mac Safari 18.2+ (it knows @page size; Uint8Array.fromBase64
+// came in the same release) prints landscape like Chrome. iPad / iPhone and older Safari print portrait with the sheet turned sideways.
 const isSafari=()=>/Safari\//.test(navigator.userAgent)&&!/Chrome|Chromium|CriOS|FxiOS|EdgiOS|Edg\/|OPR|Android/.test(navigator.userAgent);
-const rdNamedPages=()=>!isIOS()&&!isSafari();
-function printRound(){const w=$("#rwrap");if(!w)return;const rot=!rdNamedPages();const st=document.createElement("style");st.id="pgA3";st.textContent=rot?"@media print{@page{size:A4 portrait;margin:8mm}}":"@media print{@page{size:A4 landscape;margin:8mm}}";document.head.appendChild(st);document.body.classList.add("pround");document.body.classList.toggle("rrot",rot);
-  w.querySelectorAll(".rp").forEach(p=>p.style.removeProperty("--rs"));rdFit(w);
-  const done=()=>{document.body.classList.remove("pround","rrot");$("#pgA3")?.remove();rdScale()};window.addEventListener("afterprint",done,{once:true});
-  let fired=false;const bp=()=>{fired=true};window.addEventListener("beforeprint",bp,{once:true});window.addEventListener("beforeprint",()=>rdFit(w),{once:true});
-  try{window.print()}catch(e){}setTimeout(()=>{if(!fired){done();toast("Print did not open here – press Save file, open it in Safari / Chrome and print (A4)",6000)}},1200)}
+const rdNamedPages=()=>!isIOS()&&(!isSafari()||typeof Uint8Array.fromBase64==="function");
+function printRound(only){const w=$("#rwrap");if(!w)return;w.querySelectorAll(".pspg").forEach(p=>p.classList.toggle("psoff",!!only&&p.dataset.bid!==only));const st=document.createElement("style");st.id="pgA3";st.textContent="@media print{@page{size:A4 portrait;margin:0}}";document.head.appendChild(st);document.body.classList.add("pround");document.body.classList.remove("rrot");
+  psFit(w);
+  const done=()=>{document.body.classList.remove("pround","rrot");$("#pgA3")?.remove();w.querySelectorAll(".pspg.psoff").forEach(p=>p.classList.remove("psoff"));psScale()};window.addEventListener("afterprint",done,{once:true});
+  let fired=false;const bp=()=>{fired=true};window.addEventListener("beforeprint",bp,{once:true});
+  try{window.print()}catch(e){}setTimeout(()=>{if(!fired){done();roundNoPrint()}},1200)}
 function roundFile(){const css=[...document.querySelectorAll("style")].filter(x=>x.id!=="pgA3").map(x=>x.textContent).join("\n").replace(/@media\s+screen/g,"@media speech");
   const body=$("#rwrap").innerHTML;return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Daily round</title><style>${css}
-@page{size:A4 landscape;margin:8mm} body{background:#fff;margin:0} .rp{--rs:1}
-@media screen{body{background:#eef2f3}#rwrap{overflow:hidden;padding:8px}body.roundfile .rp{margin:0 0 16px}}</style></head><body class="pround roundfile"><div id="rwrap">${body}</div><script>{const u=navigator.userAgent;if(/iPad|iPhone|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)||(/Safari\\//.test(u)&&!/Chrome|Chromium|CriOS|FxiOS|EdgiOS|Edg\\/|OPR|Android/.test(u))){document.body.classList.add("rrot");const s=document.createElement("style");s.textContent="@media print{@page{size:A4 portrait;margin:8mm}}";document.head.appendChild(s)}};${rdFit.toString()};addEventListener("load",()=>rdFit(document));addEventListener("beforeprint",()=>rdFit(document));
-const A4=${RD_A4},sc=()=>{const k=Math.min(1,(document.documentElement.clientWidth-16)/A4);document.querySelectorAll(".rp").forEach(p=>{const s=Math.min(1,A4/p.offsetWidth)*k;p.style.setProperty("--rs",s);p.style.marginBottom=(-(1-s)*p.offsetHeight+16)+"px"})};addEventListener("load",sc);addEventListener("resize",sc)<\/script></body></html>`}
-async function saveRound(){const [fl,st]=S.view.slice(6).split("|");const name=`Daily-round-${fl}-${st}-${today()}.html`,file=new File([roundFile()],name,{type:"text/html"});
+@page{size:A4 portrait;margin:0} body{background:#eef2f3;margin:0} #rwrap{--pz:1;padding:12px 0} @media print{body{background:#fff}}</style></head><body class="pround roundfile"><div id="rwrap" class="pswrap">${body}</div></body></html>`}
+// v193: Save PDF – the print window makes the PDF (same pages as Print A4). A short guide first, because the PDF button is easy to miss.
+function saveRound(){const mac=!isTouch(),ov=document.createElement("div");ov.className="pwdlg";
+  ov.innerHTML=`<form role="dialog" aria-modal="true" aria-label="Save Daily round as PDF"><b>Save the Daily round as a PDF</b>
+    <p>${mac?"The print window opens. Bottom left click <b>PDF ▾</b> → <b>Save as PDF</b>, choose the folder and press <b>Save</b>.":"The print window opens. Tap the <b>Share</b> button at the top → <b>Save to Files</b> and choose the folder."}</p>
+    <p class="hint">Keep paper size <b>A4</b> and scale <b>100 %</b>.</p>
+    <div class="btns"><button type="button" class="btn ghost" data-x>Cancel</button><button type="submit" class="btn">Open print window</button></div></form>`;
+  document.body.appendChild(ov);ov.querySelector("[data-x]").onclick=()=>ov.remove();
+  ov.querySelector("form").onsubmit=e=>{e.preventDefault();ov.remove();printRound()}}
+// back-up when the print window cannot open here: the round as one HTML file (open it in Safari / Chrome and print)
+function roundNoPrint(){const ov=document.createElement("div");ov.className="pwdlg";
+  ov.innerHTML=`<form role="dialog" aria-modal="true" aria-label="Print did not open"><b>The print window did not open here</b><p>Save the Daily round as a file, open the file in Safari or Chrome and print it (A4).</p>
+    <div class="btns"><button type="button" class="btn ghost" data-x>Close</button><button type="submit" class="btn">Save as a file</button></div></form>`;
+  document.body.appendChild(ov);ov.querySelector("[data-x]").onclick=()=>ov.remove();
+  ov.querySelector("form").onsubmit=e=>{e.preventDefault();ov.remove();saveRoundFile()}}
+async function saveRoundFile(){const sh=String(S.view).startsWith("sheet:"),sb=sh&&S.babies.find(x=>x.id===S.view.slice(6)),[fl,st]=S.view.slice(6).split("|");const name=sh?`Patient-sheet-${String((sb&&sb.f.name)||"baby").replace(/[^A-Za-z0-9]+/g,"-")}-${today()}.html`:`Daily-round-${fl}-${st}-${today()}.html`,file=new File([roundFile()],name,{type:"text/html"});
   if(isTouch()&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return}catch(e){if(e&&e.name==="AbortError")return}}
-  const u=URL.createObjectURL(file),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast("File saved – open it and print (A4)",4000)}
+  if(isApp()&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return}catch(e){if(e&&e.name==="AbortError")return}}
+  download(file,name);toast("File saved to Downloads – open it and print (A4)",5000)}
 
 /* ---------- v160: unit overview – what needs attention today ---------- */
 function attnFlags(b0){const b=asOf(b0),f=b.f,o=[],add=(lv,t)=>o.push({lv,t}),T=today(),now=Date.now(),c=calc(b);
@@ -4313,7 +4621,7 @@ function renderAttn(){const v=visible(),rk={crit:0,warn:1,info:2},sv={Unstable:0
   <div class="attng">${L.map(({b,F})=>`<article class="attnc sev-${esc(b.f.status||"")}"><button class="wpname" data-pick="${b.id}" title="Open file"><i class="loc">${esc(locFull(b)||"—")}</i><b>${esc(b.f.name||"New baby")}</b>${(()=>{const c=calc(b);return `<i>${[c.cga&&"CGA "+c.cga,c.age!=null&&"PND "+c.age,(b.f.cw||b.f.bw)&&(b.f.cw||b.f.bw)+" g",respStr(b.f).split(" – ")[0]].filter(Boolean).map(esc).join(" · ")}</i>`})()}</button>
     <div class="attnf">${F.length?F.sort((p,q)=>rk[p.lv]-rk[q.lv]).map(x=>`<span class="af ${x.lv}">${esc(x.t)}</span>`).join(""):`<span class="af ok">Nothing flagged</span>`}</div></article>`).join("")||'<p class="hint" style="display:block">No babies.</p>'}</div>`}
 /* ---------- v160: discharge / transfer summary built from what is already recorded ---------- */
-function dcSumText(b){const f=b.f,c=calc(b),L=[],H=t=>{L.push("");L.push("## "+t)},B=t=>{if(t&&String(t).trim())L.push("• "+String(t).trim())},j=a=>a.filter(Boolean).join(" · ");
+function dcSumText(b){const f=b.f,c=calc(b),L=[],H=t=>{L.push("");L.push("## "+t)},B=t=>{if(t&&String(t).trim())L.push("• "+String(t).trim().replace(/\s*\n+\s*/g,"; "))},j=a=>a.filter(Boolean).join(" · ");
   const logs=(k,max)=>{const E=[...(b[k]||[])].filter(e=>e&&e.x).sort((p,q)=>String(p.k||"").localeCompare(String(q.k||"")));const sel=E.length>max?[...E.slice(0,Math.ceil(max/2)),{x:"…",t:""},...E.slice(-Math.floor(max/2))]:E;
     return sel.map(e=>(e.k?dmy(String(e.k).slice(0,10)).slice(0,5)+": ":e.t?e.t+": ":"")+String(e.x).replace(/; /g," · "))};
   const outD=f.tro_d||today(),los=f.admdt?daysBetween(String(f.admdt).slice(0,10),outD)+1:null;
@@ -4353,29 +4661,28 @@ function dcSumOpen(b){$("#dcsum")?.remove();const el=document.createElement("div
   el.addEventListener("click",e=>{const k=e.target.dataset&&e.target.dataset.dc;if(!k&&e.target===el){el.remove();return}if(!k)return;const t=$("#dcsumT");
     if(k==="close")el.remove();else if(k==="copy")copy(t.value);else if(k==="redo")t.value=dcSumText(b);
     else if(k==="pdf"){const ln=t.value.split("\n"),P=[];ln.forEach((x,i)=>{if(!x.trim())return;if(i===0)P.push(["h1",pdfTxt(x)]);else if(/^## /.test(x))P.push(["h2",pdfTxt(x.slice(3))]);else if(/^• /.test(x))P.push(["li",pdfTxt(x.slice(2))]);else P.push(["meta",pdfTxt(x)])});
-      try{const bytes=pdfBuild(P),nm=`Discharge-summary-${String(b.f.name||"baby").replace(/[^\w-]+/g,"-")}-${today()}.pdf`;pdfView(new File([bytes],nm,{type:"application/pdf"}),nm)}catch(x){toast("PDF could not be made")}}})}
+      try{const bytes=pdfBuild(P),nm=`Discharge-summary-${String(b.f.name||"baby").replace(/[^\w-]+/g,"-")}-${today()}.pdf`;pdfView(new File([bytes],nm,{type:"application/pdf"}),nm,dcPreview(P))}catch(x){toast("PDF could not be made")}}})}
+// v193: what the discharge-summary PDF holds, shown in the PDF window (it showed the whole baby file before)
+function dcPreview(P){const T={h1:"h1",h2:"h2",li:"li",meta:"p"};let h="",ul=false;
+  P.forEach(([k,t])=>{const tg=T[k]||"p";if(tg==="li"&&!ul){h+="<ul>";ul=true}if(tg!=="li"&&ul){h+="</ul>";ul=false}h+=`<${tg}>${esc(t)}</${tg}>`});if(ul)h+="</ul>";
+  return `<!doctype html><meta charset="utf-8"><style>body{font:11pt/1.45 -apple-system,Helvetica,Arial,sans-serif;color:#111;max-width:180mm;margin:12mm auto;padding:0 6mm}h1{font-size:15pt;margin:0 0 4mm}h2{font-size:12pt;color:#0B6A75;margin:5mm 0 1.5mm;border-bottom:.3mm solid #C8DADD;padding-bottom:1mm}p{margin:0 0 1mm;color:#444}ul{margin:0 0 2mm;padding-left:6mm}li{margin:0 0 .8mm}</style>${h}`}
 function renderWP(){
-  const [fl,st]=S.view.split("|"), babies=visible().filter(b=>b.f.floor===fl&&b.f.station===st);
-  $("#main").innerHTML=`<div class="babyhead"><h1>Work plan · ${fl} ${st}</h1><span class="meta">${esc(dmy(today()))}</span><div class="tools"><button class="btn sm" data-act="round">Daily round</button><button class="btn ghost sm" data-act="printwp">Print work plan</button></div></div>
+  const [fl,st]=S.view.split("|"), babies=visible().filter(b=>b.f.floor===fl&&b.f.station===st).sort(byLoc);
+  $("#main").innerHTML=`<div class="babyhead"><h1>Work plan · SBAR · ${fl} ${st}</h1><span class="meta">${esc(dmy(today()))} · ${babies.length} ${babies.length===1?"baby":"babies"}</span><div class="tools"><button class="btn sm" data-act="round">Daily round</button><button class="btn ghost sm" data-act="copywp">Copy SBAR</button><button class="btn ghost sm" data-act="printwp">Print</button></div></div>
   <div class="wpgrid">${babies.map(b=>`<article class="wpc sev-${esc(b.f.status||"")}">
     <header class="wphead"><button class="wpname" data-pick="${b.id}" title="Open file"><i class="loc">${b.f.floor&&b.f.station&&b.f.bedno?esc(locFull(b)):`<span class="miss">⚠ location required</span>`}</i><b>${b.f.name?esc(b.f.name):`<span class="miss">⚠ name required</span>`}</b>${b.f.mrn?`<i>ID ${esc(b.f.mrn)}</i>`:""}</button>
     ${b.f.status?`<span class="pill sev-${esc(b.f.status)}">${esc(b.f.status)}</span>`:`<span class="pill">No severity</span>`}</header>
     ${(()=>{const c=calc(b),f=b.f,w=f.cw||f.bw,T=[["GA",c.ga],["PND",c.age!=null?String(c.age):""],["CGA",c.cga],["Weight",w?w+" g":""]].filter(x=>x[1]);return T.length?`<div class="wptiles">${T.map(([k,v])=>`<div><span>${k}</span><b>${esc(String(v).replace(/ wks?$/,""))}</b></div>`).join("")}</div>`:""})()}
-    <dl>${wpRows(b).map(([k,v,cl])=>`<dt data-c="${esc(k.split(/[ /]/)[0].toLowerCase())}">${k}</dt><dd class="${cl}">${v.length>1?`<ul class="wpb">${v.map(x=>`<li>${x}</li>`).join("")}</ul>`:v[0]}</dd>`).join("")}</dl>
-    <div class="wpfam"><button class="btn ghost sm" data-fam="${b.id}">✓ Parents updated now</button></div>
-    <div class="wptodo"><span class="ttl">Plan</span>
-    ${b.todos.map((t,i)=>t.b?`<label class="${t.x?"done":""}"><input type="checkbox" data-wl="${b.id}" data-i="${i}" ${t.x?"checked":""}><span>${esc(t.b)}</span></label>`:"").join("")}
-    <div class="wpadd"><input class="inp" id="wpb_${b.id}" data-wadd="${b.id}" placeholder="Add task" aria-label="New task"><button class="btn ghost sm" data-waddb="${b.id}">Add</button></div></div>
+    <div class="sbar wsb">${sbarCard(b,{wp:true,foldB:true})}</div>
   </article>`).join("")}</div>
-  <div class="btns" style="margin-top:14px"><button class="btn" data-act="copywp">Copy work plan</button></div>
-  <p class="foot">Built live from each baby's file. Tap a name to open the file; ticking or adding a task here updates the file too.</p>`;
+  <p class="foot">One form for the work plan and the SBAR handover, built live from each baby's file. Tap a name to open the file; ticking or adding a task here updates the file too. Copy SBAR gives the same text for every baby of the station.</p>`;
 }
 function wpText(b){
   const L=[`${locFull(b)} – ${b.f.name||"NAME MISSING"}${b.f.mrn?" ("+b.f.mrn+")":""} – ${b.f.status||"severity not set"}`];
   const tx=h=>h.replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"');
   wpRows(b).forEach(([k,v])=>{if(v.length===1)L.push(`• ${k}: ${tx(v[0])}`);else{L.push(`• ${k}:`);v.forEach(x=>L.push(`   – ${tx(x)}`))}});
   const open=b.todos.filter(t=>t.b&&!t.x);L.push(`• Plan:${open.length?"":" none open"}`);open.forEach(t=>L.push(`   ☐ ${t.b}`));
-  return L.join("\n");
+  return L.map(x=>String(x).replace(/\s*\n+\s*/g,"; ")).join("\n"); // v193: a note typed on several lines stays inside its own bullet
 }
 
 /* ---------- handover shown as S / B / A / R sections ---------- */
@@ -4386,12 +4693,29 @@ function sbarParse(t){const L=t.split("\n"),o={head:L[0]||"",S:[],B:[],A:[],R:[]
 // split at commas that are not inside brackets
 const splitTop=t=>t.split(/,\u2063\s*/).map(x=>x.trim()).filter(Boolean);
 // numbers in bold
-const nb=s=>s.replace(/(\d+(?:[.,:\/+]\d+)*\s?(?:%|g|kg|h|mmHg|mmol\/L|µmol\/L|ml\/kg\/d|ml\/kg\/h|ml\/kg|mcg\/kg\/min|mg\/kg|wk|°C|L\/min|\s?AM|\s?PM)?)/g,'<b class="n">$1</b>');
+// numbers in bold; v193: not inside words (CG98, q12h, 1st) and a unit only when the word ends there ("20 ml/kg/day", not "…/d" + "ay")
+const nb=s=>s.replace(/(?<![A-Za-z\d.])(\d+(?:[.,:\/+]\d+)*(?:\s?(?:%|g|kg|h|mmHg|mmol\/L|µmol\/L|ml\/kg\/day|ml\/kg\/d|ml\/kg\/h|ml\/kg|mcg\/kg\/min|mg\/kg|wk|°C|L\/min|AM|PM)(?![A-Za-z]))?)(?![A-Za-z\d])/g,'<b class="n">$1</b>');
 function sbarLine(l){const sub=/^ {2,}/.test(l),t0=l.trim().replace(/^[•–]\s*/,""),t=sub?t0.replace(/\u2063/g,""):t0;
   if(sub){const ch=/^Change:/.test(t),tx=t.replace(/^Change:\s*/,"");return `<div class="hl ind${/^☐/.test(t)?" box":""}${ch?" chg":""}">${ch?"↻ ":""}${nb(esc(tx))}</div>`}
-  const m=t.match(/^([^:]{1,40}):\s*(.*)$/);if(!m)return `<div class="hl">${nb(esc(t.replace(/\u2063/g,"")))}</div>`;
+  const m=t.match(/^((?:[^:]|:(?=\d)){1,40}):(?!\d)\s*(.*)$/);if(!m)return `<div class="hl">${nb(esc(t.replace(/\u2063/g,"")))}</div>`;
   const parts=m[2]?splitTop(m[2]):[];
   return parts.length>1?`<div class="hl"><span class="hk">${esc(m[1])}:</span></div>${parts.map(x=>`<div class="hl ind">${nb(esc(x))}</div>`).join("")}`:`<div class="hl"><span class="hk">${esc(m[1])}:</span> ${nb(esc(m[2].replace(/\u2063/g,"")))}</div>`}
+// v195: ONE form for the work plan and the SBAR handover – the same S / B / A / R card on the station page and in each baby's Handover tab.
+// R holds the live task list (tick / add), the pending items, if / then and parents. Copy gives the same text.
+// compact rows: label on the left, the values after each other (· between), sub-points and changes on their own lines
+const sbarRows=ls=>{const R=[];ls.forEach(l=>{const t=l.trim().replace(/^[•–]\s*/,"");if(/^ {2,}/.test(l)&&R.length){R[R.length-1].sub.push(t);return}
+    const m=t.match(/^((?:[^:]|:(?=\d)){1,40}):(?!\d)\s*(.*)$/);R.push(m?{k:m[1],h:m[2],sub:[]}:{k:"",h:t,sub:[]})});
+  return R.length?`<div class="sbg">${R.map(r=>`<div class="sk">${esc(r.k)}</div><div class="sv">${r.h?`<span class="hv1">${nb(esc(splitTop(r.h).join(" · ").replace(/\u2063/g,"")))}</span>`:""}${r.sub.map(x=>{const ch=/^Change:/.test(x),tx=x.replace(/^Change:\s*/,"").replace(/\u2063/g,"");return `<span class="ssub${ch?" schg":""}">${ch?"↻ ":""}${nb(esc(tx))}</span>`}).join("")}</div>`).join("")}</div>`:""};
+function sbarCard(b,opt){opt=opt||{};const o=sbarParse(handover(b)),T=b.todos.map((t,i)=>({t,i})).filter(x=>x.t.b);
+  const S_=(()=>{if(!opt.wp)return o.S;const L=[];let skip=false;for(const l of o.S){if(/^• (Baby|Severity):/.test(l)){skip=true;continue}if(skip&&/^ {2,}/.test(l))continue;skip=false;L.push(l)}return L})();
+  const R=()=>{const L=[];let skip=false;for(const l of o.R){if(/^• To do:/.test(l)){skip=true;continue}if(skip&&/^\s+☐/.test(l))continue;skip=false;L.push(l)}
+    return `<div class="sbtodo"><div class="sbtt">To do${T.length?"":" – nothing yet"}</div>${T.map(({t,i})=>`<label class="${t.x?"done":""}"><input type="checkbox" data-wl="${b.id}" data-i="${i}" ${t.x?"checked":""}><span>${esc(t.b)}</span></label>`).join("")}
+      <div class="wpadd"><input class="inp" id="wpb_${b.id}" data-wadd="${b.id}" placeholder="Add task" aria-label="New task"><button class="btn ghost sm" data-waddb="${b.id}">Add</button></div></div>`+sbarRows(L)+`<div class="wpfam"><button class="btn ghost sm" data-fam="${b.id}">✓ Parents updated now</button></div>`};
+  const sec=(k,n)=>{const ls=k==="S"?S_:o[k],body=k==="R"?R():(ls.length?sbarRows(ls):`<div class="hl empty">Nothing entered.</div>`);
+    const hd=`<span class="sbl">${k}</span><b>${n}</b>${opt.copy?`<button type="button" class="btn ghost sm" data-act="copysec" data-sec="${k}">Copy</button>`:""}`;
+    return k==="B"&&opt.foldB?`<details class="sb sb-B"><summary><header>${hd}<span class="sbmore">show</span></header></summary>${body}</details>`:`<section class="sb sb-${k}"><header>${hd}</header>${body}</section>`};
+  const head=opt.head?`<div class="sbhead">${(()=>{const h=o.head,i=h.indexOf(" – ");return i>0?`<span class="loc">${esc(h.slice(0,i))}</span> – ${esc(h.slice(i+3))}`:esc(h)})()}</div>`:"";
+  return head+SBAR.map(([k,n])=>sec(k,n)).join("")}
 function renderSBAR(t){const el=document.getElementById("hoSecs");if(!el)return;const o=sbarParse(t);
   el.innerHTML=`<div class="sbhead">${(()=>{const h=o.head,i=h.indexOf(" – ");return i>0?`<span class="loc">${esc(h.slice(0,i))}</span> – ${esc(h.slice(i+3))}`:esc(h)})()}</div>`+SBAR.map(([k,n])=>`<section class="sb sb-${k}"><header><span class="sbl">${k}</span><b>${n}</b><button type="button" class="btn ghost sm" data-act="copysec" data-sec="${k}">Copy</button></header>${o[k].length?o[k].map(sbarLine).join(""):`<div class="hl empty">Nothing entered.</div>`}</section>`).join("")}
 
@@ -4430,20 +4754,20 @@ function handover(b){b=asOf(b);
   // A – system by system, with changes from today / yesterday
   L.push("A – ASSESSMENT");
   pt("Resp",j([respStr(f),noStr(f),f.cxr&&`CXR ${f.cxr}`,+f.surf>0&&`surfactant ×${f.surf}${surfRef(f)?" ("+dmy(surfRef(f)).slice(0,5)+")":""}`,lusTxt(b),isCaff(f)&&`caffeine${caffStr(f)}${f.caffs?" (D"+dayN(f.caffs)+")":""}`]),
-    [...lastGasN(b,2).map((g,i)=>(i?"Previous gas ":"Last gas ")+gasLine(g))]);
+    [...lastGasN(b,2).map((g,i)=>(i?"Previous gas ":"Last gas ")+gasLine(g)),...chg(lastLog(b,"rlog"))]);
   const ino=inoList(f),pda=f.pda&&!/^(No PDA|Closed)$/.test(f.pda)?`PDA ${f.pda}${f.pdasz?" "+f.pdasz+" mm":""}${f.pdatx?" – "+pdaTxStr(f):""}`:f.pda;
-  pt("CVS",j([bpStr(b),ino.length&&"inotropes: "+ino.join(", "),pda,...(b.cvmeds||[]).filter(x=>x.a).map(x=>medLabel(x)),f.inoo]),[...bpActs(b),...echoLines(b)]);
+  pt("CVS",j([bpStr(b),ino.length&&"inotropes: "+ino.join(", "),pda,...(b.cvmeds||[]).filter(x=>x.a).map(x=>medLabel(x)),f.inoo]),[...bpActs(b),...echoLines(b),...chg(lastLog(b,"ilog"))]);
   pt("Fluids & nutrition",j([c.tot!=null&&`total ${Math.round(c.tot)} ml/kg/d`,f.ivf&&`IVF ${f.ivf} ml/kg/d${f.ftype&&!isNum(f)?" "+f.ftype:""}${f.dex&&!isNum(f)?` D${f.dex}%`:""}${isTPN(f)&&f.lip?` lipid ${f.lip} g/kg${f.lipt?" "+f.lipt:""}`:""}`,
     c.num&&`${f.ftype} ${r1(c.num.v)} ml/kg/d (AA ${r1(c.num.aa)} g/kg${c.num.l?", lipid "+r1(c.num.l)+" g/kg":""})`,!c.num&&num(f.girt)!=null&&`GIR ordered ${f.girt}`,
     (()=>{const L=giLoss(b);return L&&L.kg!=null&&L.kg>20?`GI losses ${r1(L.kg)} ml/kg/d – replacing${f.lrepi?" "+f.lrepi:""}${f.lrepf?" with "+f.lrepf:""}`:""})(),
     isNPO(f)?"NPO"+(npoDays(b)?" (day "+npoDays(b)+")":""):isTroph(f)?"feeds "+feedTxt(f).toLowerCase()+(feedName(f)?" "+feedName(f):""):f.fmlkg&&`feeds ${f.fmlkg} ml/kg/d${feedName(f)?" "+feedName(f):""}${f.route?" "+f.route:""}${ffStr(f.ff)}`,
-    c.tgir!=null&&`GIR ${r1(c.tgir)}`,c.kcal!=null&&`${Math.round(c.kcal)} kcal/kg/d`,gluStr(b,f)&&`BG ${gluStr(b,f).t}`]));
+    c.tgir!=null&&`GIR ${r1(c.tgir)}`,c.kcal!=null&&`${Math.round(c.kcal)} kcal/kg/d`,gluStr(b,f)&&`BG ${gluStr(b,f).t}`]),chg(lastLog(b,"flog")));
   pt("Renal / abdomen",j([necStr(f),f.uop&&`UOP ${f.uop} ml/kg/h`,c.bal!=null&&`balance ${balStr(c)}`,f.abd&&f.abd!=="Soft, non-tender"&&f.abd,
-    aspConcern(f)&&`aspirates ${aspStr(f)}`,val(f.vom)&&`vomiting ${f.vom}`,f.axr&&!NORMAL.test(f.axr)&&`AXR ${f.axr}`]));
+    aspConcern(f)&&`aspirates ${aspStr(f)}`,val(f.vom)&&`vomiting ${f.vom}`,f.axr&&!NORMAL.test(f.axr)&&`AXR ${f.axr}`]),chg(recentLog(b,"alog",1)));
   pt("Infection",j([val(f.sep)&&f.sep]),[...b.abx.filter(x=>x.a).map(x=>medLabel(x)+(x.d?` – D${dayN(x.d)}`:"")),
-    ...b.cults.filter(x=>x.st==="Positive").map(cultLine)]);
+    ...b.cults.filter(x=>x.st==="Positive").map(cultLine),...chg(lastLog(b,"abxlog"))]);
   pt("Jaundice",f.tsb||f.photo?j([f.tsb&&`TSB ${f.tsb}${f.tsbt?" ("+fmtDT(f.tsbt)+")":""}`,photoLv(f)!=null&&`photo level ${photoLv(f)}${jSrc(f)?" ("+jThr(f).why+", "+jAgeTxt(jThr(f).h)+")":""}`,f.photo&&`phototherapy ${f.photo}`,exTxt(f),bindTxt(f)]):"");
-  pt("Neuro",j([f.seiz&&f.seiz!=="None"&&`seizures ${f.seiz}`,nAbn(f),f.hus&&`CrUS: ${nl(f.hus)}`]),[...acStr(f).map(x=>"AED "+x)]);
+  pt("Neuro",j([f.seiz&&f.seiz!=="None"&&`seizures ${f.seiz}`,nAbn(f),f.hus&&`CrUS: ${nl(f.hus)}`]),[...acStr(f).map(x=>"AED "+x),...chg(recentLog(b,"nlog",1))]);
   {const r=coolCheck(b,"unit");if(r.touched&&!hieOn(f))pt("Cooling check",`unit: ${r.res}; AAP 2026: ${coolCheck(b,"aap").res}`)}
   if(hieOn(f))pt("HIE",j([(()=>{const r=coolCheck(b,"unit");return r.touched?`cooling – unit: ${r.res}; AAP 2026: ${coolCheck(b,"aap").res}`+(r.risk?` · ${r.risk}`:""):""})(),sarnatTxt(b,f),thompTxt(b,f),f.cool&&`cooling ${f.cool}`,f.coolwhy&&`stopped early: ${f.coolwhy}`,f.cool==="Cooling"&&c.coolH!=null&&`hour ${Math.floor(c.coolH)}, rewarm ${c.rewarm}`,f.ctemp&&`core ${f.ctemp}°C`,f.aeeg&&`aEEG ${f.aeeg}`]));
   pt("ROP",ropStr(f));
@@ -4474,7 +4798,7 @@ function handover(b){b=asOf(b);
   pt("Parents",nl(f.family)||"not updated yet");
   if(f.dcdate)pt("Discharged",`${dmy(f.dcdate)}${f.dcout?" – "+f.dcout:""}`);
   pt("Notes",nl(f.hnote));
-  return L.join("\n");
+  return L.map(x=>String(x).replace(/\s*\n+\s*/g,"; ")).join("\n"); // v193: a note typed on several lines stays inside its own bullet
 }
 
 /* ---------- print: whole baby file on two A4 pages ---------- */
@@ -4641,6 +4965,9 @@ function pdfBuild(lines){
 const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 // PDF window: preview of the layout + Save PDF (fresh tap, so iPad share / computer save always work) + Open PDF
 const isTouch=()=>/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+// v193: opened as an installed app (Mac: Safari "Add to Dock"; iPad: Home Screen). Such a window hands every download to Safari,
+// and Safari cannot open the app's private blob: links – so a plain download silently does nothing there.
+const isApp=()=>{try{return navigator.standalone===true||matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches}catch(e){return false}};
 async function pdfSave(file,name,u){
   // computer – Chrome / Edge: "Save as" window to choose the folder
   if(typeof window.showSaveFilePicker==="function"&&!inFrame){try{const h=await window.showSaveFilePicker({suggestedName:name,types:[{description:"PDF",accept:{"application/pdf":[".pdf"]}}]});
@@ -4648,13 +4975,14 @@ async function pdfSave(file,name,u){
   // iPad: share sheet → Save to Files → choose the folder
   if(isTouch()&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return true}catch(e){if(e&&e.name==="AbortError")return false}}
   // computer – Safari / Firefox: the browser's download (Downloads folder, or asks where if set in the browser)
-  const a=document.createElement("a");a.href=u;a.download=name;a.rel="noopener";document.body.appendChild(a);a.click();a.remove();
-  toast("PDF download started – if nothing appears, press Open PDF and save it from there",5000);return true}
-function pdfView(file,name){$("#pdfv")?.remove();const u=URL.createObjectURL(file),el=document.createElement("div");el.id="pdfv";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");
-  el.innerHTML=`<div class="pvbox"><div class="pvbar"><b>${esc(name)}</b><span class="pvbtns"><button type="button" class="btn" data-pv="save">${isTouch()?"Save PDF (Save to Files)":"Save PDF"}</button><a class="btn ghost" href="${u}" target="_blank" rel="noopener">Open PDF</a><button type="button" class="btn ghost" data-pv="close">Close</button></span></div>
+  download(file,name);
+  toast(isApp()?"PDF sent to Downloads – if it is not there, use Share instead":"PDF download started – if nothing appears, press Open PDF and save it from there",5000);return true}
+function pdfView(file,name,preview){$("#pdfv")?.remove();const u=URL.createObjectURL(file),el=document.createElement("div");el.id="pdfv";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");
+  el.innerHTML=`<div class="pvbox"><div class="pvbar"><b>${esc(name)}</b><span class="pvbtns"><button type="button" class="btn" data-pv="save">${isTouch()?"Save PDF (Save to Files)":"Save PDF"}</button>${isApp()?(navigator.canShare&&navigator.canShare({files:[file]})&&!isTouch()?`<button type="button" class="btn ghost" data-pv="share">Share / AirDrop / Mail</button>`:""):`<a class="btn ghost" href="${u}" target="_blank" rel="noopener">Open PDF</a>`}<button type="button" class="btn ghost" data-pv="close">Close</button></span></div>
   ${inFrame?`<p class="pvnote">This preview blocks printing and saving. Open the file in Safari or Chrome (or the installed app) to print or save the PDF.</p>`:""}<iframe title="Print layout"></iframe></div>`;
-  {const fr=el.querySelector("iframe");try{fr.srcdoc=printHTML(false)}catch(e){fr.src=u}}
+  {const fr=el.querySelector("iframe");try{fr.srcdoc=preview||printHTML(false)}catch(e){fr.src=u}}
   el.addEventListener("click",e=>{if(e.target.closest("[data-pv=save]")){pdfSave(file,name,u);return}
+    if(e.target.closest("[data-pv=share]")){navigator.share({files:[file],title:name}).then(()=>toast("Shared")).catch(err=>{if(!(err&&err.name==="AbortError"))toast("Sharing failed")});return}
     if(e.target.closest("[data-pv=close]")||e.target===el){el.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}});document.body.appendChild(el)}
 async function makePDF(){let bytes;try{bytes=pdfBuild(pdfLines())}catch(e){$("#printout")?.remove();toast("PDF could not be made");return}
   const name=prName(false).replace(/\.html$/,".pdf"),file=new File([bytes],name,{type:"application/pdf"});
@@ -4668,7 +4996,7 @@ function prFallback(wp){$("#prfb")?.remove();const el=document.createElement("di
     const k=t.dataset.prf;if(k==="close")el.remove();else if(k==="pdf"){el.remove();makePDF()}else if(k==="share")prShare(wp);else{el.remove();doPrint(wp,true)}});
   document.body.appendChild(el)}
 function doPrint(wp,again){if(inFrame&&!wp)return makePDF();printFired=false;document.getElementById("pgA3")?.remove();document.body.classList.remove("pround","rrot");
-  if(wp){document.body.classList.add("pwp");const st=document.createElement("style");st.id="pgA3";st.textContent="@media print{@page{size:A4 portrait;margin:10mm}}";document.head.appendChild(st)}else printPrep();
+  if(wp){document.body.classList.add("pwp");const shut=[...document.querySelectorAll(".wpc details.sb:not([open])")];shut.forEach(d=>d.open=true);addEventListener("afterprint",()=>shut.forEach(d=>d.open=false),{once:true});const st=document.createElement("style");st.id="pgA3";st.textContent="@media print{@page{size:A4 portrait;margin:10mm}}";document.head.appendChild(st)}else printPrep();
   try{window.print()}catch(e){}
   setTimeout(()=>{if(!printFired){$("#printout")?.remove();if(wp)$("#pgA3")?.remove();document.body.classList.remove("pwp");prFallback(wp)}},again?1500:1000)}
 
@@ -4714,7 +5042,7 @@ function measDate(b,k,old){const f=b.f,dk="cwd",t=today(),ow=k==="cw"?old:f.cw;
 const main=$("#main");
 main.addEventListener("input",e=>{
   const el=e.target;
-  if(el.dataset.wl){const b=byId(el.dataset.wl),t=b.todos[+el.dataset.i];t.x=el.checked;el.closest("label").classList.toggle("done",el.checked);save(b);renderBeds();return}
+  if(el.dataset.wl){const b=byId(el.dataset.wl),t=b.todos[+el.dataset.i];t.x=el.checked;el.closest("label").classList.toggle("done",el.checked);save(b);renderBeds();if(!S.view){const ta=$("#hoText");if(ta)ta.value=handover(b).replace(/\u2063/g,"")}return}
   if(el.dataset.wadd)return;
   if(el.dataset.tq!=null){const b=cur(),t=b&&b.todos[+el.dataset.tq];if(t){t.x=el.checked;save(b);render()}return}
   const b=cur();if(!b||S.view)return;
@@ -4893,7 +5221,9 @@ function shareStep(file,blob,name){
 }
 // a send / backup was completed: remember when, and the version of each baby (used to spot sync conflicts)
 function sent(){S.lastBackup=Date.now();S.babies.forEach(b=>S.base[b.id]=b.u||1);save();flush();banners()}
-function download(blob,name){const u=URL.createObjectURL(blob),l=document.createElement("a");l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+function download(blob,name){
+  if(isApp()){const r=new FileReader();r.onload=()=>{const l=document.createElement("a");l.href=r.result;l.download=name;document.body.appendChild(l);l.click();l.remove()};r.readAsDataURL(blob);return}
+  const u=URL.createObjectURL(blob),l=document.createElement("a");l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 // ---- discharge: save one baby's complete file (all daily sheets, logs, results) to the user's own storage, then free the space ----
 function askDischarge(b){return new Promise(res=>{const ov=document.createElement("div");ov.className="pwdlg";
   const O=["Home","Transferred to another hospital","Paediatric ward","Died","Other"];
@@ -4910,7 +5240,9 @@ async function lockedBlob(obj){if(!window.crypto||!crypto.subtle){toast("Locking
 async function saveToFolder(blob,name){
   if(typeof window.showSaveFilePicker==="function"){try{const h=await window.showSaveFilePicker({suggestedName:name,types:[{description:"NICU locked file",accept:{"application/json":[".json"]}}]});
     const w=await h.createWritable();await w.write(blob);await w.close();toast("Saved to the folder you chose");return true}catch(e){if(e&&e.name==="AbortError")return false}}
-  download(blob,name);toast("Saved to Downloads",3000);return true}
+  download(blob,name);
+  if(isApp()){await new Promise(r=>setTimeout(r,1500));const ok=confirm(`Open your Downloads folder and check that this file is there:\n${name}\n\nPress OK only if you can see it. (If it is not there, press Cancel and use Share / AirDrop instead.)`);if(!ok)toast("Not confirmed – use Share / AirDrop, or keep the baby in the app",5000);return ok}
+  toast("Saved to Downloads",3000);return true}
 async function discharge(b){flush();const r=await askDischarge(b);if(!r)return;
   b.f.dcdate=r.d;b.f.dcout=r.o;b.days=b.days||{};b.days[b.dayCur||todayISO()]=dayPack(b);save(b);flush();render();
   const nm=String(b.f.name||"baby").replace(/[^\w؀-ۿ-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40)||"baby",name=`NICU-discharged-${nm}-${r.d}-locked.json`;
@@ -4924,7 +5256,7 @@ async function discharge(b){flush();const r=await askDischarge(b);if(!r)return;
      <button type="button" class="btn" data-dcx="folder">Save to a folder</button>
      ${canShare?`<button type="button" class="btn ghost" data-dcx="share">${ios?"Share / Save to Files / AirDrop":"Share / AirDrop / Mail"}</button>`:""}
      <button type="button" class="btn ghost" data-dcx="print">Print / PDF</button></div>
-    <p class="dchint">${typeof window.showSaveFilePicker==="function"?"Save to a folder opens a window where you pick the folder.":ios?"To pick the folder on iPhone / iPad use <b>Share → Save to Files</b>.":safari?"Safari saves into <b>Downloads</b>. To pick the folder every time: Safari → Settings → General → File download location → <b>Ask for each download</b>.":"The file goes to your Downloads folder."}</p>
+    <p class="dchint">${typeof window.showSaveFilePicker==="function"?"Save to a folder opens a window where you pick the folder.":isApp()&&!ios?"In this app window the file goes to your <b>Downloads</b> folder through Safari; you will be asked to check that it is there. <b>Share → AirDrop / Mail</b> also works.":ios?"To pick the folder on iPhone / iPad use <b>Share → Save to Files</b>.":safari?"Safari saves into <b>Downloads</b>. To pick the folder every time: Safari → Settings → General → File download location → <b>Ask for each download</b>.":"The file goes to your Downloads folder."}</p>
     <p class="dcok" hidden>✓ Saved</p>
     <div class="btns"><button type="button" class="btn ghost" data-dcx="close">Keep baby in the app</button><button type="button" class="btn danger" data-dcx="remove" disabled>Remove from this device</button></div></form>`;
   document.body.appendChild(ov);
@@ -4985,6 +5317,7 @@ document.addEventListener("click",e=>{
   if(el.dataset.dcsum){const b=cur();if(b)dcSumOpen(b);return}
   if(el.dataset.wp){S.view=el.dataset.wp;save();render();window.scrollTo(0,0);return}
   if(el.dataset.waddb)return addWP(el.dataset.waddb);
+  if(el.dataset.psone)return printRound(el.dataset.psone);
   if(el.dataset.tab){S.tab=el.dataset.tab;save();renderBaby();const sb=$(".sumbar"),hd=$("header.top");if(sb){const hh=getComputedStyle(hd).position==="sticky"?hd.offsetHeight:0,y=sb.offsetTop+sb.offsetHeight-hh;if(window.scrollY>y)window.scrollTo(0,y)}
     $(".tabs [aria-selected=true]")?.scrollIntoView({block:"nearest",inline:"nearest"});return}
   if(el.dataset.gotab){S.tab=el.dataset.gotab;save();renderBaby();const k=el.dataset.jump;if(k){const sec=document.getElementById("sec-"+k);if(sec){if(S.fold[k]){S.fold[k]=false;sec.classList.remove("folded")}sec.scrollIntoView({behavior:"smooth",block:"start"})}}return}
@@ -5004,8 +5337,9 @@ document.addEventListener("click",e=>{
   if(a==="round"){S.view="round:"+String(S.view).replace(/^round:/,"");save();render();window.scrollTo(0,0);return}
   if(a==="printround")return printRound();
   if(a==="saveround")return saveRound();
-  if(a==="roundbaby"){const b0=cur();if(!b0||!b0.f.floor||!b0.f.station)return toast("Set floor and station first");S.view="round:"+b0.f.floor+"|"+b0.f.station;save();render();window.scrollTo(0,0);return}
-  if(a==="copywp"){const [fl,st]=S.view.split("|");return copy(`WORK PLAN – ${fl} ${st} – ${dmy(today())}\n\n`+visible().filter(b=>b.f.floor===fl&&b.f.station===st).map(wpText).join("\n\n"))}
+  if(a==="roundbaby"){const b0=cur();if(!b0||!b0.f.floor||!b0.f.station)return toast("Set floor and station first");S.view="round:"+b0.f.floor+"|"+b0.f.station;save();render();window.scrollTo(0,0);
+    setTimeout(()=>{const bar=document.querySelector(`.pspg[data-bid="${b0.id}"]`)?.previousElementSibling;if(bar){const hd=$("header.top"),hh=hd&&getComputedStyle(hd).position==="sticky"?hd.offsetHeight:0;window.scrollTo(0,bar.getBoundingClientRect().top+window.scrollY-hh-8)}},450);return}
+  if(a==="copywp"){const [fl,st]=S.view.split("|");return copy(`SBAR HANDOVER – ${fl} ${st} – ${dmy(today())}\n\n`+visible().filter(b=>b.f.floor===fl&&b.f.station===st).sort(byLoc).map(handover).join("\n\n————————\n\n"))}
   const b=cur();if(!b||S.view)return;
   if(el.dataset.carry){rfCarry(b,el.dataset.carry);return}
   if(a==="surfopen"){b.surfOpen=today();save(b);refresh();return}

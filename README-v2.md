@@ -1530,3 +1530,104 @@ index.html · sw.js (nicu-duty-v191) · manifest.webmanifest · README-v2.md
 
 ### Files in this version
 index.html · sw.js (nicu-duty-v192) · manifest.webmanifest · README-v2.md
+
+## Update 167 (sw v193) – Daily round print / PDF on Safari, Save PDF, handover fixes
+- **Daily round print (Safari on Mac)**: the page had 8 mm margins, so Safari added its header and footer lines (title, date, web address) and pushed every sheet onto two pages (42 pages instead of 21). The round now prints with **no page margin** – Safari and Chrome add no header or footer, whatever the print window says – and every sheet carries its own 9 mm white border. One sheet = one A4 page.
+- **Mac Safari 18.2 and newer** prints the round **landscape**, like Chrome (the preview is no longer turned sideways). iPad / iPhone keep the portrait page with the sheet turned sideways.
+- **Save PDF** (was "Save file") on the Daily round: a short guide, then the print window – Mac: **PDF ▾ → Save as PDF**; iPad: **Share → Save to Files**. If the print window cannot open, the app offers the old HTML file instead.
+- **Installed app (Mac Dock / iPad Home Screen)**: downloads now send the file itself, so Safari can save it (before, nothing happened). Discharge → *Save to a folder* asks you to confirm the file is in Downloads before *Remove from this device* is allowed; the PDF window offers Share there.
+- **Handover (SBAR)**: a note typed on two lines stays in its own bullet (no stray lines); "Labs 04/12 7:00 AM:" is no longer cut at the time; numbers inside words (CG98, q12h, 1st) are no longer half-bold; "20 ml/kg/day" bold as a whole.
+- **Discharge summary**: same two-line fix; the PDF window now previews the summary itself (it showed the whole baby file).
+
+### Files in this version
+index.html · sw.js (nicu-duty-v193) · manifest.webmanifest · README-v2.md
+
+## Update 168 (sw v194) – Daily round = the unit's paper form
+- **Daily round** is now the unit's own A4 form, **one portrait page per baby**, filled from the app (no census page, no landscape, no turned pages):
+  - top line B/O · ID · C / S / R (with the status);
+  - mother & birth box (age, nationality, blood group, para, PROM, HVS, urine, temp, TLC / Hb / PLT / CRP, antibiotics, steroids, MgSO₄, delivery, CTG, DCC, others), cord & admission gases, Apgar, "Day 1" notes;
+  - DOB, date, days, B. Wt / sex, GA, CGA, C. Wt;
+  - Diagnosis, Current problem, Imaging (newest first);
+  - Resp with the last 6 gases (time, pH … lactate, action), CVS (BP, inotropes, echo, PDA course, BNP, vascular access), ABD, Renal (IV intake, total, output, urea, Cr, Na, K, BS, GIR), TPN/Dex, CNS, Sepsis · antibiotics;
+  - lab tables (last 5 dates): TLC, Hb, Plt, retics, CRP, PCT, C/S, swabs, PT, APTT, INR, fibrinogen · blood group, DCT, G6PD, TG · TSB, DSB, Alb, ALT, AST, GGT, ALP, Ca, Mg, PO₄, Vit D, PTH;
+  - current and previous medications; plan (open tasks + if/then).
+- Empty boxes stay on the page for handwriting. Text shrinks a little only when a box is full (not below about 7 pt); a box that still does not fit says "… more in app".
+- **Patient sheet** button on every baby: the same page for that baby only (Print A4 / Save PDF).
+- Prints A4 portrait with no page margin (no Safari header / footer lines) on Mac, iPad and Chrome.
+
+### Files in this version
+index.html · sw.js (nicu-duty-v194) · manifest.webmanifest · README-v2.md
+
+## Update 169 (sw v195) – Work plan and SBAR handover are one form
+- **One S / B / A / R card per baby** is used in both places:
+  - the station page (button **Work plan C4 S2** …), now called **Work plan · SBAR**, with all babies of the station by room;
+  - each baby's **Handover** tab (with Copy per section, Copy this baby, Copy all shown).
+- **S** – current problems (on the station page the GA / PND / CGA / weight tiles and the status pill replace the Baby and Severity lines).
+- **B** – birth, diagnosis, antenatal, admission, blood group … (folded on the station page – tap *show*; always printed).
+- **A** – every system with its latest values, the last gases and echo, and the **last change** (↻) from the change logs – what the old work plan showed.
+- **R** – the **live task list** (tick / add a task), pending results, if / then, parents (✓ Parents updated now).
+- Layout: label on the left, values after each other; sub-points and changes on their own lines.
+- **Copy SBAR** on the station page copies the SBAR text of every baby of the station (same text as Copy this baby). **Print** prints the same cards on A4 portrait.
+
+### Files in this version
+index.html · sw.js (nicu-duty-v195) · manifest.webmanifest · README-v2.md
+
+## Update 170 (sw v196) – Daily round form: more room
+- White edge around the page 5 mm (was 9 mm): the form is bigger on the same A4.
+- "Day 1" box is now **NICU course** (resuscitation, admission, surfactant, operations, transfusions).
+- Diagnosis and Current problem take less room; the left column is narrower.
+- Identity rows: **DOB / GA · Date / PND · CGA / Sex · B. Wt / C. Wt**.
+- Gases: **4 wider columns** (room to write date and time); action row taller.
+- CVS: BNP removed; more room for the echo finding.
+- Lab tables: **4 wider date columns**.
+- Plan box taller for handwriting.
+
+### Files in this version
+index.html · sw.js (nicu-duty-v196) · manifest.webmanifest · README-v2.md
+
+## Update 171 (sw v197) – one place for the form
+- The **Daily round** is the one place for the unit form. The separate "Patient sheet" button on the baby page is removed.
+- Each page in the Daily round has a small bar with the room and name and a **Print this baby** button (prints only that page; Print A4 still prints the whole station).
+- **Daily round** on a baby's page opens the round of that station and scrolls to that baby's page.
+
+### Files in this version
+index.html · sw.js (nicu-duty-v197) · manifest.webmanifest · README-v2.md
+
+## Update 172 (sw v198) – mixed feeds
+- Feed type has a new choice **Mixed feeds** (e.g. EBM + formula). It opens: **Milk 1** (EBM, EBM + fortifier, donor milk, donor + fortifier, breastfeeding), **Share of milk 1** in % (blank = 50 %), **Milk 2** (preterm formula, term formula, other formula – with its own kcal / carbs from the tin) and **How given** (alternate feeds, mixed in each feed, breastfeeding + formula top-up, formula when EBM runs out).
+- The app mixes the calories and carbohydrate of the two milks by their share, so **Calories from feeds**, **Glucose from feeds** and total GIR / kcal stay right; it also shows about how many ml/kg/d of each milk the baby gets.
+- The mixed feed is written everywhere the feed appears: Daily round form, SBAR / work plan, discharge summary, change log.
+- Demo case: "Baby of Second Demo" (C3 S1) is now on full mixed feeds (EBM + fortifier 60 % + preterm formula 40 %, alternate feeds), room air, caffeine.
+
+### Files in this version
+index.html · sw.js (nicu-duty-v198) · manifest.webmanifest · README-v2.md
+
+## Update 173 (sw v199) – Daily round form: bigger text
+- Text in the boxes **10 pt** (was 8.5); identity rows 10 pt; headings 12–13 pt; box tags 10 pt.
+- Tables: gases 9.5 pt, labs and cord gas 9 pt, TPN 9 pt, row names bold 8–8.5 pt.
+- A full box shrinks to **8 pt at the least** (was about 7 pt); if it still does not fit it ends with "… more in app".
+- Less text per box to make room: last 3 imaging entries, NICU course up to 4 lines (admission, surfactant, last 2 operations, transfusions), latest echo only, last 2 cultures and swabs; renal shows the lab date once per line; feed type and route on their own lines.
+- Box sizes rebalanced (mother box and gases taller, plan 21 mm).
+
+### Files in this version
+index.html · sw.js (nicu-duty-v199) · manifest.webmanifest · README-v2.md
+
+## Update 174 (sw v200) – final check before use
+- Every button on every page pressed (488 buttons: header, Background, Today, History, Diagnostics, Handover, Work plan · SBAR, Daily round) – no errors. 44 / 44 workflow checks pass.
+- Layout checked at Mac (1440) and iPad landscape (1180, 1024) and portrait (820): no sideways scrolling, no cut text, rows aligned; dialogs fit the screen.
+- Prints checked in Chrome, Mac Safari, older Safari and iPad mode – all A4, no empty pages:
+  Daily round = one page per baby; Print this baby = 1 page; Work plan · SBAR; whole baby file; discharge summary PDF.
+- **Whole baby file print (Print / PDF on the baby page): all text 1.4 × larger** (body about 9.5 pt instead of about 6.5 pt; labels about 8 pt). It takes about one page more.
+
+### Files in this version
+index.html · sw.js (nicu-duty-v200) · manifest.webmanifest · README-v2.md
+
+## Update 175 (sw v201) – Daily round form: wider Diagnosis column
+- Left column (Diagnosis · Current problem · Imaging) is **62 mm wide** (was about 48 mm), so diagnoses wrap less.
+- Labs: **3 date columns** (was 4) in both tables, each column wider; culture and swab rows have room for two lines.
+- Blood gases: **3 columns** (was 4), wider; the Action row is taller.
+- The other boxes (Resp, CVS, ABD, Renal, CNS) are only slightly narrower; text size unchanged (10 pt, never under 8 pt).
+- Text that still does not fit is now cut cleanly at a word with "…" (and "… more in app" in the boxes), so nothing runs over the lines on paper. Table numbers are never cut.
+
+### Files in this version
+index.html · sw.js (nicu-duty-v201) · manifest.webmanifest · README-v2.md
