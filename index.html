@@ -1470,7 +1470,7 @@ body.pround.rrot .rpg .rp.rph2{transform:translate(192mm,2.2mm) rotate(90deg) sc
 <header class="top"><div class="wrap">
   <div class="toprow">
     <div class="unitmark" aria-label="WCH NICU"><b>WCH</b><span>NICU</span></div>
-    <div class="wps" id="wps" role="tablist" aria-label="Work plans"></div>
+    <div class="wps" id="wps" role="tablist" aria-label="SBAR handover by station"></div>
     <div class="shift">
       <select id="floorFilter" aria-label="Show floor"><option value="">All floors</option><option>C3</option><option>C4</option><option>C6</option><option>C7</option></select>
       <input type="date" id="shiftDate" aria-label="Shift date">
@@ -2685,7 +2685,7 @@ const SECTIONS=[
   H("Other events"),
   F("rf_othev","Other events at the referring hospital","area",{wide:true,bul:1,ph:"anything else that happened there – one per line"})]},
  {t:"Diagnosis & problems",tab:"today",f:[
-  F("dx","Diagnosis","area",{bul:1,idx:"t",ph:"updates the Patient section, work plan and handover"}),F("cprob","Current problems","area",{bul:1,idx:"t",ph:"one problem per line"}),
+  F("dx","Diagnosis","area",{bul:1,idx:"t",ph:"updates the Patient section and the SBAR handover"}),F("cprob","Current problems","area",{bul:1,idx:"t",ph:"one problem per line"}),
   F("AUTO_sxsum","Operations / procedures – post-op day","autobox",{show:(f,b)=>sxL(b).length>0})]},
  {t:"Weight & growth",tab:"today",f:[
   H("Measurements"),
@@ -2983,8 +2983,10 @@ const SECTIONS=[
  {t:"ROP",key:"hrop",tab:"history",custom:"log",log:"roplog",f:[]},
  {t:"Consultations",tab:"history",f:[],list:{key:"cons",kind:"cons",btn:"+ Consultation"}},
  {t:"Status & handover",tab:"handover",status:true,f:[
-  F("watch","If / then (situation awareness)","area",{bul:1}),
-  F("family","Parents updated","area",{bul:1}),F("hnote","Other handover notes","area",{bul:1})]}
+  F("family","Parents updated","area",{bul:1}),
+  // v202: "If / then" and "Other handover notes" removed – shown only while an older entry still has text (clear it and the box goes)
+  F("watch","If / then – old entry (clear to remove)","area",{bul:1,show:f=>!!String(f.watch||"").trim()}),
+  F("hnote","Other handover notes – old entry (clear to remove)","area",{bul:1,show:f=>!!String(f.hnote||"").trim()})]}
 ];
 const secKey=s=>s.key||s.t.split(" ")[0].toLowerCase();
 const TABS=[["background","Background"],["today","Today"],["history","History"],["results","Diagnostics"],["handover","Handover"]];
@@ -3445,7 +3447,7 @@ function renderBeds(){
       <i class="loc">${esc(locLine(b)||"—")}</i><b${b.f.bedno?' class="loc"':""}>${esc(bedShort(b.f.bedno)||"New baby")}</b><span class="bnm" title="${esc(b.f.name||"")}">${esc(boName(b.f.name)||"no name")}</span></button>`}).join("")
     +`<button class="bed add" data-act="addbaby">+ Baby</button>`;
   /* v191: Unit "needs attention" page removed; v192: work plans in the top row */
-  $("#wps").innerHTML=stations().map(([k,n])=>`<button class="bed wp" role="tab" data-wp="${k}" aria-current="${String(S.view||"").replace(/^round:/,"")===k}"><i>Work plan</i><b>${k.replace("|"," ")}</b><span>${n} ${n>1?"babies":"baby"}</span></button>`).join("");
+  $("#wps").innerHTML=stations().map(([k,n])=>`<button class="bed wp" role="tab" data-wp="${k}" aria-current="${String(S.view||"").replace(/^round:/,"")===k}"><i>SBAR</i><b>${k.replace("|"," ")}</b><span>${n} ${n>1?"babies":"baby"}</span></button>`).join("");
 }
 const CAFFK=["caff","caffd","caffun","caffu","caffi","caffr","caffs"];
 function caffMove(b){const f=b.f;if(!b||!f)return;b.meds=b.meds||[];
@@ -4546,7 +4548,7 @@ function rdFit(root){
   (root||document).querySelectorAll(".rp .rv, .rp .rcl, .rp .rnmb").forEach(el=>{let s=parseFloat(getComputedStyle(el).fontSize);let k=0;const bx=el.closest(".rbx"),over=()=>el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1||(!!bx&&bx.scrollHeight>bx.clientHeight+1);while(over()&&s>6.5&&k<30){s-=.5;el.style.fontSize=s+"px";k++}})}
 // v194: the Daily round = the unit's paper form, one A4 portrait page per baby of the station (no census page)
 function renderRound(){const [fl,st]=S.view.slice(6).split("|"),babies=visible().filter(b=>b.f.floor===fl&&b.f.station===st).sort(byLoc);
-  $("#main").innerHTML=`<div class="babyhead"><h1>Daily round · ${RD(fl)} ${RD(st)}</h1><span class="meta">${RD(rdDate())} · ${babies.length} ${babies.length===1?"baby":"babies"} · one A4 page each</span><div class="tools"><button class="btn sm" data-act="printround">Print A4</button><button class="btn ghost sm" data-act="saveround">Save PDF</button><button class="btn ghost sm" data-wp="${RD(fl+"|"+st)}">Back to work plan</button></div></div>
+  $("#main").innerHTML=`<div class="babyhead"><h1>Daily round · ${RD(fl)} ${RD(st)}</h1><span class="meta">${RD(rdDate())} · ${babies.length} ${babies.length===1?"baby":"babies"} · one A4 page each</span><div class="tools"><button class="btn sm" data-act="printround">Print A4</button><button class="btn ghost sm" data-act="saveround">Save PDF</button><button class="btn ghost sm" data-wp="${RD(fl+"|"+st)}">Back to SBAR</button></div></div>
   <div class="rwrap pswrap" id="rwrap">${babies.length?babies.map(b=>`<div class="psbar"><span>${RD(bedShort(b.f.bedno)||"")}${b.f.name?" · "+RD(b.f.name):""}</span><button class="btn ghost sm" data-psone="${RD(b.id)}">Print this baby</button></div><div class="pspg" data-bid="${RD(b.id)}">${psHTML(b)}</div>`).join(""):`<p class="empty">No babies in ${RD(fl)} ${RD(st)} on this date.</p>`}</div>`;
   psAfter()}
 // v186: every page is shown at the same size it prints (A4 landscape): the census (drawn at A3) is shrunk like when printing
@@ -4668,14 +4670,14 @@ function dcPreview(P){const T={h1:"h1",h2:"h2",li:"li",meta:"p"};let h="",ul=fal
   return `<!doctype html><meta charset="utf-8"><style>body{font:11pt/1.45 -apple-system,Helvetica,Arial,sans-serif;color:#111;max-width:180mm;margin:12mm auto;padding:0 6mm}h1{font-size:15pt;margin:0 0 4mm}h2{font-size:12pt;color:#0B6A75;margin:5mm 0 1.5mm;border-bottom:.3mm solid #C8DADD;padding-bottom:1mm}p{margin:0 0 1mm;color:#444}ul{margin:0 0 2mm;padding-left:6mm}li{margin:0 0 .8mm}</style>${h}`}
 function renderWP(){
   const [fl,st]=S.view.split("|"), babies=visible().filter(b=>b.f.floor===fl&&b.f.station===st).sort(byLoc);
-  $("#main").innerHTML=`<div class="babyhead"><h1>Work plan · SBAR · ${fl} ${st}</h1><span class="meta">${esc(dmy(today()))} · ${babies.length} ${babies.length===1?"baby":"babies"}</span><div class="tools"><button class="btn sm" data-act="round">Daily round</button><button class="btn ghost sm" data-act="copywp">Copy SBAR</button><button class="btn ghost sm" data-act="printwp">Print</button></div></div>
+  $("#main").innerHTML=`<div class="babyhead"><h1>SBAR handover · ${fl} ${st}</h1><span class="meta">${esc(dmy(today()))} · ${babies.length} ${babies.length===1?"baby":"babies"}</span><div class="tools"><button class="btn sm" data-act="round">Daily round</button><button class="btn ghost sm" data-act="copywp">Copy SBAR</button><button class="btn ghost sm" data-act="printwp">Print</button></div></div>
   <div class="wpgrid">${babies.map(b=>`<article class="wpc sev-${esc(b.f.status||"")}">
     <header class="wphead"><button class="wpname" data-pick="${b.id}" title="Open file"><i class="loc">${b.f.floor&&b.f.station&&b.f.bedno?esc(locFull(b)):`<span class="miss">⚠ location required</span>`}</i><b>${b.f.name?esc(b.f.name):`<span class="miss">⚠ name required</span>`}</b>${b.f.mrn?`<i>ID ${esc(b.f.mrn)}</i>`:""}</button>
     ${b.f.status?`<span class="pill sev-${esc(b.f.status)}">${esc(b.f.status)}</span>`:`<span class="pill">No severity</span>`}</header>
     ${(()=>{const c=calc(b),f=b.f,w=f.cw||f.bw,T=[["GA",c.ga],["PND",c.age!=null?String(c.age):""],["CGA",c.cga],["Weight",w?w+" g":""]].filter(x=>x[1]);return T.length?`<div class="wptiles">${T.map(([k,v])=>`<div><span>${k}</span><b>${esc(String(v).replace(/ wks?$/,""))}</b></div>`).join("")}</div>`:""})()}
     <div class="sbar wsb">${sbarCard(b,{wp:true,foldB:true})}</div>
   </article>`).join("")}</div>
-  <p class="foot">One form for the work plan and the SBAR handover, built live from each baby's file. Tap a name to open the file; ticking or adding a task here updates the file too. Copy SBAR gives the same text for every baby of the station.</p>`;
+  <p class="foot">SBAR handover for every baby of the station, built live from each baby's file. Tap a name to open the file; ticking or adding a task here updates the file too. Copy SBAR gives the same text for every baby of the station.</p>`;
 }
 function wpText(b){
   const L=[`${locFull(b)} – ${b.f.name||"NAME MISSING"}${b.f.mrn?" ("+b.f.mrn+")":""} – ${b.f.status||"severity not set"}`];
@@ -4907,7 +4909,7 @@ function printHTML(wp){
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NICU print</title><style>${css}
 @media all{body{background:#fff}header.top,.toast,#prfb{display:none!important}}</style></head><body${wp?' class="pwp"':""}>${body}</body></html>`;
 }
-function prName(wp){const b=wp?null:cur(),n=wp?"Work-plan-"+String(S.view||"").replace(/\W+/g,"-"):(b&&b.f.name?b.f.name:"Baby");return `NICU-${n}-${today()}.html`.replace(/\s+/g,"-")}
+function prName(wp){const b=wp?null:cur(),n=wp?"SBAR-"+String(S.view||"").replace(/\W+/g,"-"):(b&&b.f.name?b.f.name:"Baby");return `NICU-${n}-${today()}.html`.replace(/\s+/g,"-")}
 async function prShare(wp){const html=printHTML(wp),name=prName(wp),file=new File([html],name,{type:"text/html"});
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return}catch(e){if(e&&e.name==="AbortError")return}}
   const u=URL.createObjectURL(file),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast("File saved – open it to print or save as PDF")}

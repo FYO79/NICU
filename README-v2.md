@@ -1631,3 +1631,11 @@ index.html · sw.js (nicu-duty-v200) · manifest.webmanifest · README-v2.md
 
 ### Files in this version
 index.html · sw.js (nicu-duty-v201) · manifest.webmanifest · README-v2.md
+
+## Update 176 (sw v202) – Handover: Parents updated only; one SBAR page
+- **Handover tab → Status & handover:** only *Illness severity* and *Parents updated* remain. *If / then* and *Other handover notes* are removed.
+  A baby that already has text in one of them keeps it (marked "old entry – clear to remove") until you clear it, so nothing is lost; once cleared the box is gone for good.
+- **Work plan removed – SBAR kept.** The station page is now **SBAR** (top buttons "SBAR C4 S2"), titled "SBAR handover · C4 S2", with the same Daily round, Copy SBAR and Print buttons. "Back to work plan" is now "Back to SBAR". Saved files are named NICU-SBAR-….
+
+### Files in this version
+index.html · sw.js (nicu-duty-v202) · manifest.webmanifest · README-v2.md
