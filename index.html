@@ -1473,6 +1473,10 @@ body.pround.rrot .rpg .rp.rph2{transform:translate(192mm,2.2mm) rotate(90deg) sc
   .pspg:last-child{break-after:auto;page-break-after:auto}
   .pswrap{padding:0!important;margin:0!important;--pz:1!important}
   .psbar,.pspg.psoff{display:none!important}
+  /* v206: Safari on the Mac prints every CSS millimetre about 6.7 % too big (WebKit bug 164201: 100 mm prints as ~107 mm).
+     On the Mac's Safari / web app the sheet is drawn at 15/16 (0.9375) so it comes out at true A4 size: 5 mm edge, 200 × 287 mm sheet. */
+  html.wkfix .pspg{width:192.1875mm!important;height:273.75mm!important;padding:0!important}
+  html.wkfix .pspg>.ps{transform:translate(4.6875mm,4.6875mm) scale(.9375)!important;transform-origin:0 0!important}
 }
 
 
@@ -4603,11 +4607,14 @@ const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Macintosh/.test(
 // every sheet is 279 x 192 mm with its own 9 mm white border. Mac Safari 18.2+ (it knows @page size; Uint8Array.fromBase64
 // came in the same release) prints landscape like Chrome. iPad / iPhone and older Safari print portrait with the sheet turned sideways.
 const isSafari=()=>/Safari\//.test(navigator.userAgent)&&!/Chrome|Chromium|CriOS|FxiOS|EdgiOS|Edg\/|OPR|Android/.test(navigator.userAgent);
+// v206: Safari / web app on the Mac prints CSS millimetres ~6.7 % too big – the Daily round sheet is printed at 15/16 there (see the print styles)
+const macWebKit=()=>/AppleWebKit/.test(navigator.userAgent)&&!/Chrome|Chromium|CriOS|FxiOS|EdgiOS|Edg\/|OPR|Android|Firefox/.test(navigator.userAgent)&&!isIOS();
+try{if(macWebKit())document.documentElement.classList.add("wkfix")}catch(e){}
 const rdNamedPages=()=>!isIOS()&&(!isSafari()||typeof Uint8Array.fromBase64==="function");
 // v204: Safari on the Mac sends "afterprint" as soon as its print window opens and draws the pages afterwards.
 // Anything undone on "afterprint" was therefore missing from the paper / PDF (page too big, cut on the right, a 2nd page with "Plan").
 // Now: the print layout of a view is always on while that view is open, and the little that must be undone waits for the next click or key.
-const tidyQ=[];let tidyOn=false;const APPV="v205";
+const tidyQ=[];let tidyOn=false;const APPV="v206";
 addEventListener("beforeprint",()=>{window.__printing=true;tidyAfterPrint(()=>{window.__printing=false;if(/^round:/.test(String(S.view||"")))psScale()})});
 function tidyAfterPrint(fn){tidyQ.push(fn);if(tidyOn)return;tidyOn=true;
   const ev=["pointerdown","keydown","touchstart"],go=()=>{ev.forEach(e=>removeEventListener(e,go,true));setTimeout(()=>{tidyOn=false;tidyQ.splice(0).forEach(f=>{try{f()}catch(e){}})},400)};
@@ -4623,7 +4630,7 @@ function printRound(only){const w=$("#rwrap");if(!w)return;printMode();
   let fired=false;const bp=()=>{fired=true};window.addEventListener("beforeprint",bp,{once:true});
   try{window.print()}catch(e){}setTimeout(()=>{if(!fired){show();roundNoPrint()}},1200)}
 function roundFile(){const css=[...document.querySelectorAll("style")].filter(x=>x.id!=="pgA3"&&x.id!=="pgView").map(x=>x.textContent).join("\n").replace(/@media\s+screen/g,"@media speech");
-  const body=$("#rwrap").innerHTML;return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Daily round</title><style>${css}
+  const body=$("#rwrap").innerHTML;return `<!doctype html><html lang="en" class="${document.documentElement.classList.contains("wkfix")?"wkfix":""}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Daily round</title><style>${css}
 @page{size:A4 portrait;margin:0} body{background:#eef2f3;margin:0} #rwrap{--pz:1;padding:12px 0} @media print{body{background:#fff}}</style></head><body class="pround roundfile"><div id="rwrap" class="pswrap">${body}</div></body></html>`}
 // v193: Save PDF – the print window makes the PDF (same pages as Print A4). A short guide first, because the PDF button is easy to miss.
 function saveRound(){const mac=!isTouch(),ov=document.createElement("div");ov.className="pwdlg";

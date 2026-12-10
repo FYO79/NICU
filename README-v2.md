@@ -1674,3 +1674,12 @@ index.html · sw.js (nicu-duty-v204) · manifest.webmanifest · README-v2.md
 
 ### Files in this version
 index.html · sw.js (nicu-duty-v205) · manifest.webmanifest · README-v2.md
+
+## Update 180 (sw v206) – Daily round prints at true A4 size in Safari on the Mac
+- **Cause found:** Safari (and the Mac web app) prints every CSS millimetre about 6.7 % too big – a known WebKit bug (bugs.webkit.org 164201: a 100 mm box prints as ~107 mm). The A4 sheet therefore came out ~7 % too large: cut on the right, "Plan" pushed to a 2nd page.
+- **Fix:** on Safari / the web app on the Mac only, the Daily round sheet is printed at 15/16 (0.9375) of its size, which Safari's +6.7 % brings back to exactly A4 (5 mm edge, 200 × 287 mm sheet). Chrome, the iPad and the screen view are unchanged.
+- Checked by printing on a page 15/16 of A4 (what Safari does): v205 reproduced the cut page; v206 gives one whole page per baby. SBAR page and baby file flow to the page width, so they are not cut.
+- App version on the Daily round title line: **app v206**.
+
+### Files in this version
+index.html · sw.js (nicu-duty-v206) · manifest.webmanifest · README-v2.md
