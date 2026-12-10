@@ -1,5 +1,5 @@
 // NICU Duty Sheet – offline support. Bump VERSION whenever you upload new app files.
-const VERSION = "nicu-duty-v204";
+const VERSION = "nicu-duty-v205";
 const APP_FILES = ["./", "./index.html", "./manifest.webmanifest"];
 const NET_WAIT = 3000; // slow hospital Wi-Fi: after 3 s use the saved copy, update in the background
 
@@ -17,7 +17,8 @@ self.addEventListener("fetch", e => {
   const url = new URL(req.url);
   // App page: network first (to pick up updates) but never wait more than NET_WAIT when a saved copy exists
   if (req.mode === "navigate") {
-    const net = fetch(req).then(r => { if (r && r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put("./index.html", copy)); } return r; });
+    // v205: ask the server every time (no-cache) – GitHub Pages lets the browser keep the old page for 10 minutes after an upload
+    const net = fetch(req.url, { cache: "no-cache", credentials: "same-origin" }).then(r => { if (r && r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put("./index.html", copy)); } return r; });
     e.respondWith(caches.match("./index.html").then(saved => {
       if (!saved) return net;
       const timer = new Promise(res => setTimeout(() => res(saved), NET_WAIT));

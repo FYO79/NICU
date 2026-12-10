@@ -1665,3 +1665,12 @@ index.html · sw.js (nicu-duty-v203) · manifest.webmanifest · README-v2.md
 
 ### Files in this version
 index.html · sw.js (nicu-duty-v204) · manifest.webmanifest · README-v2.md
+
+## Update 179 (sw v205) – Daily round print made independent of timing; version shown; updates arrive at once
+- The Daily round sheet now prints at exact A4 size (1:1) whatever happens on the screen while the print window is open: the print size no longer depends on any class set by the app or on the screen zoom, and the screen zoom is never recalculated while printing (Safari measured its print layout and made the page about 7 % too big).
+- Tested by imitating Safari: every print path (Print A4, Print this baby, Save PDF, Cmd + P; SBAR page; baby file) gives one A4 page per baby, nothing cut – even when the print state is deliberately broken during printing.
+- **App version** is shown on the Daily round title line ("… one A4 page each · app v205") and at the bottom of the SBAR page, to check that an update has arrived.
+- **Updates:** the app now always asks GitHub for the newest page (GitHub Pages otherwise lets the browser keep the old page for up to 10 minutes after an upload).
+
+### Files in this version
+index.html · sw.js (nicu-duty-v205) · manifest.webmanifest · README-v2.md

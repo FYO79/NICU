@@ -1228,6 +1228,11 @@ table.sheet tr.grp>*{letter-spacing:.08em}
   body.pround #main>*:not(#rwrap){display:none!important}
   body.pround #main,body.pround #rwrap{display:block!important;margin:0!important;padding:0!important;max-width:none!important}
   body.pround #printout{display:none!important}
+  /* v205: same without the class – the Daily round on the page is enough */
+  body:has(#rwrap)>*:not(#main):not(#rwrap):not(script){display:none!important}
+  body:has(#rwrap) #main>*:not(#rwrap){display:none!important}
+  body:has(#rwrap) #main,body:has(#rwrap) #rwrap{display:block!important;margin:0!important;padding:0!important;max-width:none!important}
+  body:has(#rwrap) #printout{display:none!important}
   body.pround .rpg{display:block!important;position:relative;width:279mm;height:192mm;padding:9mm 0 0 9mm;box-sizing:content-box;overflow:hidden;break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid}
   body.pround .rpg:last-child{break-after:auto;page-break-after:auto}
   body.pround .rp{transform:translateX(1.8mm) scale(.675)!important;transform-origin:top left!important;box-shadow:none;margin:0!important;break-after:auto!important;page-break-after:auto!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
@@ -1462,12 +1467,14 @@ body.pround.rrot .rpg .rp.rph2{transform:translate(192mm,2.2mm) rotate(90deg) sc
 .ps .pplan .h{font:800 9.5pt/1 -apple-system,Arial,sans-serif;color:#0b2540;padding:1mm 1.2mm .4mm}
 .ps .pplan .pc{flex:1 1 auto;border:0}
 @media print{
-  body.pround .pspg>.ps{transform:none!important}
-  body.pround .pspg{display:block!important;box-shadow:none!important;margin:0!important;width:200mm!important;height:287mm!important;padding:5mm 0 0 5mm!important;zoom:1!important;box-sizing:content-box;overflow:hidden;break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid}
-  body.pround .pspg:last-child{break-after:auto;page-break-after:auto}
-  body.pround .pswrap{padding:0!important}
-  body.pround .psbar,body.pround .pspg.psoff{display:none!important}
+  /* v205: the sheet's print size never depends on a class or on the screen scale – any print of the Daily round (button, Cmd+P, Save PDF) is A4 1:1 */
+  .pspg>.ps{transform:none!important;zoom:1!important}
+  .pspg{display:block!important;box-shadow:none!important;margin:0!important;width:200mm!important;height:287mm!important;padding:5mm 0 0 5mm!important;box-sizing:content-box!important;overflow:hidden;break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid;zoom:1!important}
+  .pspg:last-child{break-after:auto;page-break-after:auto}
+  .pswrap{padding:0!important;margin:0!important;--pz:1!important}
+  .psbar,.pspg.psoff{display:none!important}
 }
+
 
 </style>
 </head>
@@ -4552,7 +4559,7 @@ function psFit(root){
     fit(nm,12);if(nm.scrollWidth>nm.clientWidth+.5&&id){let fs=parseFloat(getComputedStyle(id).fontSize),k=0;while(k++<30&&nm.scrollWidth>nm.clientWidth+.5&&fs>13.33){fs=Math.max(13.33,fs-.25);id.style.fontSize=fs+"px"}fit(nm,10.67)}});
 }
 // on screen each page is shown as large as the window allows (up to 135 %)
-function psScale(){const w=$("#rwrap");if(!w)return;const avail=(w.clientWidth||900)-8,k=Math.max(.45,Math.min(1.35,avail/(210*96/25.4)));w.style.setProperty("--pz",k.toFixed(3))}
+function psScale(){const w=$("#rwrap");if(!w||window.__printing||(window.matchMedia&&matchMedia("print").matches))return;const avail=(w.clientWidth||900)-8,k=Math.max(.45,Math.min(1.35,avail/(210*96/25.4)));w.style.setProperty("--pz",k.toFixed(3))}
 const psAfter=()=>{const go=()=>{psFit($("#rwrap"));psScale()};requestAnimationFrame(go);try{document.fonts.ready.then(go)}catch(e){}setTimeout(go,400)};
 
 // v190: a baby whose census half page would need text smaller than about 9 pt gets the whole census page
@@ -4584,7 +4591,7 @@ function rdFit(root){
   (root||document).querySelectorAll(".rp .rv, .rp .rcl, .rp .rnmb").forEach(el=>{let s=parseFloat(getComputedStyle(el).fontSize);let k=0;const bx=el.closest(".rbx"),over=()=>el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1||(!!bx&&bx.scrollHeight>bx.clientHeight+1);while(over()&&s>6.5&&k<30){s-=.5;el.style.fontSize=s+"px";k++}})}
 // v194: the Daily round = the unit's paper form, one A4 portrait page per baby of the station (no census page)
 function renderRound(){const [fl,st]=S.view.slice(6).split("|"),babies=visible().filter(b=>b.f.floor===fl&&b.f.station===st).sort(byLoc);
-  $("#main").innerHTML=`<div class="babyhead"><h1>Daily round · ${RD(fl)} ${RD(st)}</h1><span class="meta">${RD(rdDate())} · ${babies.length} ${babies.length===1?"baby":"babies"} · one A4 page each</span><div class="tools"><button class="btn sm" data-act="printround">Print A4</button><button class="btn ghost sm" data-act="saveround">Save PDF</button><button class="btn ghost sm" data-wp="${RD(fl+"|"+st)}">Back to SBAR</button></div></div>
+  $("#main").innerHTML=`<div class="babyhead"><h1>Daily round · ${RD(fl)} ${RD(st)}</h1><span class="meta">${RD(rdDate())} · ${babies.length} ${babies.length===1?"baby":"babies"} · one A4 page each · app ${APPV}</span><div class="tools"><button class="btn sm" data-act="printround">Print A4</button><button class="btn ghost sm" data-act="saveround">Save PDF</button><button class="btn ghost sm" data-wp="${RD(fl+"|"+st)}">Back to SBAR</button></div></div>
   <div class="rwrap pswrap" id="rwrap">${babies.length?babies.map(b=>`<div class="psbar"><span>${RD(bedShort(b.f.bedno)||"")}${b.f.name?" · "+RD(b.f.name):""}</span><button class="btn ghost sm" data-psone="${RD(b.id)}">Print this baby</button></div><div class="pspg" data-bid="${RD(b.id)}">${psHTML(b)}</div>`).join(""):`<p class="empty">No babies in ${RD(fl)} ${RD(st)} on this date.</p>`}</div>`;
   psAfter()}
 // v186: every page is shown at the same size it prints (A4 landscape): the census (drawn at A3) is shrunk like when printing
@@ -4600,7 +4607,8 @@ const rdNamedPages=()=>!isIOS()&&(!isSafari()||typeof Uint8Array.fromBase64==="f
 // v204: Safari on the Mac sends "afterprint" as soon as its print window opens and draws the pages afterwards.
 // Anything undone on "afterprint" was therefore missing from the paper / PDF (page too big, cut on the right, a 2nd page with "Plan").
 // Now: the print layout of a view is always on while that view is open, and the little that must be undone waits for the next click or key.
-const tidyQ=[];let tidyOn=false;
+const tidyQ=[];let tidyOn=false;const APPV="v205";
+addEventListener("beforeprint",()=>{window.__printing=true;tidyAfterPrint(()=>{window.__printing=false;if(/^round:/.test(String(S.view||"")))psScale()})});
 function tidyAfterPrint(fn){tidyQ.push(fn);if(tidyOn)return;tidyOn=true;
   const ev=["pointerdown","keydown","touchstart"],go=()=>{ev.forEach(e=>removeEventListener(e,go,true));setTimeout(()=>{tidyOn=false;tidyQ.splice(0).forEach(f=>{try{f()}catch(e){}})},400)};
   setTimeout(()=>ev.forEach(e=>addEventListener(e,go,true)),800)}
@@ -4725,7 +4733,7 @@ function renderWP(){
     ${(()=>{const c=calc(b),f=b.f,w=f.cw||f.bw,T=[["GA",c.ga],["PND",c.age!=null?String(c.age):""],["CGA",c.cga],["Weight",w?w+" g":""]].filter(x=>x[1]);return T.length?`<div class="wptiles">${T.map(([k,v])=>`<div><span>${k}</span><b>${esc(String(v).replace(/ wks?$/,""))}</b></div>`).join("")}</div>`:""})()}
     <div class="sbar wsb">${sbarCard(b,{wp:true,foldB:true})}</div>
   </article>`).join("")}</div>
-  <p class="foot">SBAR handover for every baby of the station, built live from each baby's file. Tap a name to open the file; ticking or adding a task here updates the file too. Copy SBAR gives the same text for every baby of the station.</p>`;
+  <p class="foot">SBAR handover for every baby of the station, built live from each baby's file. Tap a name to open the file; ticking or adding a task here updates the file too. Copy SBAR gives the same text for every baby of the station. · app ${APPV}</p>`;
 }
 function wpText(b){
   const L=[`${locFull(b)} – ${b.f.name||"NAME MISSING"}${b.f.mrn?" ("+b.f.mrn+")":""} – ${b.f.status||"severity not set"}`];
