@@ -333,7 +333,16 @@ textarea.inp{height:auto;min-height:var(--h);padding:11px 12px;line-height:1.4;r
 .row.line{grid-template-columns:minmax(130px,1fr) max-content max-content 110px 40px}
 .row.line .calc{white-space:nowrap}
 .row.tx{grid-template-columns:minmax(0,1.3fr) 64px max-content 90px 110px 40px}
-.row.eyep{grid-template-columns:160px 140px minmax(0,1fr) 40px}
+.row.eyep{grid-template-columns:minmax(0,1fr) 170px 170px 40px}
+.listmore{display:block;margin:2px 0 8px;font-weight:600}.log li.logmore{display:block;border:0;padding:4px 0}
+/* v207: Discharged / transferred */
+.bed.wp.archb{border-style:dashed;min-width:0}.bed.wp.archb b{color:#7a4b00;grid-column:1/-1!important;justify-self:start;text-align:left}.bed.wp.archb span{grid-column:1/-1}
+.archbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:#fff6e6;border:1px solid #e9c98d;border-radius:12px;padding:10px 14px;margin:0 0 12px;color:#5b3a00}
+.archbar .tools{display:flex;gap:8px;margin-left:auto}
+.archlist{display:flex;flex-direction:column;gap:10px}
+.archrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;background:#fff;border:1px solid var(--line,#d9e0e3);border-radius:12px;padding:12px 14px}
+.archrow .archn{display:flex;flex-direction:column;gap:2px;min-width:240px;flex:1 1 300px}.archrow .archn span{color:#4c5a60;font-size:.92em}
+.archrow .tools{display:flex;flex-wrap:wrap;gap:8px}
 .calc.txn{justify-content:center;font-weight:800}
 .row.cult{grid-template-columns:minmax(110px,1fr) max-content minmax(150px,2fr) minmax(150px,1.2fr) 40px}
 .row.nbs{grid-template-columns:minmax(120px,1.3fr) max-content minmax(150px,1.4fr) 40px}
@@ -1592,7 +1601,10 @@ const MODES={"Room air":[],"Low-flow O₂":["flow","fio2"],"HFNC":["flow","fio2"
 const modeParams=f=>f.resp?(MODES[f.resp]||Object.keys(RP)):["fio2"];
 const respStr=f=>{const p=modeParams(f).filter(k=>f["rp_"+k]).map(k=>`${RP[k][0]} ${f["rp_"+k]}${k==="fio2"?"%":""}`.trim()).join(" / ");return f.resp?f.resp+(p?" – "+p:""):""};
 // typical values per 100 ml (k = kcal, c = carbohydrate g); brands vary
-const MILK={"EBM":{k:67,c:7.0},"Donor milk":{k:65,c:7.0},"EBM + fortifier":{k:80,c:8.0},"Donor + fortifier":{k:78,c:8.0},"Preterm formula":{k:80,c:8.4},"Term formula":{k:67,c:7.3}};
+const MILK={"EBM":{k:67,c:7.0},"Donor milk":{k:65,c:7.0},"EBM + fortifier":{k:80,c:8.0},"Donor + fortifier":{k:78,c:8.0},"Preterm formula":{k:80,c:8.4},"Term formula":{k:67,c:7.3},
+  // v207: special formulas – typical standard-strength values; kcal / carbs typed from the tin replace them
+  "Amino-acid based formula":{k:68,c:7.2},"Extensively hydrolysed formula":{k:68,c:7.0},"Partially hydrolysed (HA) formula":{k:66,c:7.3}};
+const SPECF=["Amino-acid based formula","Extensively hydrolysed formula","Partially hydrolysed (HA) formula","Other special formula"];
 const isNPO=f=>/^\s*npo/i.test(f.fmlkg||"");
 const isTroph=f=>/^\s*troph/i.test(f.fmlkg||"");
 // trophic feeds: ml per feed × feeds per day ÷ weight (kg)
@@ -1791,7 +1803,7 @@ const CHT={};const CHT_MS=15*60000;
 const chtKey=(b,key)=>b.id+"|"+key;
 function secWhen(b,key){const c=CHT[chtKey(b,key)];if(!c||!c.v)return null;if(Date.now()-c.at>CHT_MS){delete CHT[chtKey(b,key)];return null}c.at=Date.now();return c.v.length===16?c.v+":00":c.v}
 // medicine routes
-const ROUTES=["","IV","IV infusion","Oral","OG","IM","SC","Nebulised","Inhaled (MDI)","PR","Topical","Eye drops","Ear drops","Intranasal","ETT"];
+const ROUTES=["","IV","IV infusion","Oral","OGT","IM","SC","Nebulised","Inhaled (MDI)","PR","Topical","Eye drops","Ear drops","Intranasal","ETT"];
 // ---- TPN: lipid products and Numeta three-chamber bags ----
 const LIPIDS=[["","—"],["SMOFlipid 20%","SMOFlipid 20%"],["Intralipid 20%","Intralipid 20%"],["ClinOleic 20%","ClinOleic 20%"],["Lipofundin MCT/LCT 20%","Lipofundin MCT/LCT 20%"],["Omegaven 10%","Omegaven 10% (fish oil)"],["Other 20%","Other 20%"],["Other 10%","Other 10%"]];
 const lipConc=f=>{const m=/(\d+)%/.exec(f.lipt||"");return m?+m[1]:20};
@@ -1806,7 +1818,7 @@ const numBag=f=>isNum(f)?NUMETA[f.ftype][f.numbag==="2-chamber (no lipid)"?"2":"
 const isTPN=f=>f.ftype==="TPN";
 // GI losses (stoma, OG, gastric aspirate): replace when > 20 ml/kg/day with 0.9% NaCl + KCl 1 ml per 100 ml (unit practice) unless another fluid is chosen
 const REPDEF="0.9% NaCl + KCl 1 ml per 100 ml",repF=f=>String(f.lrepf||"").trim()||REPDEF;
-const GILOSS=/Stoma|NG\/OG|OG losses|Gastric/;
+const GILOSS=/Stoma|NG\/OG|OGT? losses|Gastric/;
 function giLoss(b){const f=b.f,wt=(num(f.cw)||num(f.bw)||0)/1000;let ml=0,parts=[];[1,2].forEach(i=>{const t=f["l"+i+"t"]||"",v=num(f["l"+i+"v"]);if(GILOSS.test(t)&&v!=null&&v>0){ml+=v;parts.push(`${t} ${v} ml`)}});
   return parts.length?{ml,parts,wt,kg:wt?ml/wt:null}:null}
 // ---- PRBC thresholds: TOP trial lower (restrictive) arm, Hb g/L (Kirpalani et al., NEJM 2020;383:2639-51) ----
@@ -1873,9 +1885,10 @@ function gcChip(f,m,v,at,lab,ref){const r=gcOne(f,m,v,at);if(!r)return"";if(r.er
   // change since birth shown in centiles (crossing down / up), no z-scores on screen
   let ch="";if(ref&&ref.cp!=null&&r.cp!=null&&Math.abs(Math.round(r.cp)-Math.round(ref.cp))>=1)ch=` <i>${r.cp<ref.cp?"↓":"↑"} from ${esc(ref.txt)} at birth</i>`;
   return `<span class="vchip gc ${cls}"><small>${lab||GCN[m]} · ${esc(r.src)}</small><b>${esc(r.txt)} <i>${r.cp.toFixed(1)} %</i>${ch}</b></span>`}
-const J_GUIDES=[["AAP","AAP 2022 (≥ 35 wk)"],["NICE","NICE CG98"],["Manual","Type levels by hand"]];
+// v207: the chart follows the gestation – < 35 wk NICU chart (NICE CG98), ≥ 35 wk AAP 2022; or levels typed by hand
+const J_GUIDES=[["","By gestation: < 35 wk NICU chart (NICE) · ≥ 35 wk AAP 2022"],["Manual","Type levels by hand"]];
 const J_RF=["","No risk factor","≥ 1 risk factor"];
-const jGuide=f=>f.jguide||((f.thr||f.exthr)?"Manual":(GAwk(f)!=null&&GAwk(f)<35?"NICE":"AAP"));
+const jGuide=f=>f.jguide==="Manual"||(!f.jguide&&(f.thr||f.exthr))?"Manual":(GAwk(f)!=null&&GAwk(f)<35?"NICE":"AAP");
 const jAAP=f=>jGuide(f)==="AAP";
 // age in hours at the TSB (TSB date / time, else now)
 function jAgeH(f){const bd=birthDate(f);if(!bd)return null;const at=f.tsbt?new Date(f.tsbt.length>10?f.tsbt+":00":f.tsbt+"T12:00:00"):new Date();const h=(at-bd)/3600000;return isNaN(h)||h<0?null:h}
@@ -1896,9 +1909,9 @@ function jThr(f,hAt){
   }
   // NICE
   if(gw<23)return{g,h,gw,err:"NICE graphs start at 23 wk"};
-  if(gw>=38)return{g,h,gw,ph:lin(NICE38_PH,6,h),ex:lin(NICE38_EX,6,h),why:"NICE CG98 · ≥ 38 wk"};
+  if(gw>=38)return{g,h,gw,ph:lin(NICE38_PH,6,h),ex:lin(NICE38_EX,6,h),why:"NICU chart (NICE CG98) · ≥ 38 wk"};
   const t=Math.min(h,72)/72;
-  return{g,h,gw,ph:Math.round(40+(gw*10-100-40)*t),ex:Math.round(80+(gw*10-80)*t),why:`NICE CG98 · ${gw} wk`};
+  return{g,h,gw,ph:Math.round(40+(gw*10-100-40)*t),ex:Math.round(80+(gw*10-80)*t),why:`NICU chart (NICE CG98) · ${gw} wk`};
 }
 const jAuto=f=>{const t=jThr(f);return!!t&&t.ph!=null};
 const photoLv=f=>{const t=jThr(f);return t&&t.ph!=null?t.ph:(jGuide(f)==="Manual"?num(f.thr):null)};
@@ -1950,10 +1963,12 @@ const metLine=f=>metOn(f)?[f.iem,f.iemdx,num(f.nh3)!=null&&`NH3 ${f.nh3}${num(f.
 const isMix=f=>f.feed==="Mixed feeds";
 const otherMilk=f=>num(f.feedk)!=null?{k:num(f.feedk),c:num(f.feedc)??0}:null;
 const mixP=f=>{const p=num(f.mx1p);return p!=null&&p>=0&&p<=100?p:50};   // share of milk 1 (%), blank = half and half
-const mixMilk=f=>{const a=MILK[f.mx1==="Breastfeeding"?"EBM":f.mx1],b=f.mx2==="Other formula"?otherMilk(f):MILK[f.mx2];if(!a||!b)return null;const p=mixP(f)/100;return{k:Math.round(a.k*p+b.k*(1-p)),c:Math.round((a.c*p+b.c*(1-p))*10)/10}};
-const milkOf=f=>isMix(f)?mixMilk(f):MILK[f.feed]||(f.feed==="Other"?otherMilk(f):null);
-const feedName=f=>{if(isMix(f)){const p=mixP(f),m2=f.mx2==="Other formula"&&(f.feedo||"").trim()?f.feedo.trim():f.mx2||"formula";return `${f.mx1||"EBM"} ${p}% + ${m2} ${100-p}%`+(f.mxw?` (${f.mxw.toLowerCase()})`:"")}
-  return f.feed==="Other"&&(f.feedo||"").trim()?f.feedo.trim():f.feed||""};
+const mixMilk=f=>{const a=MILK[f.mx1==="Breastfeeding"?"EBM":f.mx1],b=f.mx2==="Other formula"?otherMilk(f):SPECF.includes(f.mx2)?(otherMilk(f)||MILK[f.mx2]):MILK[f.mx2];if(!a||!b)return null;const p=mixP(f)/100;return{k:Math.round(a.k*p+b.k*(1-p)),c:Math.round((a.c*p+b.c*(1-p))*10)/10}};
+// v207: a special formula uses the kcal / carbs typed from the tin, else its typical values
+const milkOf=f=>isMix(f)?mixMilk(f):SPECF.includes(f.feed)?(otherMilk(f)||MILK[f.feed]||null):MILK[f.feed]||(f.feed==="Other"?otherMilk(f):null);
+const feedName=f=>{const nm=(f.feedo||"").trim();
+  if(isMix(f)){const p=mixP(f),m2=f.mx2==="Other formula"&&nm?nm:SPECF.includes(f.mx2)&&nm?`${f.mx2} (${nm})`:f.mx2||"formula";return `${f.mx1||"EBM"} ${p}% + ${m2} ${100-p}%`+(f.mxw?` (${f.mxw.toLowerCase()})`:"")}
+  return (f.feed==="Other"||f.feed==="Other special formula")&&nm?nm:SPECF.includes(f.feed)&&nm?`${f.feed} (${nm})`:f.feed||""};
 // ---- Cooling eligibility check (AAP clinical report 2026 – Zanelli et al., Pediatrics e2025073627; trial criteria NICHD, Shankaran 2005) ----
 const CE_CAT=[["ce_loc","Level of consciousness",["Normal / hyperalert","Moderate – lethargic","Severe – stupor / coma"]],
  ["ce_act","Spontaneous activity",["Normal","Moderate – decreased activity","Severe – no activity"]],
@@ -2170,10 +2185,13 @@ const ropTx=v=>!!v&&!/^(No treatment|Discharge)/.test(v);
 const ropActed=f=>[f.ropact,f.ropar,f.ropal].some(ropTx);
 // v203: eye (ROP) procedures – date, eye, procedure, notes
 const EYEPROC=["","Anti-VEGF injection","Laser","Laser + injection","Surgery (vitrectomy)","Other"],EYES=["","Right eye","Left eye","Both eyes"];
-const eyeProcs=b=>[...((b||{}).eyep||[])].filter(x=>x&&(x.a||"").trim()).sort((p,q)=>String(p.d||"").localeCompare(String(q.d||"")));
-const eyeAb=e=>({"Right eye":"RE","Left eye":"LE","Both eyes":"both eyes"})[e]||"";
-const eyeTxt=x=>[x.d&&dmy(String(x.d).slice(0,10)),[x.a,eyeAb(x.e)].filter(Boolean).join(" – "),].filter(Boolean).join(": ")+((x.n||"").trim()?` (${x.n.trim()})`:"");
-const eyeShort=x=>[x.d&&dmy(String(x.d).slice(0,10)).slice(0,5),eyeAb(x.e),String(x.a||"").replace(/ injection$/,"")].filter(Boolean).join(" ");
+// v207: each procedure has its own date for the right eye and for the left eye (old entries: one date + eye are converted)
+const eyeFix=x=>{if(!x||x.v===2)return x;if(x.d&&x.e&&!x.rd&&!x.ld){const d=String(x.d).slice(0,10);if(x.e!=="Left eye")x.rd=d;if(x.e!=="Right eye")x.ld=d}x.v=2;return x};
+const eyeFirst=x=>[x.rd,x.ld].filter(Boolean).sort()[0]||String(x.d||"").slice(0,10);
+const eyeProcs=b=>[...((b||{}).eyep||[])].map(eyeFix).filter(x=>x&&(x.a||"").trim()).sort((p,q)=>eyeFirst(p).localeCompare(eyeFirst(q)));
+const eyeDates=(x,short)=>{const f=d=>short?dmy(d).slice(0,5):dmy(d);if(x.rd&&x.ld&&x.rd===x.ld)return "both eyes "+f(x.rd);return [x.rd&&"RE "+f(x.rd),x.ld&&"LE "+f(x.ld)].filter(Boolean).join(", ")};
+const eyeTxt=x=>[x.a,eyeDates(x)].filter(Boolean).join(" – ")+((x.n||"").trim()?` (${x.n.trim()})`:"");
+const eyeShort=x=>[String(x.a||"").replace(/ injection$/,""),eyeDates(x,true)].filter(Boolean).join(" ");
 const ropEyes=f=>f.ropr||f.ropl?`RE ${f.ropr||"—"}, LE ${f.ropl||"—"}`:f.ropfind||"";
 const ropActs=f=>{const r=f.ropar||"",l=f.ropal||"";if(!r&&!l)return f.ropact||"";return r&&r===l?`${r} (both eyes)`:[r&&"RE: "+r,l&&"LE: "+l].filter(Boolean).join("; ")};
 const lineDayTxt=it=>it.d?(it.e?(daysBetween(it.d,it.e)+1)+" days":"Day "+dayN(it.d)):"—";
@@ -2411,7 +2429,7 @@ const SHEETS={echoh:{btn:"+ New exam",empty:"",newT:ddmm},echop:{btn:"+ New exam
 const sheetRows=(key,b)=>isEchoS(key)?ECHO_SHEETS[key][1]:key==="gases"?GAS_ROWS:key==="lus"?LUS_ROWS:key==="thomp"?THOMP_ROWS:key==="sarn"?SARN_ROWS:[...INV_ROWS,{g:"Special investigations"},{k:"tg",l:"TG",u:"mmol/L",r:[null,2.26],n:"< 2.26"},...b.invx.map(x=>({k:"x_"+x.id,l:x.name,x:x.id}))];
 const INVROW=(b,k)=>sheetRows("inv",b).find(r=>r.k===k);
 const LINE_TYPES=["","UVC","UAC","PICC","CVC","Peripheral IV (PIV)","Peripheral arterial line (PAL)","Central line (other)","ETT (oral)","ETT (nasal)","NIV prongs / mask","OG tube","Chest drain","Urinary catheter","Surgical drain","Stoma","Other"];
-const CONS_TYPES=["","Paediatric surgery","Neurology","Neurosurgery","Haematology","Cardiology","Nephrology","Ophthalmology (ROP)","ENT","Genetics","Metabolic","Endocrine","GI / hepatology","Orthopaedics","Plastic surgery","Urology","Dermatology","Physiotherapy","Nutrition / dietitian","Social work","Palliative care","Other"];
+const CONS_TYPES=["","Paediatric surgery","Neurology","Neurosurgery","Haematology","Cardiology","Nephrology","Ophthalmology (ROP)","ENT","Genetics","Metabolic","Endocrine","GI / hepatology (gastroenterology)","Infectious diseases","Pulmonology","Immunology / allergy","Orthopaedics","Plastic surgery","Urology","Dermatology","Physiotherapy","Nutrition / dietitian","Social work","Palliative care","Other"];
 const IMG_TYPES=["","Cranial US","Abdominal US","Renal US","Hip US","X-ray","CT","MRI","EEG","Nerve conduction / EMG","Echo","Other"];
 // v173: neuro investigations shown in Today → Neuro (last 2 of each type); the same list is Diagnostics → Imaging
 const NEURO_IMG=[["Cranial US","Head US"],["MRI","MRI"],["CT","CT"],["EEG","EEG"],["Nerve conduction / EMG","Nerve conduction"]];
@@ -2421,7 +2439,7 @@ const UNITS=["mg","mcg","g","mL","units","IU","mmol","mEq"];
 const BASES=["/kg/dose","/kg/day","/kg/h","/kg/min","/dose","/day"];
 // drug -> [usual unit, usual basis, usual interval range]. Suggestions only (no doses): always check your unit protocol.
 const DSTR={"Nystatin":[100000,"units"]};
-const DRUGS={"Caffeine citrate":["mg","/kg/day",""],"Benzylpenicillin (Penicillin G)":["units","/kg/dose","q12h (< 7 days) · q8h (≥ 7 days); higher dose for meningitis – unit protocol"],"Procaine penicillin":["units","/kg/dose","q24h IM (congenital syphilis) – unit protocol"],"Benzathine penicillin":["units","/kg/dose","once IM (syphilis exposure) – unit protocol"],"Nystatin":["mL","/dose","q6h (oral suspension 100,000 units/mL)"],"Ampicillin": ["mg", "/kg/dose", "q8–12h (by GA / postnatal age)"], "Amoxicillin": ["mg", "/kg/dose", "q8–12h"], "Gentamicin": ["mg", "/kg/dose", "q24–48h (by GA / postnatal age; check levels)"], "Amikacin": ["mg", "/kg/dose", "q24–48h (check levels)"], "Cefotaxime": ["mg", "/kg/dose", "q8–12h"], "Ceftazidime": ["mg", "/kg/dose", "q8–12h"], "Ceftriaxone": ["mg", "/kg/dose", "q24h"], "Cloxacillin": ["mg", "/kg/dose", "q8–12h"], "Flucloxacillin": ["mg", "/kg/dose", "q8–12h"], "Meropenem": ["mg", "/kg/dose", "q8–12h"], "Piperacillin-tazobactam": ["mg", "/kg/dose", "q8–12h"], "Vancomycin": ["mg", "/kg/dose", "q8–24h (by GA / levels)"], "Colistin": ["mg", "/kg/dose", "q8–12h"], "Metronidazole": ["mg", "/kg/dose", "q8–24h"], "Azithromycin": ["mg", "/kg/dose", "q24h"], "Erythromycin": ["mg", "/kg/dose", "q6–8h"], "Fluconazole": ["mg", "/kg/dose", "q24–72h (by GA / postnatal age)"], "Amphotericin B": ["mg", "/kg/dose", "q24h"], "Acyclovir": ["mg", "/kg/dose", "q8–12h"], "Caffeine citrate": ["mg", "/kg/day", "q24h"], "Paracetamol": ["mg", "/kg/dose", "q6–12h (by GA)"], "Ibuprofen": ["mg", "/kg/dose", "q24h"], "Indomethacin": ["mg", "/kg/dose", "q12–24h"], "Phenobarbitone": ["mg", "/kg/day", "q12–24h (loading: once)"], "Levetiracetam": ["mg", "/kg/dose", "q12h"], "Phenytoin": ["mg", "/kg/dose", "q8–12h"], "Midazolam": ["mcg", "/kg/h", "continuous"], "Morphine": ["mcg", "/kg/h", "continuous"], "Fentanyl": ["mcg", "/kg/h", "continuous"], "Furosemide": ["mg", "/kg/dose", "q12–24h"], "Spironolactone": ["mg", "/kg/day", "q12–24h"], "Hydrochlorothiazide": ["mg", "/kg/day", "q12h"], "Hydrocortisone": ["mg", "/kg/dose", "q6–12h"], "Dexamethasone": ["mg", "/kg/dose", "q12h"], "Vitamin D": ["IU", "/day", "q24h"], "Iron (elemental)": ["mg", "/kg/day", "q24h"], "Omeprazole": ["mg", "/kg/dose", "q12–24h"], "Calcium gluconate": ["mL", "/kg/dose", "q6–12h"], "Sodium bicarbonate": ["mmol", "/kg/dose", "once / PRN"], "Vitamin K": ["mg", "/dose", "once"], "Sildenafil": ["mg", "/kg/dose", "q6–8h"], "Propranolol": ["mg", "/kg/dose", "q6–8h"], "Cholecalciferol": ["IU", "/day", "q24h"],
+const DRUGS={"Caffeine citrate":["mg","/kg/day",""],"Benzylpenicillin (Penicillin G)":["units","/kg/dose","q12h (< 7 days) · q8h (≥ 7 days); higher dose for meningitis – unit protocol"],"Procaine penicillin":["units","/kg/dose","q24h IM (congenital syphilis) – unit protocol"],"Benzathine penicillin":["units","/kg/dose","once IM (syphilis exposure) – unit protocol"],"Nystatin":["mL","/dose","q6h (oral suspension 100,000 units/mL)"],"Ampicillin": ["mg", "/kg/dose", "q8–12h (by GA / postnatal age)"], "Amoxicillin": ["mg", "/kg/dose", "q8–12h"], "Gentamicin": ["mg", "/kg/dose", "q24–48h (by GA / postnatal age; check levels)"], "Amikacin": ["mg", "/kg/dose", "q24–48h (check levels)"], "Cefotaxime": ["mg", "/kg/dose", "q8–12h"], "Ceftazidime": ["mg", "/kg/dose", "q8–12h"], "Ceftriaxone": ["mg", "/kg/dose", "q24h"], "Cloxacillin": ["mg", "/kg/dose", "q8–12h"], "Flucloxacillin": ["mg", "/kg/dose", "q8–12h"], "Meropenem": ["mg", "/kg/dose", "q8–12h"], "Piperacillin-tazobactam": ["mg", "/kg/dose", "q8–12h"], "Vancomycin": ["mg", "/kg/dose", "q8–24h (by GA / levels)"], "Colistin": ["mg", "/kg/dose", "q8–12h"], "Metronidazole": ["mg", "/kg/dose", "q8–24h"], "Azithromycin": ["mg", "/kg/dose", "q24h"], "Erythromycin": ["mg", "/kg/dose", "q6–8h"], "Fluconazole": ["mg", "/kg/dose", "q24–72h (by GA / postnatal age)"], "Amphotericin B": ["mg", "/kg/dose", "q24h"], "Acyclovir": ["mg", "/kg/dose", "q8–12h"], "Caffeine citrate": ["mg", "/kg/day", "q24h"], "Paracetamol": ["mg", "/kg/dose", "q6–12h (by GA)"], "Ibuprofen": ["mg", "/kg/dose", "q24h"], "Indomethacin": ["mg", "/kg/dose", "q12–24h"], "Phenobarbitone": ["mg", "/kg/day", "q12–24h (loading: once)"], "Levetiracetam": ["mg", "/kg/dose", "q12h"], "Phenytoin": ["mg", "/kg/dose", "q8–12h"], "Midazolam": ["mcg", "/kg/h", "continuous"], "Morphine": ["mcg", "/kg/h", "continuous"], "Fentanyl": ["mcg", "/kg/h", "continuous"], "Furosemide": ["mg", "/kg/dose", "q12–24h"], "Spironolactone": ["mg", "/kg/day", "q12–24h"], "Hydrochlorothiazide": ["mg", "/kg/day", "q12h"], "Hydrocortisone": ["mg", "/kg/dose", "q6–12h"], "Dexamethasone": ["mg", "/kg/dose", "q12h"], "Vitamin D": ["IU", "/day", "q24h"], "Iron (elemental)": ["mg", "/kg/day", "q24h"], "Omeprazole": ["mg", "/kg/dose", "q12–24h"], "Ursodeoxycholic acid (UDCA)": ["mg", "/kg/dose", "q8–12h (cholestasis, usually 10 mg/kg/dose; max 30 mg/kg/day) – unit protocol"], "Calcium gluconate": ["mL", "/kg/dose", "q6–12h"], "Sodium bicarbonate": ["mmol", "/kg/dose", "once / PRN"], "Vitamin K": ["mg", "/dose", "once"], "Sildenafil": ["mg", "/kg/dose", "q6–8h"], "Propranolol": ["mg", "/kg/dose", "q6–8h"], "Cholecalciferol": ["IU", "/day", "q24h"],
   "Melatonin": ["mg", "/kg/dose", "q24h (adjuvant in HIE – unit protocol)"], "Aminophylline": ["mg", "/kg/dose", "q8–12h (loading dose: once)"],
   "Budesonide (Pulmicort)": ["mg", "/dose", "q12h (nebulised)"], "Salbutamol": ["mg", "/dose", "q4–8h / PRN (nebulised)"],
   "Teicoplanin": ["mg", "/kg/dose", "loading 16 mg/kg once, then 8 mg/kg q24h"], "Cisatracurium": ["mcg", "/kg/min", "continuous – unit protocol"],
@@ -2429,7 +2447,7 @@ const DRUGS={"Caffeine citrate":["mg","/kg/day",""],"Benzylpenicillin (Penicilli
   "Ferrous sulphate": ["mg", "/kg/day", "elemental iron, q12–24h"], "Domperidone": ["mg", "/kg/dose", "q8h – unit protocol"],
   "Fusidic acid (Fucidin) cream": ["", "", "apply q8h (topical)"], "Dexpanthenol (Bepanthen) ointment": ["", "", "apply with nappy changes (topical)"]};
 // usual route filled in when the drug is chosen (can be changed)
-const DROUTE={"teicoplanin":"IV","cisatracurium":"IV infusion","dexmedetomidine (precedex)":"IV infusion","clonazepam":"PO / NG / OG","ferrous sulphate":"PO / NG / OG","domperidone":"PO / NG / OG","fusidic acid (fucidin) cream":"Topical","dexpanthenol (bepanthen) ointment":"Topical","budesonide (pulmicort)":"Nebulised","budesonide":"Nebulised","pulmicort":"Nebulised","salbutamol":"Nebulised","nystatin":"PO / NG / OG","vitamin d":"PO / NG / OG","cholecalciferol":"PO / NG / OG","iron (elemental)":"PO / NG / OG",
+const DROUTE={"ursodeoxycholic acid (udca)":"PO / NG / OG","teicoplanin":"IV","cisatracurium":"IV infusion","dexmedetomidine (precedex)":"IV infusion","clonazepam":"PO / NG / OG","ferrous sulphate":"PO / NG / OG","domperidone":"PO / NG / OG","fusidic acid (fucidin) cream":"Topical","dexpanthenol (bepanthen) ointment":"Topical","budesonide (pulmicort)":"Nebulised","budesonide":"Nebulised","pulmicort":"Nebulised","salbutamol":"Nebulised","nystatin":"PO / NG / OG","vitamin d":"PO / NG / OG","cholecalciferol":"PO / NG / OG","iron (elemental)":"PO / NG / OG",
   "spironolactone":"PO / NG / OG","hydrochlorothiazide":"PO / NG / OG","propranolol":"PO / NG / OG","ampicillin":"IV","gentamicin":"IV","amikacin":"IV","cefotaxime":"IV","ceftazidime":"IV","ceftriaxone":"IV",
   "cloxacillin":"IV","flucloxacillin":"IV","meropenem":"IV","piperacillin-tazobactam":"IV","vancomycin":"IV","colistin":"IV","acyclovir":"IV","amphotericin b":"IV","midazolam":"IV infusion","benzylpenicillin (penicillin g)":"IV","procaine penicillin":"IM","benzathine penicillin":"IM","melatonin":"PO / NG / OG","aminophylline":"IV","morphine":"IV infusion","fentanyl":"IV infusion"};
 const DRUGKEY=Object.fromEntries(Object.keys(DRUGS).map(k=>[k.toLowerCase(),DRUGS[k]]));
@@ -2496,7 +2514,7 @@ function surfRef(f){const n=+f.surf||0,d=range(4).filter(i=>i<=n).map(i=>String(
   return d.length?d[d.length-1]:f.surfSet||String(f.admdt||"").slice(0,10)||f.dob||""}
 const surfPast=(f,b)=>{if(!(+f.surf>0))return false;const r=surfRef(f);return !!r&&r<today()&&!(b&&b.surfOpen===today())};
 const ABDO=["","Soft, non-tender","Mildly distended","Distended","Tender","Discoloured"],NECO=["","No NEC","Stage IA – suspected","Stage IB – suspected","Stage IIA – definite, mild","Stage IIB – definite, moderate","Stage IIIA – advanced, bowel intact","Stage IIIB – advanced, perforated"],VOMO=["","None","Occasional","Frequent","Bilious"];
-const FTYPES=["","TPN","Numeta G13%E","Numeta G16%E","Dextrose + electrolytes + Aminoplasmin","Dextrose + Aminoplasmin","Dextrose + electrolytes","Dextrose only","Normal saline","Other"],FEEDS=["","EBM","Donor milk","EBM + fortifier","Donor + fortifier","Preterm formula","Term formula","Mixed feeds","Other"],MIX1=["","EBM","EBM + fortifier","Donor milk","Donor + fortifier","Breastfeeding"],MIX2=["","Preterm formula","Term formula","Other formula"],MIXW=["","Alternate feeds","Mixed in each feed","Breastfeeding + formula top-up","Formula when EBM runs out"],FROUTES=["","Oral","OG","Teat feeds","OG + teat feeds","Cup feeds","Mixed","Continuous","Transpyloric","Gastrostomy (G-tube)"];
+const FTYPES=["","TPN","Numeta G13%E","Numeta G16%E","Dextrose + electrolytes + Aminoplasmin","Dextrose + Aminoplasmin","Dextrose + electrolytes","Dextrose only","Normal saline","Other"],FEEDS=["","EBM","Donor milk","EBM + fortifier","Donor + fortifier","Preterm formula","Term formula","Amino-acid based formula","Extensively hydrolysed formula","Partially hydrolysed (HA) formula","Other special formula","Mixed feeds","Other"],MIX1=["","EBM","EBM + fortifier","Donor milk","Donor + fortifier","Breastfeeding"],MIX2=["","Preterm formula","Term formula","Amino-acid based formula","Extensively hydrolysed formula","Partially hydrolysed (HA) formula","Other formula"],MIXW=["","Alternate feeds","Mixed in each feed","Breastfeeding + formula top-up","Formula when EBM runs out"],FROUTES=["","Oral","OGT","Teat feeds","OGT + teat feeds","Cup feeds","Mixed","Continuous","Transpyloric","Gastrostomy (G-tube)"];
 const SECTIONS=[
  {t:"Patient",tab:"background",f:[
   R(F("name","Na&#8203;me","text",{g:2,mw:120}),F("mrn","I&#8203;D","text",{g:1.3,mw:90}),F("sex","Sex","sel",{o:["","M","F","DSD"],mw:70})),
@@ -2825,17 +2843,17 @@ const SECTIONS=[
   R(F("mx1","Milk 1","sel",{o:MIX1,show:f=>!isNPO(f)&&isMix(f),g:1.1,mw:130}),F("mx1p","Share of milk 1","num",{u:"%",ph:"50",show:f=>!isNPO(f)&&isMix(f),g:.7,mw:100}),
     F("mx2","Milk 2","sel",{o:MIX2,show:f=>!isNPO(f)&&isMix(f),g:1.1,mw:130}),F("mxw","How given","sel",{o:MIXW,show:f=>!isNPO(f)&&isMix(f),g:1.3,mw:150})),
   F("CALC_mix","Mixed feed","calc",{empty:"choose milk 1 and milk 2",show:f=>!isNPO(f)&&isMix(f),wide:true}),
-  F("feedo","Other feed / special formula","dl",{dl:"milks",show:f=>!isNPO(f)&&(f.feed==="Other"||isMix(f)&&f.mx2==="Other formula"),ph:"choose or type",wide:true}),
-  R(F("feedk","kcal / 100 ml","num",{show:f=>!isNPO(f)&&(f.feed==="Other"||isMix(f)&&f.mx2==="Other formula"),ph:"from the tin",mw:100}),F("feedc","Carbs g / 100 ml","num",{show:f=>!isNPO(f)&&(f.feed==="Other"||isMix(f)&&f.mx2==="Other formula"),ph:"from the tin",mw:100})),
+  F("feedo","Formula name (e.g. Neocate LCP, Pregestimil, Alfamino)","dl",{dl:"milks",show:f=>!isNPO(f)&&(f.feed==="Other"||SPECF.includes(f.feed)||isMix(f)&&(f.mx2==="Other formula"||SPECF.includes(f.mx2))),ph:"choose or type the formula",wide:true}),
+  R(F("feedk","kcal / 100 ml","num",{show:f=>!isNPO(f)&&(f.feed==="Other"||SPECF.includes(f.feed)||isMix(f)&&(f.mx2==="Other formula"||SPECF.includes(f.mx2))),ph:"from the tin",mw:100}),F("feedc","Carbs g / 100 ml","num",{show:f=>!isNPO(f)&&(f.feed==="Other"||SPECF.includes(f.feed)||isMix(f)&&(f.mx2==="Other formula"||SPECF.includes(f.mx2))),ph:"from the tin",mw:100})),
   H("Totals"),
   F("CALC_gir","GIR from IVF","calc",{empty:"needs IVF + dextrose %"}),F("CALC_egir","Glucose from feeds","calc",{empty:"needs feeds + milk type"}),F("CALC_tgir","Total glucose","calc",{empty:"—"}),F("CALC_kiv","Calories from IVF","calc",{empty:"needs IVF"}),F("CALC_ken","Calories from feeds","calc",{empty:"needs feeds + milk type"}),F("CALC_kcal","Total calories","calc",{empty:"—"}),
   H("Urine output & fluid balance"),
   R(F("uop","Urine output","num",{u:"ml/kg/h",g:.8,mw:110}),F("CALC_bal","Fluid balance (automatic)","calc",{empty:"needs intake + urine output + weight",g:2,mw:240})),
   F("REV_abd","","reveal",{items:[["loss","+ Losses"]]}),
   H("Losses",lossOn),
-  R(F("l1t","Loss 1","sel",{o:["","Drain","Chest drain","Stool","Gastric aspirate","OG losses","Stoma","Other"],show:lossOn,g:1.2,mw:140}),F("l1v","Amount","num",{u:"ml/24h",show:lossOn,g:.8,mw:110})),
-  R(F("l2t","Loss 2","sel",{o:["","Drain","Chest drain","Stool","Gastric aspirate","OG losses","Stoma","Other"],show:lossOn,g:1.2,mw:140}),F("l2v","Amount","num",{u:"ml/24h",show:lossOn,g:.8,mw:110})),
-  H("GI loss replacement (stoma / OG / gastric aspirate)",(f,b)=>!!giLoss(b)),
+  R(F("l1t","Loss 1","sel",{o:["","Drain","Chest drain","Stool","Gastric aspirate","OGT losses","Stoma","Other"],show:lossOn,g:1.2,mw:140}),F("l1v","Amount","num",{u:"ml/24h",show:lossOn,g:.8,mw:110})),
+  R(F("l2t","Loss 2","sel",{o:["","Drain","Chest drain","Stool","Gastric aspirate","OGT losses","Stoma","Other"],show:lossOn,g:1.2,mw:140}),F("l2v","Amount","num",{u:"ml/24h",show:lossOn,g:.8,mw:110})),
+  H("GI loss replacement (stoma / OGT / gastric aspirate)",(f,b)=>!!giLoss(b)),
   R(F("lrepi","Replace every","sel",{o:["","q6h","q8h","q12h"],show:(f,b)=>!!giLoss(b),g:.8,mw:110}),
     F("lrepp","Replace","sel",{o:[["","100 % (ml for ml)"],["50","50 %"],["75","75 %"]],show:(f,b)=>!!giLoss(b),g:.9,mw:140}),
     F("lrepf","Replacement fluid","dl",{dl:"repfl",show:(f,b)=>!!giLoss(b),ph:REPDEF,g:2,mw:200})),
@@ -2958,6 +2976,7 @@ const SECTIONS=[
  // v173: the lab results not shown inside a system above (CBC, CRP, coagulation, liver & bone, CSF, special tests) – last 2 dates
  {t:"Last labs",key:"lastlabs",tab:"today",f:[
   F("AUTO_tslabs","","tsheet",{key:"inv",lab:"rest",title:"Blood investigations – last 2",jump:"investigations"})]},
+ {t:"Consultations",tab:"today",f:[],list:{key:"cons",kind:"cons",btn:"+ Consultation"}},   // v207: in Today (was under History)
  {t:"Plan",tab:"today",f:[],list:{key:"todos",kind:"todo",btn:"+ Task"}},
  {t:"Blood gases",tab:"results",custom:"gases",f:[]},
  {t:"Labs",key:"investigations",tab:"results",f:[
@@ -3007,7 +3026,6 @@ const SECTIONS=[
  {t:"Previous medications",tab:"history",f:[],list:{key:"prev",kind:"prev",btn:"+ Previous medication"}},
  {t:"Jaundice",key:"hjaun",tab:"history",custom:"log",log:"jlog",f:[]},
  {t:"ROP",key:"hrop",tab:"history",custom:"log",log:"roplog",f:[]},
- {t:"Consultations",tab:"history",f:[],list:{key:"cons",kind:"cons",btn:"+ Consultation"}},
  {t:"Status & handover",tab:"handover",status:true,f:[
   F("family","Parents updated","area",{bul:1}),
   // v202: "If / then" and "Other handover notes" removed – shown only while an older entry still has text (clear it and the box goes)
@@ -3023,7 +3041,9 @@ const FLAT=SECTIONS.flatMap(s=>s.f.flatMap(d=>d.row||[d]));
    Background, dated lists (gases, labs, BP, medicines, lines, cultures…) and the History logs are shared by all dates.
    b.dayCur = the date whose sheet is loaded in b.f now. Editing a past date changes only that date's sheet. */
 let _DK=null;
-const DAYK=()=>_DK||(_DK=[...new Set([...SECTIONS.filter(s=>s.tab==="today").flatMap(s=>s.f.flatMap(d=>d.row||[d])).filter(d=>d.k&&d.t&&!/^(list|reveal|calc|link|log|chgat|inoch|dc|cht|chgp|autobox)$/.test(d.t)&&!/^(CALC_|REV_|AUTO_)/.test(d.k)).map(d=>d.k),
+// v207: Diagnosis and Current problems are NOT per day – one list that every day shows (an edit is never lost by changing day)
+const NODAYK=["dx","cprob"];
+const DAYK=()=>_DK||(_DK=[...new Set([...SECTIONS.filter(s=>s.tab==="today").flatMap(s=>s.f.flatMap(d=>d.row||[d])).filter(d=>d.k&&d.t&&!/^(list|reveal|calc|link|log|chgat|inoch|dc|cht|chgp|autobox)$/.test(d.t)&&!/^(CALC_|REV_|AUTO_)/.test(d.k)&&!NODAYK.includes(d.k)).map(d=>d.k),
   "status","watch","family","hnote","cwp","cwpd","surfSet","girt","dex","aspy"])]);
 const LASTS=["rlast","ilast","flast","wlast","glast","caffLast"];
 const DAYS_KEEP=30;
@@ -3035,7 +3055,7 @@ function dayUnpack(b,o){DAYK().forEach(k=>{if(o.f[k]!=null)b.f[k]=o.f[k];else de
 function dayPrune(b){const k=Object.keys(b.days||{}).sort();while(k.length>DAYS_KEEP)delete b.days[k.shift()]}
 // show every baby's sheet for date D (the latest earlier sheet is carried forward when D has none yet)
 // diagnosis and current problems carry forward: an empty day shows the last earlier entry until it is changed
-const CARRY=["dx","cprob"];
+const CARRY=[];   // v207: dx / cprob are kept for all days, nothing is carried back in
 function carryIn(b,D){CARRY.forEach(k=>{if(String(b.f[k]||"").trim())return;const p=Object.keys(b.days||{}).filter(d=>d<D).sort().reverse().find(d=>String((b.days[d].f||{})[k]||"").trim());if(p)b.f[k]=b.days[p].f[k]});
   b.dayOrig={};DAYK().forEach(k=>b.dayOrig[k]=b.f[k]==null?"":String(b.f[k]))}
 // a change on a past date also updates later dates that still showed the old text (or nothing)
@@ -3084,10 +3104,12 @@ function fix(b){
   b.rlast=b.rlast||snapR(b.f);b.ilast=b.ilast||snapI(b.f);b.invx=b.invx||blankX();if(b.caffLast==null)b.caffLast=b.f.caff||"";
   LISTS.forEach(k=>b[k]=b[k]||[]);
   // v203: NG is not used – older entries read "Oral / OG", feed route "OG", loss "OG losses"
-  LISTS.forEach(k=>(b[k]||[]).forEach(it=>{if(it&&it.rt==="PO / NG / OG")it.rt="Oral / OG"}));
+  const RTX={"PO / NG / OG":"Oral / OGT","Oral / OG":"Oral / OGT","OG":"OGT"};   // v207: OGT, never NG
+  LISTS.forEach(k=>(b[k]||[]).forEach(it=>{if(it&&RTX[it.rt])it.rt=RTX[it.rt]}));
   if(b.f&&typeof b.f.rop==="string"&&!/\n/.test(b.f.rop)&&/;\s+/.test(b.f.rop))b.f.rop=b.f.rop.split(/;\s+/).join("\n");
-  [b.f,...Object.values(b.days||{}).map(d=>d&&d.f)].forEach(F_=>{if(!F_)return;["route","rf_route"].forEach(k=>{if(F_[k]==="OG / NG")F_[k]="OG"});["l1t","l2t"].forEach(k=>{if(F_[k]==="NG/OG losses")F_[k]="OG losses"})});
-  Object.values(b.days||{}).forEach(d=>d&&LISTS.forEach(k=>(d[k]||[]).forEach(it=>{if(it&&it.rt==="PO / NG / OG")it.rt="Oral / OG"})));
+  const FRX={"OG / NG":"OGT","OG":"OGT","OG + teat feeds":"OGT + teat feeds"},LRX={"NG/OG losses":"OGT losses","OG losses":"OGT losses"};
+  [b.f,...Object.values(b.days||{}).map(d=>d&&d.f)].forEach(F_=>{if(!F_)return;["route","rf_route"].forEach(k=>{if(FRX[F_[k]])F_[k]=FRX[F_[k]]});["l1t","l2t"].forEach(k=>{if(LRX[F_[k]])F_[k]=LRX[F_[k]]})});
+  Object.values(b.days||{}).forEach(d=>d&&LISTS.forEach(k=>(d[k]||[]).forEach(it=>{if(it&&RTX[it.rt])it.rt=RTX[it.rt]})));
   // v173: the single operation boxes (on any daily sheet) become rows of the operations list; newest sheet first, one row per date
   {const SX=["sx_proc","sx_date","sx_surg"],src=[b.f,...Object.keys(b.days||{}).sort().reverse().map(d=>b.days[d]&&b.days[d].f).filter(Boolean)];
    let m=0;src.forEach(F_=>{const a=String(F_.sx_proc||"").trim(),d=String(F_.sx_date||"").slice(0,10),s=String(F_.sx_surg||"").trim();
@@ -3187,8 +3209,15 @@ function mergeIn(d){
 }
 // v192: on a date before a baby was born, that baby is not shown (no empty "New baby" on earlier dates)
 const bornBy=b=>{const dob=String(b.f.dob||(b.fhide&&b.fhide.dob)||"").slice(0,10);return !dob||dob<=today()};
-const visible=()=>S.babies.filter(b=>(!S.floor||b.f.floor===S.floor)&&bornBy(b)).sort(byLoc);
-const cur=()=>{const v=visible();return v.find(b=>b.id===S.cur)||v[0]||null};
+const visible=()=>S.babies.filter(b=>!b.arch&&(!S.floor||b.f.floor===S.floor)&&bornBy(b)).sort(byLoc);
+// v207: discharged / transferred babies are kept in their own list for ARCH_DAYS days, then removed from this device
+const ARCH_DAYS=30;
+const archived=()=>S.babies.filter(b=>b.arch).sort((p,q)=>String(q.arch).localeCompare(String(p.arch)));
+const archUntil=b=>addDays(String(b.arch).slice(0,10),ARCH_DAYS);
+function archPurge(){const t=todayISO(),old=S.babies.filter(b=>b.arch&&archUntil(b)<t);if(!old.length)return;old.forEach(b=>S.gone[b.id]=Date.now());S.babies=S.babies.filter(b=>!old.includes(b));if(S.arcOpen&&!byId(S.arcOpen))S.arcOpen=null;save()}
+function archMove(b){b.arch=todayISO();if(!b.f.dcdate)b.f.dcdate=todayISO();S.arcOpen=null;S.cur=visible()[0]?.id;save(b);flush();render();toast("Moved to Discharged / transferred – kept "+ARCH_DAYS+" days")}
+function archRestore(b){delete b.arch;S.arcOpen=null;S.view=null;S.cur=b.id;save(b);flush();render();toast("Back in the active list")}
+const cur=()=>{if(S.arcOpen){const a=S.babies.find(b=>b.id===S.arcOpen&&b.arch);if(a)return a;S.arcOpen=null}const v=visible();return v.find(b=>b.id===S.cur)||v[0]||null};
 const stations=()=>{const m=new Map();visible().forEach(b=>{if(b.f.floor&&b.f.station){const k=b.f.floor+"|"+b.f.station;m.set(k,(m.get(k)||0)+1)}});return[...m]};
 const byId=id=>S.babies.find(b=>b.id===id);
 
@@ -3273,7 +3302,7 @@ const hasLD=it=>!!it.ld||/caffeine|phenobarb|aminophylline|theophylline|levetira
 const ldDay=it=>!it.d||String(it.d).slice(0,10)===today();
 const medLabel=(it,keepLD)=>(it.a||"")+(it.ld&&(keepLD||ldDay(it))?` loading ${it.ld} ${it.un||"mg"}/kg${it.ldt?" ("+fmtDT(it.ldt)+")":""}, maintenance`:"")+(it.ds?` ${it.ds} ${it.un||""}${it.bs||""}`.replace(/\s+$/,""):"")+(it.un==="mL"&&num(it.cs)&&it.cu?` (${num(it.cs).toLocaleString("en")} ${it.cu}/mL)`:"")+(it.iv?` ${it.iv}`:"")+(it.rt?` ${it.rt}`:"");
 // v203: enteral medicines – Oral or OG (the unit does not use NG): OG unless the baby feeds by mouth
-const entRoute=b=>/^(Oral|Teat feeds|Cup feeds)$/.test(((b||{}).f||{}).route||"")?"Oral":"OG";
+const entRoute=b=>/^(Oral|Teat feeds|Cup feeds)$/.test(((b||{}).f||{}).route||"")?"Oral":"OGT";
 const dRoute=(a,b)=>{const r=DROUTE[(a||"").trim().toLowerCase()]||"";return r==="PO / NG / OG"?entRoute(b||(typeof cur==="function"?cur():null)):r};
 const caffStr=f=>{if(!f.caffd&&!f.caffi&&!f.caffr)return"";const dd=String(f.caffd||"");return(dd?" "+dd+(/[a-z]/i.test(dd)?"":" "+(f.caffun||"mg")+(f.caffu||"")):"")+(f.caffi?" "+f.caffi:"")+(f.caffr?" "+f.caffr:"")};
 // per-dose / per-kg conversion shown under each medicine row
@@ -3319,8 +3348,14 @@ function gaLine(f){const w=num(f.gaw);if(w==null)return"";const d=num(f.gad)||0,
   return `${cat} (GA ${w}+${d} WEEKS)${t<182||(bw!=null&&bw<800)?" – MICROPREEMIE":""}`}
 const GALINE_RE=/^(EXTREMELY PRETERM|VERY PRETERM|MODERATE PRETERM|LATE PRETERM|EARLY TERM|FULL TERM|LATE TERM|POST-TERM)( INFANT,)? \(?GA \d+\+\d WEEKS/;
 // keep the automatic line as the first line of the Diagnosis box (updated when GA / BW change)
-function syncGaLine(b){const f=b.f,L=gaLine(f),ls=String(f.dx||"").split("\n"),has=GALINE_RE.test((ls[0]||"").trim());
-  let out=has?(L?[L,...ls.slice(1)]:ls.slice(1)):(L?[L,...(String(f.dx||"").trim()?ls:[])]:ls);const nv=out.join("\n");
+function syncGaLine(b){const f=b.f,L=gaLine(f),ls=String(f.dx||"").split("\n"),first=(ls[0]||"").trim(),has=GALINE_RE.test(first);
+  // v207: the line is the app's only while it is exactly what the app wrote; an edited or deleted line is never put back
+  if(b.gaOff)return false;
+  if(has&&first===L){if(b.gaAuto!==L)b.gaAuto=L;return false}
+  if(has&&b.gaAuto&&first!==b.gaAuto)return false;                       // the doctor changed the line
+  if(has&&!b.gaAuto&&first!==L){b.gaAuto=first;return false}             // older file: treat the line as the doctor's
+  if(!has&&b.gaAuto){b.gaOff=true;return false}                          // the doctor deleted the line
+  let out=has?(L?[L,...ls.slice(1)]:ls.slice(1)):(L?[L,...(String(f.dx||"").trim()?ls:[])]:ls);const nv=out.join("\n");if(L)b.gaAuto=L;
   if(nv===(f.dx||""))return false;f.dx=nv;document.querySelectorAll('[data-k="dx"]').forEach(el=>{if(document.activeElement!==el){el.value=nv;if(typeof autoGrow==="function")autoGrow(el)}});return true}
 function birthDate(f){if(!f.dob)return null;let h=0,m=0;const tm=/^(\d{2}):(\d{2})$/.exec(f.tobt||"");if(tm){h=+tm[1];m=+tm[2]}const d=new Date(f.dob+"T"+pad(h)+":"+pad(m)+":00");return isNaN(d)?null:d}
 const dmy=iso=>iso?String(iso).split("T")[0].split("-").reverse().join("/"):"";
@@ -3428,19 +3463,21 @@ function spellify(root){(root||document).querySelectorAll('input:not([data-af]),
 function growify(root){(root||document).querySelectorAll('input[list]:not([type=date]):not([type=time]):not([type=number])').forEach(o=>{
   const t=document.createElement("textarea");for(const at of o.attributes){if(!/^(list|type|value)$/.test(at.name))t.setAttribute(at.name,at.value)}
   t.dataset.ac="dl:"+o.getAttribute("list");t.rows=1;t.classList.add("grow");t.value=o.value;o.replaceWith(t)})}
+const dmShow=v=>v?v.slice(8,10)+"/"+v.slice(5,7)+(v.slice(0,4)!==String(new Date().getFullYear())?"/"+v.slice(2,4):""):"dd/mm";
 function enhance(root){growify(root);spellify(root);
-  (root||document).querySelectorAll('input[type=time]:not([data-enh]),input[type=datetime-local]:not([data-enh]),input[type=date][data-dm]:not([data-enh])').forEach(o=>{
+  // v207: every date box shows the date as dd/mm (dd/mm/yy for another year) – never the Mac's mm/dd/yyyy
+  (root||document).querySelectorAll('input[type=time]:not([data-enh]),input[type=datetime-local]:not([data-enh]),input[type=date]:not(.dpi):not(#shiftDate):not(#dcd):not([data-enh])').forEach(o=>{
     o.dataset.enh="1";const t=o.type,v=o.value||"",w=document.createElement("span");w.className="t24w";
     if(t==="time")w.innerHTML=tPart(v);
-    else if(t==="date")w.innerHTML=`<span class="dpk"><span class="inp dpt">${v?v.slice(8,10)+"/"+v.slice(5,7):"dd/mm"}</span><input class="inp dpi" type="date" value="${esc(v.slice(0,10))}" aria-label="Date"></span>`;
-    else w.innerHTML=`<span class="dpk"><span class="inp dpt">${v?v.slice(8,10)+"/"+v.slice(5,7):"dd/mm"}</span><input class="inp dpi" type="date" value="${esc(v.slice(0,10))}" aria-label="Date"></span>`+tPart(v.slice(11,16));
+    else if(t==="date")w.innerHTML=`<span class="dpk"><span class="inp dpt">${dmShow(v)}</span><input class="inp dpi" type="date" value="${esc(v.slice(0,10))}"${o.max?` max="${esc(o.max)}"`:""} aria-label="Date"></span>`;
+    else w.innerHTML=`<span class="dpk"><span class="inp dpt">${dmShow(v)}</span><input class="inp dpi" type="date" value="${esc(v.slice(0,10))}" aria-label="Date"></span>`+tPart(v.slice(11,16));
     o.style.display="none";o.before(w);o._w=w;o._lc=o.value;
     // accessibility: the visible boxes get the field's own label (the original input is hidden)
     {const lab=(o.id&&document.querySelector(`label[for="${o.id}"]`))||o.closest("label")||o.closest("th,td")?.querySelector("[aria-label]");
      const name=(o.getAttribute("aria-label")||(lab&&lab.textContent)||"").replace(/\s+/g," ").trim();
      if(name){w.querySelectorAll("input,select").forEach(x=>x.setAttribute("aria-label",name+" – "+(x.classList.contains("t24")?"time":x.classList.contains("ap")?"AM or PM":"date")));
        if(o.id&&lab&&lab.htmlFor===o.id){const v=w.querySelector("input,select");v.id=o.id+"_v";lab.htmlFor=v.id}}}
-    {const di=w.querySelector(".dpi"),dt=w.querySelector(".dpt");if(di){const sync=()=>{dt.textContent=di.value?di.value.slice(8,10)+"/"+di.value.slice(5,7):"dd/mm";dt.classList.toggle("ph",!di.value)};di._sync=sync;sync();
+    {const di=w.querySelector(".dpi"),dt=w.querySelector(".dpt");if(di){const sync=()=>{dt.textContent=dmShow(di.value);dt.classList.toggle("ph",!di.value)};di._sync=sync;sync();
       di.addEventListener("input",sync);di.addEventListener("change",sync);di.addEventListener("click",()=>{try{di.showPicker&&di.showPicker()}catch(e){}})}}
     const P=[...w.querySelectorAll("input,select")],D=w.querySelector("input[type=date]"),DM=t!=="date"?w.querySelector(".dm"):null,T=w.querySelector(".t24"),A=w.querySelector(".ap");
     const compose=()=>{
@@ -3481,7 +3518,9 @@ function renderBeds(){
       <i class="loc">${esc(locLine(b)||"—")}</i><b${b.f.bedno?' class="loc"':""}>${esc(bedShort(b.f.bedno)||"New baby")}</b><span class="bnm" title="${esc(b.f.name||"")}">${esc(boName(b.f.name)||"no name")}</span></button>`}).join("")
     +`<button class="bed add" data-act="addbaby">+ Baby</button>`;
   /* v191: Unit "needs attention" page removed; v192: work plans in the top row */
-  $("#wps").innerHTML=stations().map(([k,n])=>`<button class="bed wp" role="tab" data-wp="${k}" aria-current="${String(S.view||"").replace(/^round:/,"")===k}"><i>SBAR</i><b>${k.replace("|"," ")}</b><span>${n} ${n>1?"babies":"baby"}</span></button>`).join("");
+  const na=archived().length;
+  $("#wps").innerHTML=stations().map(([k,n])=>`<button class="bed wp" role="tab" data-wp="${k}" aria-current="${String(S.view||"").replace(/^round:/,"")===k}"><i>SBAR</i><b>${k.replace("|"," ")}</b><span>${n} ${n>1?"babies":"baby"}</span></button>`).join("")
+    +(na?`<button class="bed wp archb" role="tab" data-act="archview" aria-current="${S.view==="arch"||!!S.arcOpen}"><b>Discharged</b><span>${na} ${na>1?"babies":"baby"}</span></button>`:"");
 }
 const CAFFK=["caff","caffd","caffun","caffu","caffi","caffr","caffs"];
 function caffMove(b){const f=b.f;if(!b||!f)return;b.meds=b.meds||[];
@@ -3515,12 +3554,23 @@ function wchkInit(b){const w=Math.round((calc(b).wt||0)*1000);if(!w)return;DCHK.
 function invDates(b){(b.inv||[]).forEach(c=>{if(c.d||!c.t)return;const m=/^\s*(\d{1,2}\/\d{1,2})(?:\/\d{2,4})?(?:\s+(\d{1,2}):(\d{2})\s*([AP]M)?)?/i.exec(String(c.t));if(!m)return;const d=dm2iso(m[1]);if(!d)return;c.d=d;
   if(m[2]){let h=+m[2];if(m[4])h=h%12+(/PM/i.test(m[4])?12:0);c.tm=pad(h)+":"+m[3]}})}
 function render(){queueAlign();S.babies&&S.babies.forEach(caffMove);S.babies&&S.babies.forEach(invDates);S.babies&&S.babies.forEach(wchkInit);S.babies&&S.babies.forEach(gasGluSync);S.babies&&S.babies.forEach(labGluSync);S.babies&&S.babies.forEach(rfMedSync);
-  if(S.view==="attn")S.view=null;if(S.view&&String(S.view).startsWith("sheet:")){const id=S.view.slice(6);S.view=null;if(S.babies.some(x=>x.id===id))S.cur=id}else if(S.view&&!stations().some(([k])=>k===String(S.view).replace(/^round:/,"")))S.view=null;
+  if(S.view==="attn")S.view=null;if(S.view&&String(S.view).startsWith("sheet:")){const id=S.view.slice(6);S.view=null;if(S.babies.some(x=>x.id===id))S.cur=id}else if(S.view&&S.view!=="arch"&&!stations().some(([k])=>k===String(S.view).replace(/^round:/,"")))S.view=null;
+  if(S.view==="arch"&&!archived().length)S.view=null;
   renderBeds();printMode();
+  if(S.view==="arch")return renderArch();
   if(S.view&&String(S.view).startsWith("round:"))return renderRound();
   if(S.view)return renderWP();
   renderBaby();
+  // v207: a baby opened from the Discharged / transferred list
+  const ab=cur();if(ab&&ab.arch){const m=$("#main"),d=document.createElement("div");d.className="archbar";
+    d.innerHTML=`<b>Discharged / transferred</b> – moved to this list ${dmy(ab.arch)}, kept until ${dmy(archUntil(ab))}.<span class="tools"><button class="btn sm" data-act="archrestore">Back to the active list</button><button class="btn ghost sm" data-act="archview">All discharged / transferred</button></span>`;m.prepend(d)}
 }
+// v207: list of discharged / transferred babies
+function renderArch(){const L=archived();
+  $("#main").innerHTML=`<div class="babyhead"><h1>Discharged &amp; transferred</h1><span class="meta">${L.length} ${L.length===1?"baby":"babies"} · each kept ${ARCH_DAYS} days, then removed from this device (save the locked file with <i>Discharge &amp; save file</i> to keep it longer)</span></div>
+  <div class="archlist">${L.map(b=>{const f=b.f,o=outStr(f)||f.dcout||"";return `<div class="archrow"><div class="archn"><b>${esc(f.name||"no name")}</b><span>${esc([f.mrn&&"ID "+f.mrn,f.dob&&"DOB "+dmy(f.dob),f.floor&&f.station&&f.floor+" "+f.station,bedShort(f.bedno)].filter(Boolean).join(" · "))}</span>
+    <span>${esc([o&&o.charAt(0).toUpperCase()+o.slice(1),f.dcdate&&"on "+dmy(f.dcdate)].filter(Boolean).join(" "))}${o||f.dcdate?" · ":""}moved ${dmy(b.arch)} · kept until ${dmy(archUntil(b))}</span></div>
+    <div class="tools"><button class="btn sm" data-archopen="${b.id}">Open</button><button class="btn ghost sm" data-archsum="${b.id}">Discharge summary</button><button class="btn ghost sm" data-archback="${b.id}">Back to active</button><button class="btn danger sm" data-archdel="${b.id}">Delete</button></div></div>`}).join("")}</div>`}
 
 /* ---------- v188: line up titles and boxes that sit on the same line ---------- */
 let alignQ=0;
@@ -3554,7 +3604,10 @@ let AGT=0;
 function autoGrow(el){if(!el||!el.offsetParent||el.readOnly||el.id==="hoText")return;const y=window.scrollY,h0=el.style.height;AGT=Date.now();
   el.style.height="0px";const h=Math.max(el.scrollHeight+2,parseFloat(getComputedStyle(el).minHeight)||0)+"px";el.style.height=h;
   if(Math.abs(window.scrollY-y)>1)window.scrollTo(0,y)}
-const growAll=root=>(root||document).querySelectorAll("textarea.inp").forEach(autoGrow);
+// v209: all boxes at once – one layout instead of one per box (a long-stay file has hundreds of boxes)
+const growAll=root=>{const L=[...(root||document).querySelectorAll("textarea.inp")].filter(el=>el.offsetParent&&!el.readOnly&&el.id!=="hoText");if(!L.length)return;const y=window.scrollY;AGT=Date.now();
+  L.forEach(el=>{el.style.height="0px"});const H=L.map(el=>Math.max(el.scrollHeight+2,parseFloat(getComputedStyle(el).minHeight)||0));L.forEach((el,i)=>{el.style.height=H[i]+"px"});
+  if(Math.abs(window.scrollY-y)>1)window.scrollTo(0,y)};
 /* ---------- change panel (Respiratory support, IV fluids, Feeds): Change · time · new values · [Change] ---------- */
 const fdef=k=>SECTIONS.flatMap(s=>s.f.flatMap(d=>d.row||[d])).find(d=>d.k===k);
 function cpOpts(o,b,cur){const L=(typeof o==="function"?o(b):o)||[];return L.map(x=>{const [v,l]=Array.isArray(x)?x:[x,x];return `<option value="${esc(v)}"${v===cur?" selected":""}>${esc(l||"—")}</option>`}).join("")}
@@ -3644,12 +3697,15 @@ function medRowHTML(L,it,i,a,del,b,sx,tag){sx=sx||"";
     ${it.ch?`<div class="mhint mchl">${items(it.ch).map(esc).join("<br>")}</div>`:""}
     ${d?`<div class="mhint">Usual: ${esc(d[0])}${esc(d[1])} · interval ${esc(d[2])}. Suggestion only; check your unit protocol (GA / postnatal age).</div>`:""}</div>`}
 // o (v173, Today views): only = row indices to show, in that order; topts = type choices; addHTML = own add buttons
+// v209: a long list (glucose, cultures, imaging, transfusions, previous medicines, consultations, done tasks) shows the newest entries;
+// the older ones stay saved and appear with "Show … earlier"
+const LISTALL={},LOGALL={},LONGK={glu:1,todo:1,cult:1,img:1,tx:1,prev:1,cons:1};
 function listHTML(L,b,o){o=o||{};
   const oldBP=[];
   const BD=backDate();
   const IDX=o.only||b[L.key].map((_,i)=>i);
-  const rows=IDX.map(i=>[b[L.key][i],i]).filter(([it])=>it).map(([it,i])=>{
-    if(BD&&L.key!=="todos"&&String(it.d||"").slice(0,10)>BD)return "";
+  const rowsA=IDX.map(i=>[b[L.key][i],i]).map(([it,i])=>{if(!it)return "";
+    if(BD&&L.key!=="todos"&&(L.kind==="eyep"?eyeFirst(eyeFix(it)):String(it.d||"").slice(0,10))>BD)return "";
     const a=`data-l="${L.key}" data-i="${i}"`, del=`<button class="x" data-del="${L.key}" data-i="${i}" aria-label="Remove">×</button>`;
     if(L.kind==="dated"&&L.dose)return medRowHTML(L,it,i,a,del,b);
     if(L.kind==="dated")return `<div class="row dated">${L.opts?`<select class="inp nm" ${a} data-p="a" aria-label="${L.ph[0]}">${(L.opts.includes(it.a)||!it.a?L.opts:[...L.opts,it.a]).map(o=>`<option value="${esc(o)}"${it.a===o?" selected":""}>${esc(o||L.ph[0]+"…")}</option>`).join("")}</select>`:`<input class="inp nm" ${a} data-p="a" value="${esc(it.a)}" placeholder="${L.ph[0]}" aria-label="${L.ph[0]}">`}
@@ -3677,10 +3733,10 @@ function listHTML(L,b,o){o=o||{};
       <label class="mini">Dose<input class="inp" type="number" inputmode="decimal" step="any" ${a} data-p="ds" value="${esc(it.ds)}"></label>
       <label class="mini">Unit<select class="inp" ${a} data-p="u">${opt(TX_UNITS,it.u||"","—")}</select></label>${del}
       <input class="inp res" ${a} data-p="n" value="${esc(it.n)}" placeholder="Indication, Hb / platelets before, reaction" aria-label="Transfusion notes"></div>`;
-    if(L.kind==="eyep")return `<div class="row eyep"><label class="mini">Date<input class="inp" type="date" ${a} data-p="d" value="${esc(String(it.d||"").slice(0,10))}"></label>
-      <label class="mini">Eye<select class="inp" ${a} data-p="e">${opt(EYES,it.e||"","—")}</select></label>
-      <label class="mini nm">Procedure<select class="inp" ${a} data-p="a">${opt(EYEPROC,it.a||"","Procedure…")}</select></label>${del}
-      <input class="inp res" ${a} data-p="n" value="${esc(it.n)}" placeholder="Drug / dose, done by – e.g. bevacizumab 0.625 mg, Dr …" aria-label="Procedure notes"></div>`;
+    if(L.kind==="eyep"){eyeFix(it);return `<div class="row eyep"><label class="mini nm">Procedure<select class="inp" ${a} data-p="a">${opt(EYEPROC,it.a||"","Procedure…")}</select></label>
+      <label class="mini">Right eye – date<input class="inp" type="date" ${a} data-p="rd" value="${esc(it.rd||"")}" max="${todayISO()}"></label>
+      <label class="mini">Left eye – date<input class="inp" type="date" ${a} data-p="ld" value="${esc(it.ld||"")}" max="${todayISO()}"></label>${del}
+      <input class="inp res" ${a} data-p="n" value="${esc(it.n)}" placeholder="Drug / dose, done by – e.g. bevacizumab 0.625 mg, Dr …  (leave an eye's date empty if that eye was not treated)" aria-label="Procedure notes"></div>`}
     if(L.kind==="ctemp")return `<div class="row ctemp"><label class="mini">Changed at<input class="inp" type="datetime-local" ${a} data-p="d" value="${esc(it.d)}"></label>
       <label class="mini">New temp °C<input class="inp" type="number" inputmode="decimal" step="0.1" ${a} data-p="t" value="${esc(it.t)}"></label>${del}
       <label class="mini res">Reason<textarea class="inp grow" rows="1" ${a} data-p="n" placeholder="e.g. bradycardia, coagulopathy, rewarming step">${esc(it.n)}</textarea></label></div>`;
@@ -3726,7 +3782,15 @@ function listHTML(L,b,o){o=o||{};
       <textarea class="inp res grow bul2" rows="2" ${a} data-p="a" placeholder="• Report / findings (one per line)" aria-label="Report">${esc(it.a?bulFix(it.a):"")}</textarea></div>`;
     return `<div class="row todo${it.x?" done":""}"><input type="checkbox" ${a} data-p="x" ${it.x?"checked":""} aria-label="Done">
       <textarea class="inp grow" rows="1" ${a} data-p="b" placeholder="Task" aria-label="Task">${esc(it.b)}</textarea>${del}</div>`;
-  }).join("");
+  });
+  let rows;
+  if(LONGK[L.kind]&&!LISTALL[L.key]&&!window.__printAll&&!o.only&&IDX.length>12){
+    const items=IDX.map((i,n)=>({i,n,it:b[L.key][i]})).filter(x=>x.it&&rowsA[x.n]);let keep;
+    if(L.kind==="todo"){const done=items.filter(x=>x.it.x);keep=new Set([...items.filter(x=>!x.it.x),...done.slice(-5)].map(x=>x.n))}
+    else{const dk=x=>String(x.it.d||x.it.rd||x.it.e||"");keep=new Set([...items].sort((p,q)=>dk(q).localeCompare(dk(p))||q.i-p.i).slice(0,10).map(x=>x.n))}
+    const hid=items.filter(x=>!keep.has(x.n)).length;
+    rows=(hid?`<button type="button" class="linkish listmore" data-listall="${L.key}">Show ${hid} earlier ${L.kind==="todo"?"done tasks":"entries"}</button>`:"")+rowsA.filter((_,n)=>keep.has(n)).join("");
+  }else rows=rowsA.join("");
   const hint="";
   if(L.kind==="bp")return `${hint}<div class="list">${oldBP.length?`<details class="bpold"><summary>Earlier readings (${oldBP.length})</summary>${oldBP.join("")}</details>`:""}${rows}<div class="bpadd"><button class="addrow" data-add="${L.key}">${L.btn}</button>${bpTablesHTML()}</div></div>`;
   return `${hint}<div class="list">${rows||(o.empty?`<p class="tempty">${o.empty}</p>`:"")}${o.addHTML!=null?o.addHTML:`<button class="addrow" data-add="${L.key}">${L.btn}</button>`}</div>`;
@@ -3850,7 +3914,9 @@ const byWhen=arr=>arr.map((e,i)=>({e,i})).sort((a,c)=>(a.e.k||"").localeCompare(
 function renderLog(b,key,id,empty){
   const el=document.getElementById(id);if(!el)return;
   const BD=backDate();
-  el.innerHTML=b[key].length?byWhen(b[key]).map(({e,i})=>{if(BD&&e.k&&e.k.slice(0,10)>BD)return "";const dd=e.k?e.k.slice(8,10)+"/"+e.k.slice(5,7):String(e.t||"").slice(0,5),tm=e.k?e.k.slice(11,16):String(e.t||"").slice(6,11),a=`data-lk="${key}" data-i="${i}"`;
+  let all=byWhen(b[key]).filter(({e})=>!(BD&&e.k&&e.k.slice(0,10)>BD)),more=0;
+  if(!LOGALL[key]&&!window.__printAll&&all.length>40){const cut=addDays(todayISO(),-14);let k0=all.findIndex(({e})=>String(e.k||"").slice(0,10)>=cut);if(k0<0)k0=all.length;k0=Math.min(k0,all.length-40);if(k0>0){more=k0;all=all.slice(k0)}}
+  el.innerHTML=b[key].length?(more?`<li class="logmore"><button type="button" class="linkish" data-logall="${key}">Show ${more} earlier changes</button></li>`:"")+all.map(({e,i})=>{const dd=e.k?e.k.slice(8,10)+"/"+e.k.slice(5,7):String(e.t||"").slice(0,5),tm=e.k?e.k.slice(11,16):String(e.t||"").slice(6,11),a=`data-lk="${key}" data-i="${i}"`;
     return `<li><span class="ld">${esc(dd)}</span><input class="inp" type="time" ${a} data-logt="1" value="${esc(tm)}" aria-label="Time of change"><span>${e.m?`<input class="inp" ${a} data-logx="1" value="${esc(e.x)}" placeholder="What changed" aria-label="Change">`:esc(String(e.x).replace(/; /g," · "))}</span><button class="x" data-del="${key}" data-i="${i}" aria-label="Remove entry">×</button></li>`}).join("")
     :`<li class="empty">${empty}</li>`;
 }
@@ -3936,7 +4002,7 @@ function renderBaby(){
       h+=`<div class="grid">${A.map(d=>fieldHTML(d,b)).join("")}</div>`+birthHTML()+(Z.length?`<div class="grid">${Z.map(d=>fieldHTML(d,b)).join("")}</div>`:"")}
     else if(s.f.length&&!s.fend)h+=(s.custom==="exam"?`<div class="nxbar"><button type="button" class="btn sm" data-act="nxall">✓ All normal</button></div>`:"")+`<div class="grid">${s.f.map(d=>fieldHTML(d,b)).join("")}</div>`;
     if(s.custom==="jaund")h+=`<details class="calcref"><summary>Threshold sources &amp; AAP risk factors</summary><ul class="cbul">
-    <li><b>Guideline:</b> &lt; 35 wk NICE CG98 · ≥ 35 wk AAP 2022 (chosen automatically, can be changed)</li>
+    <li><b>Guideline:</b> &lt; 35 wk NICU chart (NICE CG98) · ≥ 35 wk AAP 2022 – always by gestation; choose "Type levels by hand" to enter your own levels</li>
     <li><b>AAP 2022</b> (Kemper et al., Pediatrics 2022, Suppl. Tables 1–4): ≥ 35 wk only; read by completed hour of age at the TSB (1–336 h, flat after)</li>
     <li><b>Escalation of care</b> = exchange level − 34 µmol/L (2 mg/dL)</li>
     <li><b>Neurotoxicity risk factors</b> (other than GA) – any one = “≥ 1 risk factor”:<ul><li>albumin &lt; 30 g/L</li><li>isoimmune haemolysis (positive DAT), G6PD deficiency or other haemolysis</li><li>sepsis</li><li>significant clinical instability in the previous 24 h</li></ul></li>
@@ -3966,7 +4032,7 @@ function renderBaby(){
     <div class="sbar" id="hoSecs"></div>
     <details class="calcref" style="margin:0"><summary>Full text to copy</summary><textarea class="inp" id="hoText" readonly aria-label="SBAR handover"></textarea></details>
     <div class="btns"><button class="btn" data-act="copy1">Copy this baby</button><button class="btn ghost" data-act="copyall">Copy all shown</button>
-    <button class="btn ghost" data-dcsum="1">Discharge summary</button><button class="btn ghost" data-act="discharge">Discharge &amp; save file</button><button class="btn danger" data-act="delbaby">Delete this baby</button></div></div></section>
+    <button class="btn ghost" data-dcsum="1">Discharge summary</button><button class="btn ghost" data-act="discharge">Discharge &amp; save file</button><button class="btn ghost" data-act="archmove">Move to Discharged / transferred</button><button class="btn danger" data-act="delbaby">Delete this baby</button></div></div></section>
   <section class="card sec-backup${fd("backup")}${off("handover")}" id="sec-backup">${fb("backup","Sync & settings")}<div class="ho">
     <div class="grid" style="padding:0"><div class="fld"><label for="gasUnit">Blood gas pCO₂ / pO₂ unit</label><select class="inp" id="gasUnit"><option${gasU()==="mmHg"?" selected":""}>mmHg</option><option${gasU()==="kPa"?" selected":""}>kPa</option></select></div>
     <div class="fld"><span class="lbl">Last backup / send</span><div class="calc${lb==null||lb>=1?" warnc":""}">${lb==null?"Never":lb===0?"Today":lb+" day"+(lb>1?"s":"")+" ago"}</div></div>
@@ -3978,7 +4044,7 @@ function renderBaby(){
   document.querySelectorAll("[data-k]").forEach(el=>{el.value=b.f[el.dataset.k]??""});
   document.querySelectorAll("[data-cht]").forEach(el=>{const c=CHT[chtKey(b,el.dataset.cht)];el.value=c&&Date.now()-c.at<CHT_MS?c.v:""});
   renderLogs(b);
-  document.querySelectorAll("[data-sheet]").forEach(w=>{w.scrollLeft=w.scrollWidth});
+  {const W=[...document.querySelectorAll("[data-sheet]")].map(w=>[w,w.scrollWidth]);W.forEach(([w,x])=>{w.scrollLeft=x})}   // v209: read all, then scroll all
   enhance($("#main"));
   refresh();
   validateAll();
@@ -4011,7 +4077,7 @@ const bulLv=x=>{const m=/^(\s*)([>›»]*)/.exec(x);const sp=(m[1]||"").replace(
 const bulTxt=x=>x.replace(/^\s*[>›»]*\s*[•\-*·]?\s*/,"").trim();
 function bulUpd(u){const ta=document.getElementById(u.dataset.bulv);if(!ta)return;const raw=String(ta.value||"").split("\n").filter(x=>bulTxt(x));
   const b=typeof cur==="function"?cur():null,f=b&&b.f,M=b&&b.bdate&&b.bdate[ta.dataset.k]||{},T=today();
-  const tag=x=>{const d=M[x];if(!d||d>=T||/^(dx|cprob)$/.test(ta.dataset.k||""))return"";const pnd=f&&f.dob?daysBetween(f.dob,d):null;return ` <span class="bdt">${dmy(d).slice(0,5)}${pnd!=null&&pnd>=0?" · PND "+pnd:""}</span>`};
+  const tag=x=>{const d=M[x];if(true||!d||d>=T||/^(dx|cprob)$/.test(ta.dataset.k||""))return"";/* v208: date chips beside bullet lines are not shown */const pnd=f&&f.dob?daysBetween(f.dob,d):null;return ` <span class="bdt">${dmy(d).slice(0,5)}${pnd!=null&&pnd>=0?" · PND "+pnd:""}</span>`};
   u.innerHTML=raw.map(x=>{const t=bulTxt(x);return `<li class="bl${bulLv(x)}">${esc(t)}${tag(t)}</li>`}).join("");u.parentNode.classList.toggle("has",!!raw.length)}
 // remember the day each bullet line was first written (shown on later days)
 function bulDates(b,k,oldV,newV){const L=v=>String(v||"").split("\n").map(bulTxt).filter(Boolean);b.bdate=b.bdate||{};let M=b.bdate[k];
@@ -4481,7 +4547,7 @@ function psHTML(b0){const b=asOf(b0),f=b.f,c=calc(b),T=PS_T,j=(a,s)=>a.filter(Bo
   // ---- respiratory + gases
   const sets=modeParams(f).filter(k=>f["rp_"+k]).map(k=>`${RP[k][0]} ${f["rp_"+k]}${k==="fio2"?"%":""}`);
   const resp=`<div class="pbx2" style="width:56mm"><span class="tag t-resp">Resp</span>${psC(`<div class="lns">${psK("Mode:",T(f.resp))}${psK("Setting:",T(j(sets)))}${noStr(f)?psK("iNO:",T(noStr(f))):""}${psK("CXR:",T(items(f.cxr).slice(-1).join("; ")))}</div>`)}</div>`;
-  const G=[...lastGasN(b,3)].reverse();while(G.length<3)G.push(null);
+  const G=[...lastGasN(b,f.resp==="Room air"?1:3)].reverse();while(G.length<3)G.push(null);   // v207: room air – last gas only (other columns left for writing)
   const GR=[["ph","PH"],["pco2","PCO2"],["po2","PO2"],["hco3","HCO3"],["be","BE"],["lac","Lact."]];
   const gas=`<div class="pbx2" style="flex:1 1 auto"><div class="pgas">${psC("Time","gh")}${G.map(g=>psC(g?T(g.d?psD5(g.d):String(g.t||"").slice(0,5))+"<br>"+T(g.tm?to12(g.tm):""):"","gt")).join("")}
     ${GR.map(([k,l])=>psC(l,"gl")+G.map(g=>psC(g?T(g[k]||""):"","gv")).join("")).join("")}
@@ -4614,13 +4680,13 @@ const rdNamedPages=()=>!isIOS()&&(!isSafari()||typeof Uint8Array.fromBase64==="f
 // v204: Safari on the Mac sends "afterprint" as soon as its print window opens and draws the pages afterwards.
 // Anything undone on "afterprint" was therefore missing from the paper / PDF (page too big, cut on the right, a 2nd page with "Plan").
 // Now: the print layout of a view is always on while that view is open, and the little that must be undone waits for the next click or key.
-const tidyQ=[];let tidyOn=false;const APPV="v206";
+const tidyQ=[];let tidyOn=false;const APPV="v209";
 addEventListener("beforeprint",()=>{window.__printing=true;tidyAfterPrint(()=>{window.__printing=false;if(/^round:/.test(String(S.view||"")))psScale()})});
 function tidyAfterPrint(fn){tidyQ.push(fn);if(tidyOn)return;tidyOn=true;
   const ev=["pointerdown","keydown","touchstart"],go=()=>{ev.forEach(e=>removeEventListener(e,go,true));setTimeout(()=>{tidyOn=false;tidyQ.splice(0).forEach(f=>{try{f()}catch(e){}})},400)};
   setTimeout(()=>ev.forEach(e=>addEventListener(e,go,true)),800)}
 // page set-up of the open view: Daily round = A4 portrait, no margin (the sheet has its own); SBAR page = A4 portrait, 10 mm
-function printMode(){const v=String(S.view||""),rd=v.startsWith("round:"),wp=!!v&&!rd;
+function printMode(){const v=String(S.view||""),rd=v.startsWith("round:"),wp=!!v&&!rd&&v!=="arch";
   document.body.classList.toggle("pround",rd);document.body.classList.toggle("pwp",wp);document.body.classList.remove("rrot");
   let st=$("#pgView");if(!st){st=document.createElement("style");st.id="pgView";document.head.appendChild(st)}
   const t=rd?"@media print{@page{size:A4 portrait;margin:0}}":wp?"@media print{@page{size:A4 portrait;margin:10mm}}":"";if(st.textContent!==t)st.textContent=t}
@@ -4821,7 +4887,7 @@ function handover(b){b=asOf(b);
   // A – system by system, with changes from today / yesterday
   L.push("A – ASSESSMENT");
   pt("Resp",j([respStr(f),noStr(f),f.cxr&&`CXR ${f.cxr}`,+f.surf>0&&`surfactant ×${f.surf}${surfRef(f)?" ("+dmy(surfRef(f)).slice(0,5)+")":""}`,lusTxt(b),isCaff(f)&&`caffeine${caffStr(f)}${f.caffs?" (D"+dayN(f.caffs)+")":""}`]),
-    [...lastGasN(b,2).map((g,i)=>(i?"Previous gas ":"Last gas ")+gasLine(g)),...chg(lastLog(b,"rlog"))]);
+    [...lastGasN(b,b.f.resp==="Room air"?1:2).map((g,i)=>(i?"Previous gas ":"Last gas ")+gasLine(g)),...chg(lastLog(b,"rlog"))]);   // v207: room air – last gas only
   const ino=inoList(f),pda=f.pda&&!/^(No PDA|Closed)$/.test(f.pda)?`PDA ${f.pda}${f.pdasz?" "+f.pdasz+" mm":""}${f.pdatx?" – "+pdaTxStr(f):""}`:f.pda;
   pt("CVS",j([bpStr(b),ino.length&&"inotropes: "+ino.join(", "),pda,...(b.cvmeds||[]).filter(x=>x.a).map(x=>medLabel(x)),f.inoo]),[...bpActs(b),...echoLines(b),...chg(lastLog(b,"ilog"))]);
   pt("Fluids & nutrition",j([c.tot!=null&&`total ${Math.round(c.tot)} ml/kg/d`,f.ivf&&`IVF ${f.ivf} ml/kg/d${f.ftype&&!isNum(f)?" "+f.ftype:""}${f.dex&&!isNum(f)?` D${f.dex}%`:""}${isTPN(f)&&f.lip?` lipid ${f.lip} g/kg${f.lipt?" "+f.lipt:""}`:""}`,
@@ -4962,7 +5028,7 @@ document.addEventListener("toggle",e=>{const d=e.target;if(!d.matches||!d.matche
 // Cmd+P / File ▸ Print without the app's buttons gets the same layout: SBAR cards opened, the whole baby file copied for print
 window.addEventListener("beforeprint",()=>{const B=document.body.classList;
   if(B.contains("pwp")){const shut=[...document.querySelectorAll(".wpc details.sb:not([open])")];if(shut.length){shut.forEach(d=>d.open=true);tidyAfterPrint(()=>shut.forEach(d=>d.open=false))}}
-  else if(!B.contains("pround")&&!S.view&&!$("#printout")){try{printPrep()}catch(e){}tidyAfterPrint(()=>$("#printout")?.remove())}});
+  else if(!B.contains("pround")&&!S.view&&!$("#printout")){window.__printAll=true;try{renderBaby();printPrep()}catch(e){}window.__printAll=false;tidyAfterPrint(()=>$("#printout")?.remove())}});
 // ---- print fallback: some phones (e.g. app installed on the iPhone home screen) ignore window.print().
 // If no print screen opens, offer the same print layout as a file to share / save, then print or save as PDF from there.
 let printFired=false;window.addEventListener("beforeprint",()=>{printFired=true});
@@ -5067,7 +5133,7 @@ function prFallback(wp){$("#prfb")?.remove();const el=document.createElement("di
   document.body.appendChild(el)}
 function doPrint(wp,again){if(inFrame&&!wp)return makePDF();printFired=false;document.getElementById("pgA3")?.remove();printMode();
   if(wp){const shut=[...document.querySelectorAll(".wpc details.sb:not([open])")];shut.forEach(d=>d.open=true);if(shut.length)tidyAfterPrint(()=>shut.forEach(d=>d.open=false))}
-  else{printPrep();tidyAfterPrint(()=>$("#printout")?.remove())}
+  else{window.__printAll=true;try{renderBaby();printPrep()}finally{window.__printAll=false}tidyAfterPrint(()=>$("#printout")?.remove())}
   try{window.print()}catch(e){}
   setTimeout(()=>{if(!printFired){$("#printout")?.remove();prFallback(wp)}},again?1500:1000)}
 
@@ -5329,10 +5395,11 @@ async function discharge(b){flush();const r=await askDischarge(b);if(!r)return;
      <button type="button" class="btn ghost" data-dcx="print">Print / PDF</button></div>
     <p class="dchint">${typeof window.showSaveFilePicker==="function"?"Save to a folder opens a window where you pick the folder.":isApp()&&!ios?"In this app window the file goes to your <b>Downloads</b> folder through Safari; you will be asked to check that it is there. <b>Share → AirDrop / Mail</b> also works.":ios?"To pick the folder on iPhone / iPad use <b>Share → Save to Files</b>.":safari?"Safari saves into <b>Downloads</b>. To pick the folder every time: Safari → Settings → General → File download location → <b>Ask for each download</b>.":"The file goes to your Downloads folder."}</p>
     <p class="dcok" hidden>✓ Saved</p>
-    <div class="btns"><button type="button" class="btn ghost" data-dcx="close">Keep baby in the app</button><button type="button" class="btn danger" data-dcx="remove" disabled>Remove from this device</button></div></form>`;
+    <div class="btns"><button type="button" class="btn ghost" data-dcx="close">Keep baby in the active list</button><button type="button" class="btn" data-dcx="arch">Move to Discharged / transferred (kept ${ARCH_DAYS} days)</button><button type="button" class="btn danger" data-dcx="remove" disabled>Remove from this device</button></div></form>`;
   document.body.appendChild(ov);
   const ok=()=>{saved=true;ov.querySelector(".dcok").hidden=false;ov.querySelector("[data-dcx=remove]").disabled=false};
   ov.addEventListener("click",async e=>{const t=e.target.closest("[data-dcx]");if(!t)return;const k=t.dataset.dcx;
+    if(k==="arch"){ov.remove();return archMove(b)}
     if(k==="folder"){if(await saveToFolder(blob,name))ok()}
     else if(k==="share"){try{await navigator.share({files:[file],title:"NICU discharged baby"});ok()}catch(err){if(!(err&&err.name==="AbortError"))toast("Sharing failed – use Save to a folder")}}
     else if(k==="print"){ov.hidden=true;let shown=false;const back=()=>{if(!shown){shown=true;ov.hidden=false}};tidyAfterPrint(back);setTimeout(()=>{if(!printFired)back()},1800);S.cur=b.id;S.view=null;render();doPrint(false)}
@@ -5383,10 +5450,17 @@ let armTimer;
 function arm(el,msg){if(el.classList.contains("arm"))return true;el.classList.add("arm");clearTimeout(armTimer);armTimer=setTimeout(()=>el.classList.remove("arm"),3000);toast(msg);return false}
 document.addEventListener("click",e=>{
   const el=e.target.closest("button");if(!el)return;
-  if(el.dataset.pick){S.view=null;S.cur=el.dataset.pick;save();banners();render();window.scrollTo(0,0);return}
+  if(el.dataset.pick){S.view=null;S.arcOpen=null;S.cur=el.dataset.pick;for(const k in LISTALL)delete LISTALL[k];for(const k in LOGALL)delete LOGALL[k];save();banners();render();window.scrollTo(0,0);return}
+  if(el.dataset.listall){LISTALL[el.dataset.listall]=1;render();return}
+  if(el.dataset.logall){LOGALL[el.dataset.logall]=1;renderLogs(cur());return}
+  if(el.dataset.archopen){S.view=null;S.arcOpen=el.dataset.archopen;save();render();window.scrollTo(0,0);return}
+  if(el.dataset.archsum){const b=S.babies.find(x=>x.id===el.dataset.archsum);if(b)dcSumOpen(b);return}
+  if(el.dataset.archback){const b=S.babies.find(x=>x.id===el.dataset.archback);if(b)archRestore(b);return}
+  if(el.dataset.archdel){if(!el.classList.contains("arm")){el.classList.add("arm");el.textContent="Tap again to delete";setTimeout(()=>{el.classList.remove("arm");el.textContent="Delete"},3500);return}
+    const id=el.dataset.archdel;S.gone[id]=Date.now();S.babies=S.babies.filter(x=>x.id!==id);if(S.arcOpen===id)S.arcOpen=null;save();flush();render();toast("Deleted");return}
   if(el.dataset.attn){S.view="attn";save();render();window.scrollTo(0,0);return}
   if(el.dataset.dcsum){const b=cur();if(b)dcSumOpen(b);return}
-  if(el.dataset.wp){S.view=el.dataset.wp;save();render();window.scrollTo(0,0);return}
+  if(el.dataset.wp){S.view=el.dataset.wp;S.arcOpen=null;save();render();window.scrollTo(0,0);return}
   if(el.dataset.waddb)return addWP(el.dataset.waddb);
   if(el.dataset.psone)return printRound(el.dataset.psone);
   if(el.dataset.tab){S.tab=el.dataset.tab;save();renderBaby();const sb=$(".sumbar"),hd=$("header.top");if(sb){const hh=getComputedStyle(hd).position==="sticky"?hd.offsetHeight:0,y=sb.offsetTop+sb.offsetHeight-hh;if(window.scrollY>y)window.scrollTo(0,y)}
@@ -5397,6 +5471,7 @@ document.addEventListener("click",e=>{
   if(el.dataset.fold){const k=el.dataset.fold;S.fold[k]=!S.fold[k];save();el.setAttribute("aria-expanded",!S.fold[k]);el.closest("section").classList.toggle("folded",!!S.fold[k]);return}
   const a=el.dataset.act;
   if(a==="backup")return backup();
+  if(a==="archview"){S.view="arch";S.arcOpen=null;save();render();window.scrollTo(0,0);return}
   if(a==="today"){S.date=todayISO();S.dateFixed=false;$("#shiftDate").value=S.date;loadDay(S.date);save();markDate();render();toast("Back to today");return}
   if(a==="pwchange"){askPw({title:"New sync password",text:"Use the same password on your other device.",confirm:true,okLabel:"Save"}).then(r=>{if(r){setPw(r.remember?r.pw:"");toast(r.remember?"Sync password saved":"Password not saved – you will be asked each time")}});return}
   if(a==="pwforget"){setPw("");toast("Password forgotten – you will be asked next time");return}
@@ -5476,6 +5551,8 @@ document.addEventListener("click",e=>{
   if(a==="nxall"){const f=b.f;EXA.forEach(([k])=>{if(!f["nx_"+k])f["nx_"+k]="Normal"});const d={dysm:"None"};
     Object.entries(d).forEach(([k,v])=>{if(!f[k])f[k]=v});if(!f.nexd)f.nexd=nowDT();save(b);render();toast("All areas not yet filled set to Normal");return}
   if(a==="discharge")return discharge(b);
+  if(a==="archmove"){if(!el.classList.contains("arm")){el.classList.add("arm");el.textContent="Tap again to move";clearTimeout(armTimer);armTimer=setTimeout(()=>{el.classList.remove("arm");el.textContent="Move to Discharged / transferred"},3500);return}return archMove(b)}
+  if(a==="archrestore")return archRestore(b);
   if(a==="delbaby"){
     if(!el.classList.contains("arm")){el.classList.add("arm");el.textContent="Tap again to delete";clearTimeout(armTimer);
       armTimer=setTimeout(()=>{el.classList.remove("arm");el.textContent="Delete this baby"},3500);return}
@@ -5484,13 +5561,17 @@ document.addEventListener("click",e=>{
 });
 // every launch starts on today's date; back-dating is a deliberate choice that shows a banner
 S.date=todayISO();S.dateFixed=false;
+archPurge();
 loadDay(todayISO());
 $("#shiftDate").value=today();$("#floorFilter").value=S.floor||"";
 const markDate=()=>{const el=$("#shiftDate"),p=!!backDate();el.classList.toggle("past",p);el.title=p?"Back-dated: new entries will be dated "+dmy(S.date):"Today";banners()};
 $("#shiftDate").addEventListener("input",e=>{const v=e.target.value||todayISO();if(v>todayISO()){e.target.value=S.date;return toast("A future date cannot be opened")}S.date=v;S.dateFixed=v!==todayISO();if(!e.target.value)e.target.value=v;flush();loadDay(v);save();markDate();render()});
 // midnight roll-over (night shift) and coming back to the app on a later day
 let lastDay=todayISO();
-const dayTick=()=>{const t=todayISO();if(t!==lastDay){lastDay=t;if(!S.dateFixed){flush();S.date=t;$("#shiftDate").value=t;loadDay(t)}markDate();render()}};
+// v207: an earlier date left open (banner "Viewing …") goes back to today after 2 hours without use, so new entries are not saved to an old day by mistake
+let lastAct=Date.now();["pointerdown","keydown","input"].forEach(e=>document.addEventListener(e,()=>{lastAct=Date.now()},true));
+const idleBack=()=>{if(S.dateFixed&&Date.now()-lastAct>2*36e5){S.date=todayISO();S.dateFixed=false;$("#shiftDate").value=S.date;flush();loadDay(S.date);save();markDate();render();toast("Back to today's sheet (an earlier date was left open)")}};
+const dayTick=()=>{idleBack();const t=todayISO();if(t!==lastDay){lastDay=t;archPurge();if(!S.dateFixed){flush();S.date=t;$("#shiftDate").value=t;loadDay(t)}markDate();render()}};
 setInterval(dayTick,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)dayTick()});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(ok=>{S.persist=!!ok})}catch(e){}
 markDate();

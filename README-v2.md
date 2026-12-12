@@ -1683,3 +1683,35 @@ index.html · sw.js (nicu-duty-v205) · manifest.webmanifest · README-v2.md
 
 ### Files in this version
 index.html · sw.js (nicu-duty-v206) · manifest.webmanifest · README-v2.md
+
+## Update 181 (sw v207) – Consultations in Today, diagnosis edits kept, special formulas, OGT, ROP dates per eye, Discharged / transferred list
+- **Consultations** (GI, genetics, cardiology …) are now a section in **Today** (chip "Consults", before Plan) – specialities added: GI / hepatology (gastroenterology), infectious diseases, pulmonology, immunology / allergy.
+- **Diagnosis / Current problems are kept:** they are one list for all days (no longer copied per day), so an edit is never undone by changing day; the automatic first line ("EXTREMELY PRETERM (GA …)") is written once and is no longer put back after you edit or delete it; an emptied problem list stays empty.
+- An earlier date left open ("Viewing …" banner) goes back to today after 2 hours without use, so entries are not saved to an old day by mistake.
+- **Room air:** only the last blood gas is shown (SBAR and Daily round; the other gas columns stay empty for writing).
+- **Feeds:** milk types *Amino-acid based formula*, *Extensively hydrolysed formula*, *Partially hydrolysed (HA) formula*, *Other special formula* (also as the formula part of mixed feeds), each with a box for the formula name (e.g. Neocate LCP) and kcal / carbs from the tin (typical values used until typed).
+- **Routes:** OGT instead of OG (feeds: Oral · OGT · Teat feeds · OGT + teat feeds …; medicines: Oral · OGT); saved entries are renamed.
+- **Ursodeoxycholic acid (UDCA)** in the medicine suggestions (usually 10 mg/kg/dose q8–12h, max 30 mg/kg/day – unit protocol).
+- **ROP – eye procedures:** each procedure has its own **right-eye date** and **left-eye date** (old procedures can be entered with past dates); older entries are converted.
+- **Dates** in every date box are shown dd/mm (dd/mm/yy for another year) – no more mm/dd/yyyy.
+- **Bilirubin chart follows the gestation:** < 35 wk NICU chart (NICE CG98), ≥ 35 wk AAP 2022, or levels typed by hand. A TSB written in the Diagnostics lab table (date + time, time filled with the time of entry) is used as Last TSB at once.
+- **Discharged / transferred list:** *Move to Discharged / transferred* (baby page, or in the Discharge & save file window) takes the baby out of the stations, SBAR and Daily round and keeps the file in its own list (top row button) for 30 days – open it, print the discharge summary, put it back in the active list, or delete it. After 30 days it is removed from the device (save the locked file to keep it longer).
+
+### Files in this version
+index.html · sw.js (nicu-duty-v207) · manifest.webmanifest · README-v2.md
+
+## Update 182 (sw v208) – cleaner boxes
+- Bullet boxes (maternal history, growth notes, abdomen notes, echo notes, ROP notes …) no longer show the "06/12 · PND 10" date chip beside each line (the date is still kept for History).
+- The top-row button for the discharged / transferred list is just **Discharged** (smaller).
+
+### Files in this version
+index.html · sw.js (nicu-duty-v208) · manifest.webmanifest · README-v2.md
+
+## Update 183 (sw v209) – final check with long-stay babies (110+ days)
+- Tested with a 112-day baby (111 gases, 55 lab days, 40 previous medicines, 330 glucose readings, 85 tasks, hundreds of log entries) and discharged babies (recent and > 30 days): every kind of button on every page pressed – no errors; Daily round, SBAR and baby file print correctly (Safari size included); 44/44 workflow checks.
+- **Faster with long stays:** the app opens about twice as fast; boxes are sized all at once.
+- **Long lists** (glucose, cultures, imaging, transfusions, previous medicines, consultations, done tasks) show the newest 10 – "Show … earlier" shows the rest. **History** shows the last 2 weeks – "Show … earlier changes" shows all. Nothing is deleted, and the printed baby file always has every entry.
+- Discharged babies older than 30 days are removed at start-up as planned.
+
+### Files in this version
+index.html · sw.js (nicu-duty-v209) · manifest.webmanifest · README-v2.md
